@@ -16,6 +16,13 @@ var ErrNotFound = errors.New("path not found")
 // ErrAmbiguousKey is returned when a segment spells two keys of one mapping,
 // such as the int 1 and the float 1.0. Both keys are there, so this carries no
 // ErrNotFound: --all-docs and --default must not answer it as a miss.
+//
+// ymledit.ErrAmbiguousKey is the edit side's counterpart, with the same
+// message but a wider rule. Here a key's only spelling is its decoded value's
+// pathexpr.KeyText; an edit also matches a key as written. They stay separate
+// sentinels because the two halves share no resolution code (see
+// cmd/leniency.go), which is also why ErrNotFound and ymledit.ErrNotResolved
+// are separate.
 var ErrAmbiguousKey = errors.New("path names more than one key")
 
 // NotFoundError carries the segment trail Run had resolved so far alongside
