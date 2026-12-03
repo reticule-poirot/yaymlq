@@ -2,7 +2,7 @@ package pathexpr_test
 
 import (
 	"errors"
-	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -34,7 +34,7 @@ func TestParse(t *testing.T) {
 			t.Errorf("Parse(%q): %v", tc.expr, err)
 			continue
 		}
-		if !reflect.DeepEqual(got, tc.want) {
+		if !slices.Equal(got, tc.want) {
 			t.Errorf("Parse(%q) = %#v, want %#v", tc.expr, got, tc.want)
 		}
 	}
@@ -62,7 +62,7 @@ func TestParseTrailingBackslashInsideAQuotedKey(t *testing.T) {
 	}
 	var se *pathexpr.SyntaxError
 	if !errors.As(err, &se) {
-		t.Errorf("want a *pathexpr.SyntaxError, got %T", err)
+		t.Errorf("got %T, want a *pathexpr.SyntaxError", err)
 	}
 }
 
@@ -118,7 +118,7 @@ func FuzzParse(f *testing.F) {
 		if err != nil {
 			t.Fatalf("Parse(Format(Parse(%q)) = %q): %v", expr, pathexpr.Format(segs), err)
 		}
-		if !reflect.DeepEqual(again, segs) {
+		if !slices.Equal(again, segs) {
 			t.Fatalf("Parse(%q) = %#v, but round trip through Format(%q) = %#v", expr, segs, pathexpr.Format(segs), again)
 		}
 	})
@@ -200,7 +200,7 @@ func TestFormatRoundTripsThroughParse(t *testing.T) {
 			t.Errorf("Parse(Format(%#v) = %q): %v", want, expr, err)
 			continue
 		}
-		if !reflect.DeepEqual(got, want) {
+		if !slices.Equal(got, want) {
 			t.Errorf("round trip of %#v through %q = %#v", want, expr, got)
 		}
 	}
@@ -231,7 +231,7 @@ func TestParseEscapesInsideQuotes(t *testing.T) {
 			t.Errorf("%s: Parse(%q): %v", tc.name, tc.expr, err)
 			continue
 		}
-		if !reflect.DeepEqual(got, tc.want) {
+		if !slices.Equal(got, tc.want) {
 			t.Errorf("%s: Parse(%q) = %#v, want %#v", tc.name, tc.expr, got, tc.want)
 		}
 	}
@@ -247,7 +247,7 @@ func TestParseUnknownEscapeIsASyntaxError(t *testing.T) {
 		_, err := pathexpr.Parse(expr)
 		var se *pathexpr.SyntaxError
 		if !errors.As(err, &se) {
-			t.Errorf("Parse(%q): want a *pathexpr.SyntaxError, got %v", expr, err)
+			t.Errorf("Parse(%q): got %v, want a *pathexpr.SyntaxError", expr, err)
 		}
 	}
 }
@@ -260,7 +260,7 @@ func TestParseBackslashOutsideQuotesIsLiteral(t *testing.T) {
 		t.Fatalf("Parse: %v", err)
 	}
 	want := []pathexpr.Segment{{Key: `a\b`}, {Key: "c"}}
-	if !reflect.DeepEqual(got, want) {
+	if !slices.Equal(got, want) {
 		t.Errorf("Parse = %#v, want %#v", got, want)
 	}
 }
@@ -308,7 +308,7 @@ func TestFormatRoundTripsEveryKey(t *testing.T) {
 			t.Errorf("Parse(Format(%q) = %q): %v", key, expr, err)
 			continue
 		}
-		if !reflect.DeepEqual(got, want) {
+		if !slices.Equal(got, want) {
 			t.Errorf("key %q round-tripped through %q as %#v", key, expr, got)
 		}
 	}

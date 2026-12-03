@@ -35,17 +35,17 @@ func TestMergedKeyErrorIsNotAMissedPath(t *testing.T) {
 		t.Fatal("want a refusal for a merged key")
 	}
 	if !errors.Is(err, ErrMergedKey) {
-		t.Errorf("want ErrMergedKey, got %v", err)
+		t.Errorf("got %v, want ErrMergedKey", err)
 	}
 	if errors.Is(err, ErrNotResolved) {
 		t.Error("ErrMergedKey must not carry ErrNotResolved: the document has the path, only the edit is impossible")
 	}
 	var ke *KeyError
 	if errors.As(err, &ke) {
-		t.Errorf("want a refusal of its own kind, got a KeyError: %v", err)
+		t.Errorf("got a KeyError: %v, want a refusal of its own kind", err)
 	}
 	if !strings.Contains(err.Error(), `"base"`) {
-		t.Errorf("want the source anchor named, got %q", err)
+		t.Errorf("got %q, want the source anchor named", err)
 	}
 }
 
@@ -76,7 +76,7 @@ func TestMergedFromFollowsAChain(t *testing.T) {
 				t.Fatalf("mergedFrom(%q) = %v, want %v", tc.key, ok, tc.want)
 			}
 			if ok && anchor != tc.anchor {
-				t.Errorf("want the anchor %q, got %q", tc.anchor, anchor)
+				t.Errorf("got %q, want the anchor %q", anchor, tc.anchor)
 			}
 		})
 	}

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -66,7 +67,7 @@ func TestRunSingle(t *testing.T) {
 			if len(got) != 1 {
 				t.Fatalf("Run(%q) returned %d values, want 1", tc.path, len(got))
 			}
-			if !reflect.DeepEqual(got[0], tc.want) {
+			if !decodedEqual(got[0], tc.want) {
 				t.Fatalf("Run(%q) = %#v, want %#v", tc.path, got[0], tc.want)
 			}
 		})
@@ -102,7 +103,7 @@ func TestRunWildcard(t *testing.T) {
 			if err != nil {
 				t.Fatalf("Run(%q) error: %v", tc.path, err)
 			}
-			if !reflect.DeepEqual(got, tc.want) {
+			if !decodedEqual(got, tc.want) {
 				t.Fatalf("Run(%q) = %#v, want %#v", tc.path, got, tc.want)
 			}
 		})
@@ -189,7 +190,7 @@ func TestRunNonStringKeyedMapping(t *testing.T) {
 			t.Fatalf("Run(%q) error: %v", "svc.*.name", err)
 		}
 		want := []any{"alpha", "beta", "gamma"}
-		if !reflect.DeepEqual(got, want) {
+		if !decodedEqual(got, want) {
 			t.Fatalf("Run(%q) = %#v, want %#v", "svc.*.name", got, want)
 		}
 	})
@@ -220,7 +221,7 @@ func TestRunFanOutKeepsANaNKeysValue(t *testing.T) {
 			if err != nil {
 				t.Fatalf("%q: Run(%q): %v", c.doc, c.expr, err)
 			}
-			if !reflect.DeepEqual(got, c.want) {
+			if !decodedEqual(got, c.want) {
 				t.Fatalf("%q: Run(%q) = %#v, want %#v", c.doc, c.expr, got, c.want)
 			}
 		}
@@ -256,7 +257,7 @@ func TestRunWildcardManySiblingsStayCorrect(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Run: %v", err)
 	}
-	if !reflect.DeepEqual(got, want) {
+	if !decodedEqual(got, want) {
 		t.Fatalf("got %d values, want %d (or a value out of order/wrong)", len(got), len(want))
 	}
 }
@@ -385,7 +386,7 @@ func TestRunMatchesPathsAreNotAliased(t *testing.T) {
 		paths = append(paths, pathexpr.Format(m.Path))
 	}
 	want := []string{"a.b.c.x", "a.b.c.y", "a.b.c.z"}
-	if !reflect.DeepEqual(paths, want) {
+	if !slices.Equal(paths, want) {
 		t.Errorf("paths = %q, want %q", paths, want)
 	}
 }
@@ -461,7 +462,7 @@ func TestNotFoundErrorCarriesAvailableKeys(t *testing.T) {
 			if !errors.As(err, &nfe) {
 				t.Fatalf("Run(%q): error %v is not a *query.NotFoundError", tc.path, err)
 			}
-			if !reflect.DeepEqual(nfe.Available, tc.want) {
+			if !slices.Equal(nfe.Available, tc.want) {
 				t.Errorf("Run(%q): Available = %q, want %q", tc.path, nfe.Available, tc.want)
 			}
 		})
@@ -523,7 +524,7 @@ func TestNotFoundErrorAvailableOnNonStringKeys(t *testing.T) {
 		t.Fatalf("error %v is not a *query.NotFoundError", err)
 	}
 	want := []string{"1", "true", "x"}
-	if !reflect.DeepEqual(nfe.Available, want) {
+	if !slices.Equal(nfe.Available, want) {
 		t.Errorf("Available = %q, want %q", nfe.Available, want)
 	}
 }
@@ -625,7 +626,7 @@ func TestRunNullKeyIsAddressableAsNull(t *testing.T) {
 		t.Fatalf("error %v is not a *query.NotFoundError", err)
 	}
 	want := []string{"null", "other"}
-	if !reflect.DeepEqual(nfe.Available, want) {
+	if !slices.Equal(nfe.Available, want) {
 		t.Errorf("Available = %q, want %q", nfe.Available, want)
 	}
 }
@@ -646,7 +647,7 @@ func TestFanOutOrdersKeysSharingASpelling(t *testing.T) {
 				if err != nil {
 					t.Fatalf("Run(%q): %v", expr, err)
 				}
-				if !reflect.DeepEqual(got, want) {
+				if !decodedEqual(got, want) {
 					t.Fatalf("Run(%q) = %v, want %v", expr, got, want)
 				}
 			}
@@ -667,4 +668,13 @@ func TestRunRefusesASpellingTwoKeysShare(t *testing.T) {
 			t.Errorf("%s: carries ErrNotFound", expr)
 		}
 	}
+}
+
+// decodedEqual compares values decoded from YAML: any, []any and maps that
+// can nest each other. It is reflect.DeepEqual on purpose. The style guide's
+// replacement is cmp, outside the stdlib-only dependency rule, and
+// slices.Equal or == would panic on a map or slice element instead of
+// failing the test.
+func decodedEqual(got, want any) bool {
+	return reflect.DeepEqual(got, want)
 }

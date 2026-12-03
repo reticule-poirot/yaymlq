@@ -2,7 +2,7 @@ package editscript_test
 
 import (
 	"errors"
-	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -28,7 +28,7 @@ rename .services.db = database
 		{Verb: editscript.Delete, Path: ".services.web.environment.DEBUG", Line: 6},
 		{Verb: editscript.Rename, Path: ".services.db", Value: "database", Line: 7},
 	}
-	if !reflect.DeepEqual(got, want) {
+	if !slices.Equal(got, want) {
 		t.Fatalf("got %#v, want %#v", got, want)
 	}
 }
@@ -39,7 +39,7 @@ func TestParseEmptyScript(t *testing.T) {
 		t.Fatalf("Parse: %v", err)
 	}
 	if len(got) != 0 {
-		t.Fatalf("want no ops, got %#v", got)
+		t.Fatalf("got %#v, want no ops", got)
 	}
 }
 
@@ -52,7 +52,7 @@ func TestParseFlexibleSpacing(t *testing.T) {
 		{Verb: editscript.Set, Path: ".a", Value: "1", Line: 1},
 		{Verb: editscript.Set, Path: ".b", Value: "2", Line: 2},
 	}
-	if !reflect.DeepEqual(got, want) {
+	if !slices.Equal(got, want) {
 		t.Fatalf("got %#v, want %#v", got, want)
 	}
 }
@@ -84,7 +84,7 @@ func TestParseErrors(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			if _, err := editscript.Parse(strings.NewReader(tc.script)); err == nil {
-				t.Fatalf("Parse(%q): want error, got nil", tc.script)
+				t.Fatalf("Parse(%q): got nil, want error", tc.script)
 			}
 		})
 	}
@@ -93,7 +93,7 @@ func TestParseErrors(t *testing.T) {
 func TestParseErrorNamesTheLine(t *testing.T) {
 	_, err := editscript.Parse(strings.NewReader("set .a = 1\nbogus line\n"))
 	if err == nil || !strings.Contains(err.Error(), "line 2") {
-		t.Fatalf("want an error naming line 2, got %v", err)
+		t.Fatalf("got %v, want an error naming line 2", err)
 	}
 }
 
@@ -104,7 +104,7 @@ func TestParseSyntaxErrorsAreNotErrRead(t *testing.T) {
 	for _, script := range []string{"bogus line", "set .a 1", "delete"} {
 		_, err := editscript.Parse(strings.NewReader(script))
 		if err == nil {
-			t.Fatalf("Parse(%q): want error, got nil", script)
+			t.Fatalf("Parse(%q): got nil, want error", script)
 		}
 		if errors.Is(err, editscript.ErrRead) {
 			t.Fatalf("Parse(%q): a syntax error should not be ErrRead, got %v", script, err)
@@ -119,7 +119,7 @@ func TestParseTokenTooLongIsErrRead(t *testing.T) {
 	huge := "set .a = " + strings.Repeat("x", 2<<20)
 	_, err := editscript.Parse(strings.NewReader(huge))
 	if !errors.Is(err, editscript.ErrRead) {
-		t.Fatalf("want ErrRead for an oversized line, got %v", err)
+		t.Fatalf("got %v, want ErrRead for an oversized line", err)
 	}
 }
 
@@ -169,7 +169,7 @@ func TestParseSeparatorOutsideQuotes(t *testing.T) {
 			t.Errorf("%s: Parse(%q): %v", tc.name, tc.line, err)
 			continue
 		}
-		if len(got) != 1 || !reflect.DeepEqual(got[0], tc.want) {
+		if len(got) != 1 || got[0] != tc.want {
 			t.Errorf("%s: Parse(%q) = %#v, want %#v", tc.name, tc.line, got, tc.want)
 		}
 	}
@@ -229,7 +229,7 @@ func TestParseSeparatorSkipsEscapedQuotes(t *testing.T) {
 			t.Errorf("%s: Parse(%q): %v", tc.name, tc.line, err)
 			continue
 		}
-		if len(got) != 1 || !reflect.DeepEqual(got[0], tc.want) {
+		if len(got) != 1 || got[0] != tc.want {
 			t.Errorf("%s: Parse(%q) = %#v, want %#v", tc.name, tc.line, got, tc.want)
 		}
 	}
@@ -304,7 +304,7 @@ func TestParseDocFlag(t *testing.T) {
 			t.Errorf("%s: Parse(%q): %v", tc.name, tc.line, err)
 			continue
 		}
-		if len(got) != 1 || !reflect.DeepEqual(got[0], tc.want) {
+		if len(got) != 1 || got[0] != tc.want {
 			t.Errorf("%s: Parse(%q) = %#v, want %#v", tc.name, tc.line, got, tc.want)
 		}
 	}
@@ -321,7 +321,7 @@ func TestParseDocFlagErrors(t *testing.T) {
 	} {
 		_, err := editscript.Parse(strings.NewReader(line + "\n"))
 		if err == nil {
-			t.Errorf("Parse(%q): want an error, got nil", line)
+			t.Errorf("Parse(%q): got nil, want an error", line)
 			continue
 		}
 		if !strings.Contains(err.Error(), "line 1") {

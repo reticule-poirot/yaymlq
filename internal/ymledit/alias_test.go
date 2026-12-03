@@ -25,13 +25,13 @@ func TestAliasDescentNamesTheAnchor(t *testing.T) {
 		t.Fatal("want a refusal for descending through an alias")
 	}
 	if !errors.Is(err, ErrAliased) {
-		t.Errorf("want ErrAliased, got %v", err)
+		t.Errorf("got %v, want ErrAliased", err)
 	}
 	if errors.Is(err, ErrNotResolved) {
 		t.Error("ErrAliased must not carry ErrNotResolved: the document has the path, only the edit is impossible")
 	}
 	if !strings.Contains(err.Error(), `"defaults"`) {
-		t.Errorf("want the anchor named, got %q", err)
+		t.Errorf("got %q, want the anchor named", err)
 	}
 	if strings.Contains(err.Error(), "expected a mapping") {
 		t.Errorf("want the alias remedy, not the generic kind-mismatch message: %q", err)
@@ -52,10 +52,10 @@ func TestAliasDescentOnDeleteNamesTheAnchor(t *testing.T) {
 		t.Fatal("want a refusal for descending through an alias")
 	}
 	if !errors.Is(err, ErrAliased) {
-		t.Errorf("want ErrAliased, got %v", err)
+		t.Errorf("got %v, want ErrAliased", err)
 	}
 	if !strings.Contains(err.Error(), `"defaults"`) {
-		t.Errorf("want the anchor named, got %q", err)
+		t.Errorf("got %q, want the anchor named", err)
 	}
 }
 
@@ -73,9 +73,9 @@ func TestAliasDescentThroughSequenceAlias(t *testing.T) {
 		t.Fatal("want a refusal for descending through an alias")
 	}
 	if !errors.Is(err, ErrAliased) {
-		t.Errorf("want ErrAliased, got %v", err)
+		t.Errorf("got %v, want ErrAliased", err)
 	}
 	if !strings.Contains(err.Error(), `"defaults"`) {
-		t.Errorf("want the anchor named, got %q", err)
+		t.Errorf("got %q, want the anchor named", err)
 	}
 }
