@@ -63,7 +63,7 @@ func TestEditValueSpelledLikeAMarker(t *testing.T) {
 				t.Fatalf("read back %s: %v\n%q", tc.path, err, edited)
 			}
 			if got != tc.want+"\n" && got != tc.want {
-				t.Fatalf("%s: want %s got %s\n%q", tc.path, tc.want, got, edited)
+				t.Fatalf("%s: got %s\n%q\nwant %s", tc.path, got, edited, tc.want)
 			}
 		})
 	}
@@ -85,7 +85,7 @@ func TestEditCommentSpelledLikeAMarker(t *testing.T) {
 				t.Fatalf("execute: %v", err)
 			}
 			if !strings.HasSuffix(got, tc.want) {
-				t.Fatalf("want output ending %q, got\n%q", tc.want, got)
+				t.Fatalf("got\n%q\nwant output ending %q", got, tc.want)
 			}
 		})
 	}

@@ -42,7 +42,7 @@ func TestRenderFormats(t *testing.T) {
 func TestRenderUnknownFormat(t *testing.T) {
 	err := render(&bytes.Buffer{}, "x", "toml")
 	if err == nil || !strings.Contains(err.Error(), "toml") {
-		t.Fatalf("want error naming the bad format, got %v", err)
+		t.Fatalf("got %v, want error naming the bad format", err)
 	}
 }
 

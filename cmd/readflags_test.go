@@ -21,7 +21,7 @@ func TestReadFlagsRegisteredOnce(t *testing.T) {
 		}
 	}
 	if len(verbs) != 4 {
-		t.Fatalf("want get, keys, len, type covered, got %d: %v", len(verbs), verbs)
+		t.Fatalf("got %d: %v, want get, keys, len, type covered", len(verbs), verbs)
 	}
 
 	shared := []string{

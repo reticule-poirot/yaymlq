@@ -81,7 +81,7 @@ func TestAllDocsSkipsADocumentThePathIsntIn(t *testing.T) {
 			}
 			got, err := execute(t, leniencyStream, invocation(name, []string{"--all-docs"}, base)...)
 			if err != nil {
-				t.Fatalf("want the two matching documents to carry the run, got %v", err)
+				t.Fatalf("got %v, want the two matching documents to carry the run", err)
 			}
 			if got == "" {
 				t.Fatal("want output from the documents that did match")
@@ -110,13 +110,13 @@ func TestAllDocsFailsWhenNoDocumentMatches(t *testing.T) {
 			args := invocation(name, []string{"--all-docs"}, base)
 			out, err := execute(t, leniencyStream, args...)
 			if err == nil {
-				t.Fatalf("want a failure when no document matches, got output %q", out)
+				t.Fatalf("got output %q, want a failure when no document matches", out)
 			}
 			if code := exitCode(err, io.Discard); code != 1 {
-				t.Errorf("want exit 1 for a stream-wide miss, got %d", code)
+				t.Errorf("got %d, want exit 1 for a stream-wide miss", code)
 			}
 			if msg := annotateNotFound(err, defaultMaxSuggestions).Error(); !strings.Contains(msg, "available keys: kind") {
-				t.Errorf("want the *first* missing document's available keys, got %q", msg)
+				t.Errorf("got %q, want the *first* missing document's available keys", msg)
 			}
 		})
 	}
@@ -137,6 +137,6 @@ func TestLeniencyArgsCoverEveryAllDocsVerb(t *testing.T) {
 	}
 	// get, keys, len, type and the five editing verbs.
 	if seen != 9 {
-		t.Errorf("want the nine verbs offering a selector --all-docs, got %d", seen)
+		t.Errorf("got %d, want the nine verbs offering a selector --all-docs", seen)
 	}
 }

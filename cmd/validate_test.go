@@ -15,7 +15,7 @@ func TestValidateOK(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if out != "" {
-		t.Fatalf("want no output on success, got %q", out)
+		t.Fatalf("got %q, want no output on success", out)
 	}
 }
 
@@ -37,10 +37,10 @@ func TestValidateBadYAMLFromStdin(t *testing.T) {
 	out, err := execute(t, "a: [1, 2\n", "validate")
 	var se silentExit
 	if !errors.As(err, &se) || se.code != 1 {
-		t.Fatalf("want silentExit{1}, got %v", err)
+		t.Fatalf("got %v, want silentExit{1}", err)
 	}
 	if !strings.Contains(out, "stdin:") || !strings.Contains(out, "line") {
-		t.Fatalf("want a labeled line/col error, got %q", out)
+		t.Fatalf("got %q, want a labeled line/col error", out)
 	}
 }
 
@@ -69,10 +69,10 @@ func TestValidateMultipleFilesOneBadKeepsCheckingAll(t *testing.T) {
 	out, err := execute(t, "", "validate", good, bad)
 	var se silentExit
 	if !errors.As(err, &se) || se.code != 1 {
-		t.Fatalf("want silentExit{1}, got %v", err)
+		t.Fatalf("got %v, want silentExit{1}", err)
 	}
 	if !strings.Contains(out, filepath.Base(bad)) {
-		t.Fatalf("want the bad file named in output, got %q", out)
+		t.Fatalf("got %q, want the bad file named in output", out)
 	}
 	if strings.Contains(out, filepath.Base(good)) {
 		t.Fatalf("good file shouldn't be mentioned, got %q", out)
@@ -86,10 +86,10 @@ func TestValidateMissingFile(t *testing.T) {
 	out, err := execute(t, "", "validate", missing)
 	var se silentExit
 	if !errors.As(err, &se) || se.code != 1 {
-		t.Fatalf("want silentExit{1}, got %v", err)
+		t.Fatalf("got %v, want silentExit{1}", err)
 	}
 	if !strings.Contains(out, filepath.Base(missing)) {
-		t.Fatalf("want the missing file named in output, got %q", out)
+		t.Fatalf("got %q, want the missing file named in output", out)
 	}
 }
 
@@ -112,10 +112,10 @@ func TestValidateRequireMissing(t *testing.T) {
 	out, err := execute(t, in, "validate", "--require", ".image.tag", "--require", ".nope")
 	var se silentExit
 	if !errors.As(err, &se) || se.code != 1 {
-		t.Fatalf("want silentExit{1}, got %v", err)
+		t.Fatalf("got %v, want silentExit{1}", err)
 	}
 	if !strings.Contains(out, "stdin:") || !strings.Contains(out, ".nope") {
-		t.Fatalf("want the missing path named, got %q", out)
+		t.Fatalf("got %q, want the missing path named", out)
 	}
 	if strings.Contains(out, ".image.tag") {
 		t.Fatalf("present path shouldn't be named as missing, got %q", out)
@@ -135,7 +135,7 @@ func TestValidateRequireDoesNotMaskParseError(t *testing.T) {
 		t.Fatal("want an error for malformed input")
 	}
 	if !strings.Contains(out, "parsing YAML") {
-		t.Fatalf("want the parse error, not a require error, got %q", out)
+		t.Fatalf("got %q, want the parse error, not a require error", out)
 	}
 }
 
@@ -164,7 +164,7 @@ func TestValidateRequireSyntaxErrorMentionsTheSyntax(t *testing.T) {
 		t.Fatalf("a syntax error must not be reported as a missing path, got %q", msg)
 	}
 	if !strings.Contains(msg, "unterminated") {
-		t.Fatalf("want the underlying syntax error surfaced, got %q", msg)
+		t.Fatalf("got %q, want the underlying syntax error surfaced", msg)
 	}
 }
 
@@ -230,7 +230,7 @@ func TestValidateRequireDocSelectsOneDocument(t *testing.T) {
 	}
 	_, err := execute(t, twoDocs, "validate", "--doc", "0", "--require", ".only1")
 	if got := exitCode(err, io.Discard); got != 1 {
-		t.Fatalf("document 0 lacks .only1: want exit 1, got %d (%v)", got, err)
+		t.Fatalf("document 0 lacks .only1: got %d (%v), want exit 1", got, err)
 	}
 }
 
@@ -240,7 +240,7 @@ func TestValidateRequireDocSelectsOneDocument(t *testing.T) {
 func TestValidateDocOutOfRangeIsASourceFailure(t *testing.T) {
 	out, err := execute(t, twoDocs, "validate", "--doc", "5", "--require", ".a")
 	if got := exitCode(err, io.Discard); got != 1 {
-		t.Fatalf("want exit 1, got %d (%v)", got, err)
+		t.Fatalf("got %d (%v), want exit 1", got, err)
 	}
 	if !strings.Contains(out+errText(err), "document 5") {
 		t.Fatalf("error should name the out-of-range index, got %q / %v", out, err)
@@ -257,7 +257,7 @@ func TestValidateDocScopeNeedsRequire(t *testing.T) {
 	} {
 		_, err := execute(t, twoDocs, args...)
 		if got := exitCode(err, io.Discard); got != 3 {
-			t.Fatalf("%v: want exit 3, got %d (%v)", args, got, err)
+			t.Fatalf("%v: got %d (%v), want exit 3", args, got, err)
 		}
 	}
 }
@@ -265,7 +265,7 @@ func TestValidateDocScopeNeedsRequire(t *testing.T) {
 func TestValidateDocAndAllDocsConflict(t *testing.T) {
 	_, err := execute(t, twoDocs, "validate", "--doc", "1", "--all-docs", "--require", ".a")
 	if got := exitCode(err, io.Discard); got != 3 {
-		t.Fatalf("want exit 3 for --doc with --all-docs, got %d (%v)", got, err)
+		t.Fatalf("got %d (%v), want exit 3 for --doc with --all-docs", got, err)
 	}
 }
 

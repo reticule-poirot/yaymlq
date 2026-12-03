@@ -60,7 +60,7 @@ func TestEditingAMergedKeyNamesTheMergeKey(t *testing.T) {
 			t.Run(args[0]+mp.path, func(t *testing.T) {
 				_, err := execute(t, mergeDoc, args...)
 				if err == nil {
-					t.Fatalf("%v: want a refusal, got success", args)
+					t.Fatalf("%v: got success, want a refusal", args)
 				}
 				msg := err.Error()
 				if strings.Contains(msg, "no such key") {
@@ -87,7 +87,7 @@ func TestAMergedKeyStillReadsFine(t *testing.T) {
 	for _, mp := range mergedPaths {
 		out, err := execute(t, mergeDoc, "-o", "raw", mp.path)
 		if err != nil {
-			t.Errorf("%s: want a successful read, got %v", mp.path, err)
+			t.Errorf("%s: got %v, want a successful read", mp.path, err)
 		}
 		if strings.TrimSpace(out) == "" {
 			t.Errorf("%s: read produced nothing", mp.path)
@@ -128,10 +128,10 @@ func TestMergedKeyRefusalIsNotAMissedPath(t *testing.T) {
 		t.Fatal("want the merged-key refusal reported, not skipped")
 	}
 	if !strings.Contains(err.Error(), "merge key") {
-		t.Errorf("want the merge-key refusal, got %v", err)
+		t.Errorf("got %v, want the merge-key refusal", err)
 	}
 	if code := exitCode(err, io.Discard); code != 1 {
-		t.Errorf("want exit 1, got %d", code)
+		t.Errorf("got %d, want exit 1", code)
 	}
 }
 
@@ -144,10 +144,10 @@ func TestMergedKeyRefusalIsNotAMissedPath(t *testing.T) {
 func TestSetWithoutMustExistStillShadows(t *testing.T) {
 	out, err := execute(t, mergeDoc, "set", ".one.x", "9")
 	if err != nil {
-		t.Fatalf("want set to create the shadowing key, got %v", err)
+		t.Fatalf("got %v, want set to create the shadowing key", err)
 	}
 	if !strings.Contains(out, "x: 9") {
-		t.Errorf("want a real x: 9 written into one, got:\n%s", out)
+		t.Errorf("got:\n%s\nwant a real x: 9 written into one", out)
 	}
 	if !strings.Contains(out, "<<: *base") {
 		t.Errorf("the merge key should survive the write:\n%s", out)

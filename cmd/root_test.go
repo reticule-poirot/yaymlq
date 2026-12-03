@@ -172,17 +172,17 @@ func TestExecuteDefault(t *testing.T) {
 func TestExecuteExitStatusMiss(t *testing.T) {
 	out, err := execute(t, doc, "-e", "meta.missing")
 	if out != "" {
-		t.Fatalf("want no output, got %q", out)
+		t.Fatalf("got %q, want no output", out)
 	}
 	var se silentExit
 	if !errors.As(err, &se) || se.code != 1 {
-		t.Fatalf("want silentExit{1}, got %v", err)
+		t.Fatalf("got %v, want silentExit{1}", err)
 	}
 }
 
 func TestExecuteExitStatusHit(t *testing.T) {
 	if _, err := execute(t, doc, "-e", "meta.name"); err != nil {
-		t.Fatalf("want nil error on match, got %v", err)
+		t.Fatalf("got %v, want nil error on match", err)
 	}
 }
 
@@ -190,10 +190,10 @@ func TestExecuteNoArgsShowsHelp(t *testing.T) {
 	out, err := execute(t, "")
 	var se silentExit
 	if !errors.As(err, &se) || se.code != 1 {
-		t.Fatalf("want silentExit{1}, got %v", err)
+		t.Fatalf("got %v, want silentExit{1}", err)
 	}
 	if !strings.Contains(out, "Usage:") {
-		t.Fatalf("want help text on stdout, got %q", out)
+		t.Fatalf("got %q, want help text on stdout", out)
 	}
 }
 
@@ -224,7 +224,7 @@ func TestPrint0WithConflictingOutputIsUsageError(t *testing.T) {
 		{"-0", "-o", "yaml", "meta.name"},
 	} {
 		if _, err := execute(t, doc, args...); err == nil {
-			t.Fatalf("%v: want an error, got nil", args)
+			t.Fatalf("%v: got nil, want an error", args)
 		}
 	}
 }

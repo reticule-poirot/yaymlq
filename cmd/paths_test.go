@@ -251,7 +251,7 @@ func TestPathsRoundTripSurvivesAwkwardKeys(t *testing.T) {
 		t.Errorf("a key kept its old value, so its path missed:\n%s\nscript:\n%s", got, script.String())
 	}
 	if n := strings.Count(got, "new"); n != 10 {
-		t.Errorf("want 10 edited keys, got %d — a path landed somewhere new:\n%s", n, got)
+		t.Errorf("got %d — a path landed somewhere new:\n%s\nwant 10 edited keys", n, got)
 	}
 }
 
@@ -290,7 +290,7 @@ func TestPathsRoundTripSurvivesALineBreakInAKey(t *testing.T) {
 		t.Errorf("the real key kept its value, so the path missed:\n%s", got)
 	}
 	if n := strings.Count(got, "new"); n != 2 {
-		t.Errorf("want 2 edited keys, got %d — a path landed somewhere new:\n%s", n, got)
+		t.Errorf("got %d — a path landed somewhere new:\n%s\nwant 2 edited keys", n, got)
 	}
 }
 
@@ -326,7 +326,7 @@ func TestPathsJSONCarriesTheDocumentIndex(t *testing.T) {
 	}
 	lines := strings.Split(strings.TrimSpace(got), "\n")
 	if len(lines) != 2 {
-		t.Fatalf("want one object per match, got %q", got)
+		t.Fatalf("got %q, want one object per match", got)
 	}
 	for i, line := range lines {
 		var p struct {
@@ -370,7 +370,7 @@ func TestPathsJSONIsOneCompactObjectPerLine(t *testing.T) {
 		}
 	}
 	if n := strings.Count(got, "\n"); n != 2 {
-		t.Errorf("want 2 lines for 2 matches, got %d:\n%s", n, got)
+		t.Errorf("got %d:\n%s\nwant 2 lines for 2 matches", n, got)
 	}
 }
 

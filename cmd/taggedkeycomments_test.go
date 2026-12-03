@@ -32,7 +32,7 @@ func TestEditKeepsAKeyCommentOnATaggedKey(t *testing.T) {
 				t.Fatalf("execute: %v", err)
 			}
 			if got != want {
-				t.Errorf("the key's comment did not stay on the key\n--- want\n%q\n--- got\n%q", want, got)
+				t.Errorf("the key's comment did not stay on the key\n--- got\n%q\n--- want\n%q", got, want)
 			}
 		})
 	}

@@ -86,7 +86,7 @@ func TestShowDiffWritesTheFileAndPrintsTheDiff(t *testing.T) {
 		t.Fatalf("--show-diff must still write the file, got %q", after)
 	}
 	if !strings.Contains(got, "-a: 1") || !strings.Contains(got, "+a: 9") {
-		t.Fatalf("want a unified diff of the change on stdout, got %q", got)
+		t.Fatalf("got %q, want a unified diff of the change on stdout", got)
 	}
 }
 
@@ -95,7 +95,7 @@ func TestShowDiffRequiresInPlace(t *testing.T) {
 	// interleaved with the output it describes.
 	_, err := execute(t, "a: 1\n", "set", "--show-diff", ".a", "9")
 	if got := exitCode(err, io.Discard); got != 3 {
-		t.Fatalf("want exit 3 for --show-diff without -i, got %d (%v)", got, err)
+		t.Fatalf("got %d (%v), want exit 3 for --show-diff without -i", got, err)
 	}
 }
 
@@ -138,7 +138,7 @@ func TestShowDiffNoChangeIsEmpty(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if got != "" {
-		t.Fatalf("want no diff output for a no-op edit, got %q", got)
+		t.Fatalf("got %q, want no diff output for a no-op edit", got)
 	}
 }
 
@@ -160,7 +160,7 @@ func TestShowDiffWorksOnEveryEditingCommand(t *testing.T) {
 				t.Fatalf("execute: %v", err)
 			}
 			if !strings.Contains(got, "@@") {
-				t.Fatalf("want a diff hunk header, got %q", got)
+				t.Fatalf("got %q, want a diff hunk header", got)
 			}
 		})
 	}
