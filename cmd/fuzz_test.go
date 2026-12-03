@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
-	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"unicode/utf8"
@@ -223,7 +223,7 @@ func FuzzPathThroughEditScript(f *testing.F) {
 		if err != nil {
 			t.Fatalf("key %q: apply took the path as %q, which doesn't parse: %v", key, ops[0].Path, err)
 		}
-		if !reflect.DeepEqual(got, want) {
+		if !slices.Equal(got, want) {
 			t.Fatalf("key %q survived as %#v (path text %q in line %q)", key, got, ops[0].Path, line)
 		}
 	})
@@ -349,7 +349,7 @@ func FuzzEditBoundaryBlanks(f *testing.F) {
 			t.Fatalf("editing .nop made the stream unreadable\n--- in\n%q\n--- out\n%q\n%v", in, edited, err)
 		}
 		if got != want {
-			t.Fatalf("editing .nop changed another value\n--- in\n%q\n--- out\n%q\n want %s\n got %s", in, edited, want, got)
+			t.Fatalf("editing .nop changed another value\n--- in\n%q\n--- out\n%q\n got %s\n want %s", in, edited, got, want)
 		}
 	})
 }

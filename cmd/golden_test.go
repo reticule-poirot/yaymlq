@@ -77,7 +77,7 @@ func TestGolden(t *testing.T) {
 				t.Fatalf("read golden (run with -update to create): %v", err)
 			}
 			if !bytes.Equal(want, out.Bytes()) {
-				t.Fatalf("output mismatch for %v\n--- want ---\n%s\n--- got ---\n%s", tc.args, want, out.Bytes())
+				t.Fatalf("output mismatch for %v\n--- got ---\n%s\n--- want ---\n%s", tc.args, out.Bytes(), want)
 			}
 		})
 	}
@@ -121,7 +121,7 @@ func TestEditGoldensSplice(t *testing.T) {
 				t.Fatalf("splice: %v", err)
 			}
 			if !bytes.Equal(got, want) {
-				t.Fatalf("--- want ---\n%s\n--- got ---\n%s", want, got)
+				t.Fatalf("--- got ---\n%s\n--- want ---\n%s", got, want)
 			}
 		})
 	}

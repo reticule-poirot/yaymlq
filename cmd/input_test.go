@@ -21,7 +21,7 @@ func TestReadCappedExactlyAtLimit(t *testing.T) {
 func TestReadCappedOneOverLimit(t *testing.T) {
 	_, err := readCapped(strings.NewReader("123456"), 5)
 	if err == nil || !errors.Is(err, errInputTooLarge) {
-		t.Fatalf("want errInputTooLarge, got %v", err)
+		t.Fatalf("got %v, want errInputTooLarge", err)
 	}
 }
 
@@ -49,7 +49,7 @@ func TestReadCappedZeroIsUnlimited(t *testing.T) {
 func TestReadCappedNegativeIsUsageError(t *testing.T) {
 	_, err := readCapped(strings.NewReader("x"), -1)
 	if got := exitCode(err, io.Discard); got != 3 {
-		t.Fatalf("want exit 3 (usage), got %d (%v)", got, err)
+		t.Fatalf("got %d (%v), want exit 3 (usage)", got, err)
 	}
 }
 

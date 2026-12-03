@@ -58,7 +58,7 @@ func TestValidateAcceptsAnEmptyStream(t *testing.T) {
 				t.Fatalf("validate on an %s stream: %v", name, err)
 			}
 			if out != "" {
-				t.Errorf("want no output, got %q", out)
+				t.Errorf("got %q, want no output", out)
 			}
 		})
 	}

@@ -72,11 +72,11 @@ func TestDeleteSecondDoc(t *testing.T) {
 func TestDeleteMissingPathExits1(t *testing.T) {
 	out, err := execute(t, "a: 1\n", "delete", ".nope")
 	if out != "" {
-		t.Fatalf("want no output, got %q", out)
+		t.Fatalf("got %q, want no output", out)
 	}
 	var se silentExit
 	if errors.As(err, &se) {
-		t.Fatalf("want a plain error, not silentExit, got %v", err)
+		t.Fatalf("got %v, want a plain error, not silentExit", err)
 	}
 	if err == nil {
 		t.Fatal("expected an error for a missing path")

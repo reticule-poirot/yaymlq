@@ -24,7 +24,7 @@ func TestEditFlagsRegisteredOnce(t *testing.T) {
 		}
 	}
 	if len(verbs) != 5 {
-		t.Fatalf("want set, append, delete, rename, apply covered, got %d: %v", len(verbs), verbs)
+		t.Fatalf("got %d: %v, want set, append, delete, rename, apply covered", len(verbs), verbs)
 	}
 
 	order := []string{"set", "append", "delete", "rename", "apply"}

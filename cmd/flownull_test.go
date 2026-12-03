@@ -58,7 +58,7 @@ func TestEditStillWritesNothingForABlockNull(t *testing.T) {
 				t.Fatalf("execute: %v", err)
 			}
 			if got != tc.want {
-				t.Errorf("want %q, got %q", tc.want, got)
+				t.Errorf("got %q, want %q", got, tc.want)
 			}
 		})
 	}
@@ -75,7 +75,7 @@ func TestEditKeepsAFlowNullTheRestoreAlreadyCovers(t *testing.T) {
 			t.Fatalf("execute: %v", err)
 		}
 		if got != want {
-			t.Errorf("want %q, got %q", want, got)
+			t.Errorf("got %q, want %q", got, want)
 		}
 	}
 }

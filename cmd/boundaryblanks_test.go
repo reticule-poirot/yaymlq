@@ -40,7 +40,7 @@ func TestNoOpEditKeepsABlankLineWithNoNodeBelow(t *testing.T) {
 				t.Fatalf("execute: %v", err)
 			}
 			if got != want {
-				t.Fatalf("want %q\ngot  %q", want, got)
+				t.Fatalf("got  %q\nwant %q", got, want)
 			}
 			again, err := execute(t, got, "rename", ".nop", "nop")
 			if err != nil {
@@ -74,7 +74,7 @@ func TestEditKeepsTheEndOfFileBlankAtTheEnd(t *testing.T) {
 				t.Fatalf("execute: %v", err)
 			}
 			if got != tc.want {
-				t.Fatalf("want %q\ngot  %q", tc.want, got)
+				t.Fatalf("got  %q\nwant %q", got, tc.want)
 			}
 		})
 	}
@@ -99,7 +99,7 @@ func TestEditDoesNotTurnAnEndOfFileBlankIntoValue(t *testing.T) {
 				t.Fatalf("read back: %v\n%q", err, edited)
 			}
 			if got != want {
-				t.Fatalf("want %s got %s\n%q", want, got, edited)
+				t.Fatalf("got %s\n%q\nwant %s", got, edited, want)
 			}
 		})
 	}

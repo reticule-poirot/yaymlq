@@ -35,7 +35,7 @@ func TestEditKeepsDocumentMarkers(t *testing.T) {
 				t.Fatalf("execute: %v", err)
 			}
 			if got != want {
-				t.Errorf("an edit to .after rewrote the document markers\n--- want\n%q\n--- got\n%q", want, got)
+				t.Errorf("an edit to .after rewrote the document markers\n--- got\n%q\n--- want\n%q", got, want)
 			}
 		})
 	}
@@ -65,7 +65,7 @@ func TestEditKeepsAMarkerOffALineItCannotShare(t *testing.T) {
 				t.Fatalf("execute: %v", err)
 			}
 			if want := strings.Count(tc.in, "---"); strings.Count(got, "---") != want {
-				t.Errorf("want %d document-start markers, got %q", want, got)
+				t.Errorf("got %q, want %d document-start markers", got, want)
 			}
 			if _, err := execute(t, got, "-o", "json", "--all-docs", "."); err != nil {
 				t.Fatalf("the edited document no longer parses: %q\n%v", got, err)
@@ -82,7 +82,7 @@ func TestEditKeepsABlankLineBesideADocumentMarker(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if want := "---\nafter: 2\n\n...\n"; got != want {
-		t.Errorf("want %q, got %q", want, got)
+		t.Errorf("got %q, want %q", got, want)
 	}
 }
 
@@ -97,7 +97,7 @@ func TestEditKeepsDocumentMarkersUnderCRLF(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if got != want {
-		t.Errorf("want %q, got %q", want, got)
+		t.Errorf("got %q, want %q", got, want)
 	}
 }
 
@@ -122,7 +122,7 @@ func TestEditInPlaceIsIdempotentWithDocumentMarkers(t *testing.T) {
 	}
 	want := strings.Replace(in, "after: 1", "after: 2", 1)
 	if string(got) != want {
-		t.Errorf("two runs of the same edit\n--- want\n%q\n--- got\n%q", want, string(got))
+		t.Errorf("two runs of the same edit\n--- got\n%q\n--- want\n%q", string(got), want)
 	}
 }
 
@@ -138,7 +138,7 @@ func TestEditKeepsABlockScalarBesideDocumentMarkers(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if got != want {
-		t.Errorf("want %q, got %q", want, got)
+		t.Errorf("got %q, want %q", got, want)
 	}
 }
 
@@ -150,7 +150,7 @@ func TestDeletingTheOnlyKeyKeepsItsDocumentMarkers(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if want := "---\n{}\n...\n"; got != want {
-		t.Errorf("want %q, got %q", want, got)
+		t.Errorf("got %q, want %q", got, want)
 	}
 }
 
@@ -188,7 +188,7 @@ func TestEditKeepsAMarkerBelowItsLeadingComment(t *testing.T) {
 				t.Fatalf("execute: %v", err)
 			}
 			if got != tc.want {
-				t.Errorf("want %q, got %q", tc.want, got)
+				t.Errorf("got %q, want %q", got, tc.want)
 			}
 		})
 	}

@@ -42,7 +42,7 @@ func TestEditKeepsAnUntouchedFlowCollectionByteIdentical(t *testing.T) {
 				t.Fatalf("execute: %v", err)
 			}
 			if got != want {
-				t.Errorf("an edit to .after rewrote the flow collection\n--- want\n%q\n--- got\n%q", want, got)
+				t.Errorf("an edit to .after rewrote the flow collection\n--- got\n%q\n--- want\n%q", got, want)
 			}
 		})
 	}
@@ -59,7 +59,7 @@ func TestEditKeepsAFlowCollectionAtTheRoot(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if got != want {
-		t.Errorf("want %q, got %q", want, got)
+		t.Errorf("got %q, want %q", got, want)
 	}
 }
 
@@ -85,7 +85,7 @@ func TestEditingAFlowCollectionItselfRewritesIt(t *testing.T) {
 				t.Fatalf("execute: %v", err)
 			}
 			if got != tc.want {
-				t.Errorf("want %q, got %q", tc.want, got)
+				t.Errorf("got %q, want %q", got, tc.want)
 			}
 		})
 	}
@@ -100,7 +100,7 @@ func TestDeletingAFlowCollectionTakesItsSpellingWithIt(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if want := "after: 1\n"; got != want {
-		t.Errorf("want %q, got %q", want, got)
+		t.Errorf("got %q, want %q", got, want)
 	}
 }
 
@@ -113,7 +113,7 @@ func TestRenamingAFlowCollectionsKeyKeepsItsSpelling(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if want := "n: { a: 1 }\nafter: 1\n"; got != want {
-		t.Errorf("want %q, got %q", want, got)
+		t.Errorf("got %q, want %q", got, want)
 	}
 }
 
@@ -127,7 +127,7 @@ func TestEditKeepsAFlowCollectionUnderCRLF(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if got != want {
-		t.Errorf("want %q, got %q", want, got)
+		t.Errorf("got %q, want %q", got, want)
 	}
 }
 
@@ -151,7 +151,7 @@ func TestEditInPlaceIsIdempotentWithAFlowCollection(t *testing.T) {
 	}
 	want := strings.Replace(in, "after: 1", "after: 2", 1)
 	if string(got) != want {
-		t.Errorf("two runs of the same edit\n--- want\n%q\n--- got\n%q", want, string(got))
+		t.Errorf("two runs of the same edit\n--- got\n%q\n--- want\n%q", string(got), want)
 	}
 }
 
@@ -165,7 +165,7 @@ func TestEditKeepsAFlowCollectionBesideABlockScalar(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if got != want {
-		t.Errorf("want %q, got %q", want, got)
+		t.Errorf("got %q, want %q", got, want)
 	}
 }
 
@@ -232,7 +232,7 @@ func TestBracketTagIsRefused(t *testing.T) {
 		t.Run(in, func(t *testing.T) {
 			got, err := execute(t, in, "set", ".after", "2")
 			if err == nil {
-				t.Fatalf("want a refusal, got %q", got)
+				t.Fatalf("got %q, want a refusal", got)
 			}
 			if codeFor(err) != 2 {
 				t.Errorf("codeFor = %d, want 2 (parse); err = %v", codeFor(err), err)
@@ -358,7 +358,7 @@ func TestEditKeepsAnEmptyNullKeyNull(t *testing.T) {
 				t.Fatalf("set: %v", err)
 			}
 			if got != tc.want {
-				t.Errorf("want %q, got %q", tc.want, got)
+				t.Errorf("got %q, want %q", got, tc.want)
 			}
 		})
 	}

@@ -42,7 +42,7 @@ func TestReadVerbsOfferTheSoftMissFlags(t *testing.T) {
 		seen++
 	}
 	if seen != 4 {
-		t.Errorf("want get, keys, len and type, got %d read verbs", seen)
+		t.Errorf("got %d read verbs, want get, keys, len and type", seen)
 	}
 }
 
@@ -62,10 +62,10 @@ func TestInspectQuietHitIsSilentAndSucceeds(t *testing.T) {
 		t.Run(tc.verb, func(t *testing.T) {
 			out, err := execute(t, doc, tc.verb, "-q", ".meta.tags")
 			if err != nil {
-				t.Fatalf("want nil error on a match, got %v", err)
+				t.Fatalf("got %v, want nil error on a match", err)
 			}
 			if out != "" {
-				t.Fatalf("want no output under -q, got %q", out)
+				t.Fatalf("got %q, want no output under -q", out)
 			}
 		})
 	}
@@ -76,11 +76,11 @@ func TestInspectQuietMissExitsOneSilently(t *testing.T) {
 		t.Run(tc.verb, func(t *testing.T) {
 			out, err := execute(t, doc, tc.verb, "-q", ".meta.missing")
 			if out != "" {
-				t.Fatalf("want no output under -q, got %q", out)
+				t.Fatalf("got %q, want no output under -q", out)
 			}
 			var se silentExit
 			if !errors.As(err, &se) || se.code != 1 {
-				t.Fatalf("want silentExit{1}, got %v", err)
+				t.Fatalf("got %v, want silentExit{1}", err)
 			}
 		})
 	}
@@ -91,10 +91,10 @@ func TestInspectExitStatusMissIsSilentExitOne(t *testing.T) {
 		t.Run(tc.verb, func(t *testing.T) {
 			out, err := execute(t, doc, tc.verb, "-e", ".meta.missing")
 			if out != "" {
-				t.Fatalf("want no output under -e, got %q", out)
+				t.Fatalf("got %q, want no output under -e", out)
 			}
 			if code := exitCode(err, io.Discard); code != 1 {
-				t.Fatalf("want exit 1, got %d (%v)", code, err)
+				t.Fatalf("got %d (%v), want exit 1", code, err)
 			}
 		})
 	}
@@ -105,10 +105,10 @@ func TestInspectExitStatusHitStillPrints(t *testing.T) {
 		t.Run(tc.verb, func(t *testing.T) {
 			out, err := execute(t, doc, tc.verb, "-e", ".meta.tags")
 			if err != nil {
-				t.Fatalf("want nil error on a match, got %v", err)
+				t.Fatalf("got %v, want nil error on a match", err)
 			}
 			if out != tc.hit {
-				t.Fatalf("want %q, got %q", tc.hit, out)
+				t.Fatalf("got %q, want %q", out, tc.hit)
 			}
 		})
 	}
@@ -127,10 +127,10 @@ func TestInspectDefaultIsPrintedAsGivenNotInspected(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			out, err := execute(t, doc, name, "--default", "none", ".meta.missing")
 			if err != nil {
-				t.Fatalf("want a successful run, got %v", err)
+				t.Fatalf("got %v, want a successful run", err)
 			}
 			if out != want {
-				t.Fatalf("want the default as given (%q), got %q", want, out)
+				t.Fatalf("got %q, want the default as given (%q)", out, want)
 			}
 		})
 	}
@@ -142,10 +142,10 @@ func TestInspectDefaultIsPrintedAsGivenNotInspected(t *testing.T) {
 func TestInspectDefaultCountsAsAMatch(t *testing.T) {
 	out, err := execute(t, doc, "len", "-e", "--default", "0", ".meta.missing")
 	if err != nil {
-		t.Fatalf("want exit 0 with -e --default, got %v", err)
+		t.Fatalf("got %v, want exit 0 with -e --default", err)
 	}
 	if out != "0\n" {
-		t.Fatalf("want the default on stdout, got %q", out)
+		t.Fatalf("got %q, want the default on stdout", out)
 	}
 }
 
@@ -157,7 +157,7 @@ func TestInspectDefaultFillsPerDocumentUnderAllDocs(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if out != "3\n0\n" {
-		t.Fatalf("want the length then the default, got %q", out)
+		t.Fatalf("got %q, want the length then the default", out)
 	}
 }
 
@@ -168,14 +168,14 @@ func TestInspectDefaultFillsPerDocumentUnderAllDocs(t *testing.T) {
 func TestInspectQuietStillFailsOnATypeError(t *testing.T) {
 	out, err := execute(t, "flag: true\n", "len", "-q", ".flag")
 	if err == nil {
-		t.Fatalf("want a failure for len of a boolean, got output %q", out)
+		t.Fatalf("got output %q, want a failure for len of a boolean", out)
 	}
 	var se silentExit
 	if errors.As(err, &se) {
-		t.Fatalf("want the type error reported, got a silent exit: %v", err)
+		t.Fatalf("got a silent exit: %v, want the type error reported", err)
 	}
 	if !strings.Contains(err.Error(), "no length") {
-		t.Errorf("want the type error's message, got %q", err)
+		t.Errorf("got %q, want the type error's message", err)
 	}
 }
 
@@ -185,10 +185,10 @@ func TestInspectQuietStillFailsOnATypeError(t *testing.T) {
 func TestInspectQuietCountsAnEmptyMappingAsAMatch(t *testing.T) {
 	out, err := execute(t, "empty: {}\n", "keys", "-q", ".empty")
 	if err != nil {
-		t.Fatalf("want exit 0 for a path that resolved, got %v", err)
+		t.Fatalf("got %v, want exit 0 for a path that resolved", err)
 	}
 	if out != "" {
-		t.Fatalf("want no output under -q, got %q", out)
+		t.Fatalf("got %q, want no output under -q", out)
 	}
 }
 
@@ -212,14 +212,14 @@ func TestQuietWithDefaultIsAUsageError(t *testing.T) {
 				args := invocation(name, []string{"-q", "--default", "x"}, []string{p})
 				out, err := execute(t, doc, args...)
 				if code := exitCode(err, io.Discard); code != 3 {
-					t.Fatalf("%v: want exit 3 (usage), got %d (%v)", args, code, err)
+					t.Fatalf("%v: got %d (%v), want exit 3 (usage)", args, code, err)
 				}
 				if out != "" {
-					t.Errorf("%v: want no output, got %q", args, out)
+					t.Errorf("%v: got %q, want no output", args, out)
 				}
 				msg := err.Error()
 				if !strings.Contains(msg, "--default") || !strings.Contains(msg, "--quiet") {
-					t.Errorf("want a message naming both flags, got %q", msg)
+					t.Errorf("got %q, want a message naming both flags", msg)
 				}
 			})
 		}
@@ -229,6 +229,6 @@ func TestQuietWithDefaultIsAUsageError(t *testing.T) {
 func TestInspectBadDefaultValueIsAUsageError(t *testing.T) {
 	_, err := execute(t, doc, "len", "--default", "{", ".meta.missing")
 	if code := exitCode(err, io.Discard); code != 3 {
-		t.Fatalf("want exit 3 for an unparseable --default, got %d (%v)", code, err)
+		t.Fatalf("got %d (%v), want exit 3 for an unparseable --default", code, err)
 	}
 }

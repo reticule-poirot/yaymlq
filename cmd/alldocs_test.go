@@ -33,7 +33,7 @@ func TestGetAllDocsCollectsMatchesAcrossAHeterogeneousStream(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if got != "2\n" {
-		t.Fatalf("want the Deployment's replicas, got %q", got)
+		t.Fatalf("got %q, want the Deployment's replicas", got)
 	}
 }
 
@@ -72,7 +72,7 @@ func TestGetAllDocsMatchesEveryDocumentThatHasThePath(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if got != "A\nB\nC\n" {
-		t.Fatalf("want every document's kind, got %q", got)
+		t.Fatalf("got %q, want every document's kind", got)
 	}
 }
 
@@ -88,7 +88,7 @@ func TestGetAllDocsSkipsAWrongTypeInTheWay(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if got != "2\n" {
-		t.Fatalf("want the one document that resolves, got %q", got)
+		t.Fatalf("got %q, want the one document that resolves", got)
 	}
 }
 
@@ -96,10 +96,10 @@ func TestGetAllDocsSkipsAWrongTypeInTheWay(t *testing.T) {
 // changes, since there is no other document the path could have been in.
 func TestGetSingleDocMissIsStillAnError(t *testing.T) {
 	if out, err := execute(t, heterogeneousStream, "-o", "raw", ".spec.replicas"); err == nil {
-		t.Fatalf("want an error for a miss in the selected document, got %q", out)
+		t.Fatalf("got %q, want an error for a miss in the selected document", out)
 	}
 	if out, err := execute(t, heterogeneousStream, "--doc", "0", "-o", "raw", ".spec.replicas"); err == nil {
-		t.Fatalf("want an error for a miss in --doc 0, got %q", out)
+		t.Fatalf("got %q, want an error for a miss in --doc 0", out)
 	}
 }
 
@@ -113,7 +113,7 @@ func TestPathsAllDocsJSONOnAHeterogeneousStream(t *testing.T) {
 	}
 	want := `{"doc":1,"path":"spec.replicas"}` + "\n"
 	if got != want {
-		t.Fatalf("want only the matching document's path:\nwant: %q\ngot:  %q", want, got)
+		t.Fatalf("want only the matching document's path:\ngot:  %q\nwant: %q", got, want)
 	}
 }
 
@@ -126,7 +126,7 @@ func TestGetAllDocsWithDefaultStillFillsPerDocument(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if got != "none\n2\n" {
-		t.Fatalf("want the default for the ConfigMap and the real value for the Deployment, got %q", got)
+		t.Fatalf("got %q, want the default for the ConfigMap and the real value for the Deployment", got)
 	}
 }
 
@@ -138,7 +138,7 @@ func TestKeysAllDocsCollectsAcrossAStream(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if got != "replicas\n" {
-		t.Fatalf("want the Deployment's spec keys, got %q", got)
+		t.Fatalf("got %q, want the Deployment's spec keys", got)
 	}
 }
 
@@ -153,7 +153,7 @@ func TestLenAndTypeAllDocsCollectAcrossAStream(t *testing.T) {
 				t.Fatalf("execute: %v", err)
 			}
 			if got != tc.want {
-				t.Fatalf("want %q, got %q", tc.want, got)
+				t.Fatalf("got %q, want %q", got, tc.want)
 			}
 		})
 	}
@@ -173,7 +173,7 @@ func TestLenAndTypeAllDocsCollectAcrossAStream(t *testing.T) {
 func TestLenAllDocsStillFailsOnATypeError(t *testing.T) {
 	in := "kind: ConfigMap\n---\nkind: Deployment\nspec: 3\n"
 	if out, err := execute(t, in, "len", "--all-docs", ".spec"); err == nil {
-		t.Fatalf("want an error for len of a number, got %q", out)
+		t.Fatalf("got %q, want an error for len of a number", out)
 	}
 }
 

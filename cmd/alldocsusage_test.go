@@ -47,6 +47,6 @@ func TestAllDocsUsageSaysWhetherTheVerbCreates(t *testing.T) {
 		}
 	}
 	if len(seen) != 5 {
-		t.Fatalf("want all five editing verbs covered, got %d: %v", len(seen), seen)
+		t.Fatalf("got %d: %v, want all five editing verbs covered", len(seen), seen)
 	}
 }

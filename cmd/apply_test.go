@@ -173,7 +173,7 @@ func TestApplyExitCodeForBadScriptIsUsage(t *testing.T) {
 	f := writeScript(t, t.TempDir(), "frobnicate .a = 1\n")
 	_, err := execute(t, "a: 1\n", "apply", "-f", f)
 	if got := exitCode(err, os.Stderr); got != 3 {
-		t.Fatalf("want exit 3 (usage) for a bad script, got %d (%v)", got, err)
+		t.Fatalf("got %d (%v), want exit 3 (usage) for a bad script", got, err)
 	}
 }
 
@@ -181,7 +181,7 @@ func TestApplyPathParseErrorInScriptIsUsage(t *testing.T) {
 	f := writeScript(t, t.TempDir(), "set a[ = 1\n")
 	_, err := execute(t, "a: 1\n", "apply", "-f", f)
 	if got := exitCode(err, os.Stderr); got != 3 {
-		t.Fatalf("want exit 3 (usage) for a bad path expression, got %d (%v)", got, err)
+		t.Fatalf("got %d (%v), want exit 3 (usage) for a bad path expression", got, err)
 	}
 }
 
@@ -194,7 +194,7 @@ func TestApplyMaxBytesBoundsTheEditScriptToo(t *testing.T) {
 		t.Fatal("want an error: edit script exceeds --max-bytes")
 	}
 	if got := exitCode(err, os.Stderr); got != 4 {
-		t.Fatalf("want exit 4 (io) for an oversized edit script, got %d (%v)", got, err)
+		t.Fatalf("got %d (%v), want exit 4 (io) for an oversized edit script", got, err)
 	}
 }
 
@@ -208,7 +208,7 @@ func TestApplyValueStartingWithHashIsRejected(t *testing.T) {
 		t.Fatal("want an error: unquoted value starting with '#' looks like a comment")
 	}
 	if got := exitCode(err, os.Stderr); got != 3 {
-		t.Fatalf("want exit 3 (usage), got %d (%v)", got, err)
+		t.Fatalf("got %d (%v), want exit 3 (usage)", got, err)
 	}
 }
 
@@ -219,7 +219,7 @@ func TestApplyExitCodeForOversizedLineIsIO(t *testing.T) {
 	f := writeScript(t, t.TempDir(), "set .a = "+strings.Repeat("x", 2<<20)+"\n")
 	_, err := execute(t, "a: 1\n", "apply", "-f", f, "--max-bytes", "0")
 	if got := exitCode(err, os.Stderr); got != 4 {
-		t.Fatalf("want exit 4 (io) for an oversized script line, got %d (%v)", got, err)
+		t.Fatalf("got %d (%v), want exit 4 (io) for an oversized script line", got, err)
 	}
 }
 
@@ -421,6 +421,6 @@ func TestPathsJSONIntoApplyClosesTheLoop(t *testing.T) {
 		t.Fatalf("apply:\n%s\n%v", script.String(), err)
 	}
 	if n := strings.Count(got, `"bumped"`); n != 2 {
-		t.Errorf("want both documents bumped, got %d:\n%s\nscript:\n%s", n, got, script.String())
+		t.Errorf("got %d:\n%s\nscript:\n%s\nwant both documents bumped", n, got, script.String())
 	}
 }

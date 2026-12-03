@@ -29,7 +29,7 @@ func TestInPlaceNeedsAFileOnEveryEditingVerb(t *testing.T) {
 			args := invocation(name, []string{"-i"}, base)
 			_, err := execute(t, "a: 1\n", args...)
 			if err == nil {
-				t.Fatalf("%v: want a usage error, got nil", args)
+				t.Fatalf("%v: got nil, want a usage error", args)
 			}
 			if got := exitCode(err, io.Discard); got != 3 {
 				t.Errorf("%v -> exit %d, want 3 (usage)", args, got)
@@ -41,6 +41,6 @@ func TestInPlaceNeedsAFileOnEveryEditingVerb(t *testing.T) {
 		seen[name] = true
 	}
 	if len(seen) != 5 {
-		t.Fatalf("want all five editing verbs covered, got %d: %v", len(seen), seen)
+		t.Fatalf("got %d: %v, want all five editing verbs covered", len(seen), seen)
 	}
 }

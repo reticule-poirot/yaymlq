@@ -128,7 +128,7 @@ func TestFlagConflictsAreUsageErrors(t *testing.T) {
 				}
 				args := invocation(name, fc.args, base)
 				if got := exitCode(mustErr(execute(t, "a: 1\n", args...)), io.Discard); got != 3 {
-					t.Fatalf("%v: want exit 3 (usage), got %d", args, got)
+					t.Fatalf("%v: got %d, want exit 3 (usage)", args, got)
 				}
 			})
 		}
@@ -162,7 +162,7 @@ func TestRejectedFlagConflictsNeverWrite(t *testing.T) {
 				}
 				args := invocation(name, []string{"-i"}, fc.args, base, []string{doc})
 				if _, err := execute(t, "", args...); err == nil {
-					t.Fatalf("%v: want a usage error, got nil", args)
+					t.Fatalf("%v: got nil, want a usage error", args)
 				}
 				got, err := os.ReadFile(doc)
 				if err != nil {

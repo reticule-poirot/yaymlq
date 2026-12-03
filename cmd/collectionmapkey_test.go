@@ -29,7 +29,7 @@ func TestAliasedCollectionKeyIsRefusedLikeACollectionKey(t *testing.T) {
 			t.Run(in.name+"/"+args[0], func(t *testing.T) {
 				out, err := execute(t, in.src, args...)
 				if err == nil {
-					t.Fatalf("want an error, got nil\n%s", out)
+					t.Fatalf("got nil\n%s\nwant an error", out)
 				}
 				msg := out + err.Error()
 				if !strings.Contains(msg, want) {

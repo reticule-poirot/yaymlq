@@ -67,7 +67,7 @@ func TestDescendPathsFeedApply(t *testing.T) {
 		t.Fatal(err)
 	}
 	if n := strings.Count(string(data), "pinned"); n != 3 {
-		t.Errorf("want all three edited, got %d:\n%s", n, data)
+		t.Errorf("got %d:\n%s\nwant all three edited", n, data)
 	}
 }
 
@@ -89,7 +89,7 @@ func TestEditVerbsRefuseDescendFromTheCLI(t *testing.T) {
 				t.Fatalf("%s accepted a descent path:\n%s", tc.verb, out)
 			}
 			if msg := err.Error(); !strings.Contains(msg, "wildcard") {
-				t.Errorf("want the refusal to name the wildcard, got %q", msg)
+				t.Errorf("got %q, want the refusal to name the wildcard", msg)
 			}
 			// Specifically not a "no such key" — before the refusal existed,
 			// `set` would have created a key literally named **.
@@ -105,13 +105,13 @@ func TestEditVerbsRefuseDescendFromTheCLI(t *testing.T) {
 func TestDescendMatchingNothingIsNotedNotErrored(t *testing.T) {
 	stdout, stderr, err := executeSplit(t, descendStream, "**.nope")
 	if err != nil {
-		t.Fatalf("want exit 0, got %v", err)
+		t.Fatalf("got %v, want exit 0", err)
 	}
 	if stdout != "" {
 		t.Errorf("stdout must stay empty, got %q", stdout)
 	}
 	if !strings.Contains(stderr, "matched nothing") {
-		t.Errorf("want the no-match note, got %q", stderr)
+		t.Errorf("got %q, want the no-match note", stderr)
 	}
 }
 
@@ -125,7 +125,7 @@ func TestDescendCannotHangOnACyclicAlias(t *testing.T) {
 		t.Fatal("want a parse error for a self-referential anchor")
 	}
 	if code := codeFor(err); code != 2 {
-		t.Errorf("want exit 2 (parse), got %d", code)
+		t.Errorf("got %d, want exit 2 (parse)", code)
 	}
 }
 
@@ -149,7 +149,7 @@ func TestLiteralDoubleStarKeyStaysUsableEndToEnd(t *testing.T) {
 		t.Fatalf("a literal ** key was rendered bare, so it reads as the token: %q", listing)
 	}
 	if !strings.Contains(listing, `"**".image`) {
-		t.Fatalf("want the key quoted, got %q", listing)
+		t.Fatalf("got %q, want the key quoted", listing)
 	}
 	// And the quoted form survives the script grammar, which is where #158
 	// showed a rendered path can still be misread.
