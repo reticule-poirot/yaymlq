@@ -45,7 +45,7 @@ func TestEditsRefuseDescend(t *testing.T) {
 						t.Fatalf("%s accepted %q", verb, expr)
 					}
 					if !errors.Is(err, ymledit.ErrUnsupported) {
-						t.Errorf("want ErrUnsupported, got %v", err)
+						t.Errorf("got %v, want ErrUnsupported", err)
 					}
 					if errors.Is(err, ymledit.ErrNotResolved) {
 						t.Error("a refusal about the edit must not look like a path that didn't resolve")
