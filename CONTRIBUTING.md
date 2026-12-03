@@ -41,6 +41,11 @@ Branch name prefixes: `feat/`, `fix/`, `docs/`, `test/`, `ci/`, `refactor/`,
 - `make lint` and `make test` pass.
 - New behaviour has a test. CLI behaviour gets a `cmd` test that drives the
   command through `NewRootCommand()` with buffers (see `cmd/root_test.go`).
+- Test failure messages print the actual value before the expected one:
+  `got %q, want %q`, or `F(%q) = %v, want %v`. Compare comparable values with
+  `==`, `slices.Equal` or `maps.Equal`. Use `reflect.DeepEqual` only where they
+  can't compare (decoded `any` values, structs that hold slices), through
+  `decodedEqual` or with a comment saying why.
 - Total coverage stays at 80% or above, or CI fails; `make cover` shows it.
 - Ran `gofmt -w .`; `go mod tidy` leaves `go.mod`/`go.sum` unchanged.
 - If output changed on purpose, regenerate golden files and review the diff:
