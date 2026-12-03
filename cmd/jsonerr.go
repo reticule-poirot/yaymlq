@@ -8,7 +8,7 @@ import (
 	"regexp"
 	"strconv"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 	"github.com/reticule-poirot/yaymlq/internal/query"
 	"github.com/spf13/cobra"
 )
@@ -98,7 +98,7 @@ func writeJSONError(w io.Writer, err error, maxSuggestions int) int {
 
 	var nfe *query.NotFoundError
 	if errors.As(err, &nfe) {
-		je.Path = path.Format(nfe.Path)
+		je.Path = pathexpr.Format(nfe.Path)
 	}
 	if shown, all, target, ok := notFoundKeys(err, maxSuggestions); ok && len(all) > 0 {
 		je.Available = shown

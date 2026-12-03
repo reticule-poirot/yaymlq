@@ -1,8 +1,8 @@
-// Package path parses yaymlq path expressions into an ordered list of segments.
+// Package pathexpr parses yaymlq path expressions into an ordered list of segments.
 //
 // It is shared by the query engine (internal/query) and the editor
 // (internal/ymledit) so both understand exactly the same syntax.
-package path
+package pathexpr
 
 import (
 	"fmt"

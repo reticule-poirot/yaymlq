@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 	"github.com/reticule-poirot/yaymlq/internal/query"
 	"go.yaml.in/yaml/v4"
 )
@@ -184,17 +184,17 @@ func TestRunMatchesDescendPathsAreConcrete(t *testing.T) {
 	for _, m := range matches {
 		for _, seg := range m.Path {
 			if seg.IsDescend || seg.IsWildcard {
-				t.Fatalf("resolved path %q still contains a fan-out segment", path.Format(m.Path))
+				t.Fatalf("resolved path %q still contains a fan-out segment", pathexpr.Format(m.Path))
 			}
 		}
 		// And it resolves back to exactly the value it came from.
-		back, err := query.Run(doc, path.Format(m.Path))
+		back, err := query.Run(doc, pathexpr.Format(m.Path))
 		if err != nil {
-			t.Errorf("Run(%q): %v", path.Format(m.Path), err)
+			t.Errorf("Run(%q): %v", pathexpr.Format(m.Path), err)
 			continue
 		}
 		if len(back) != 1 || !reflect.DeepEqual(back[0], m.Value) {
-			t.Errorf("%q resolved back to %#v, want %#v", path.Format(m.Path), back, m.Value)
+			t.Errorf("%q resolved back to %#v, want %#v", pathexpr.Format(m.Path), back, m.Value)
 		}
 	}
 }
@@ -209,7 +209,7 @@ func TestRunMatchesDescendReachesTheExpectedPaths(t *testing.T) {
 	}
 	got := make([]string, 0, len(matches))
 	for _, m := range matches {
-		got = append(got, path.Format(m.Path))
+		got = append(got, pathexpr.Format(m.Path))
 	}
 	want := []string{
 		"image",
@@ -225,7 +225,7 @@ func TestRunMatchesDescendReachesTheExpectedPaths(t *testing.T) {
 
 // TestRunDescendAddressesALiteralDoubleStarKey: `**` is now a token, so the
 // only way to reach a key actually named `**` is the quoted form — which is
-// what path.Format emits for it.
+// what pathexpr.Format emits for it.
 func TestRunDescendAddressesALiteralDoubleStarKey(t *testing.T) {
 	var doc any
 	if err := yaml.Unmarshal([]byte("\"**\":\n  image: odd\n"), &doc); err != nil {
@@ -264,7 +264,7 @@ func TestRunDescendOverNonStringKeys(t *testing.T) {
 	}
 	trails := make([]string, 0, len(matches))
 	for _, m := range matches {
-		trails = append(trails, path.Format(m.Path))
+		trails = append(trails, pathexpr.Format(m.Path))
 	}
 	if want := []string{`outer."1".image`, "outer.true.image"}; !reflect.DeepEqual(trails, want) {
 		t.Errorf("paths = %q, want %q", trails, want)

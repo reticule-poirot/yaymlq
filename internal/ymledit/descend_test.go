@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 	"github.com/reticule-poirot/yaymlq/internal/ymledit"
 	"go.yaml.in/yaml/v4"
 )
@@ -21,7 +21,7 @@ func TestEditsRefuseDescend(t *testing.T) {
 		"trailing": "spec.**",
 	} {
 		t.Run(name, func(t *testing.T) {
-			segs, err := path.Parse(expr)
+			segs, err := pathexpr.Parse(expr)
 			if err != nil {
 				t.Fatalf("Parse(%q): %v", expr, err)
 			}
@@ -63,7 +63,7 @@ func TestEditsStillReachALiteralDoubleStarKey(t *testing.T) {
 	if err := yaml.Unmarshal([]byte("\"**\": old\n"), &doc); err != nil {
 		t.Fatal(err)
 	}
-	segs, err := path.Parse(`"**"`)
+	segs, err := pathexpr.Parse(`"**"`)
 	if err != nil {
 		t.Fatalf("Parse: %v", err)
 	}

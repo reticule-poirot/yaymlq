@@ -3,7 +3,7 @@ package cmd
 import (
 	"errors"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 	"github.com/spf13/cobra"
 )
 
@@ -55,14 +55,14 @@ func codeFor(err error) int {
 	return 1
 }
 
-// pathErr classifies a path.Parse or query.Run error: a malformed path
+// pathErr classifies a pathexpr.Parse or query.Run error: a malformed path
 // *expression* (unterminated bracket/quote, bad index, invalid UTF-8) is a
 // usage error, since it's the caller's argument that's broken. Anything
 // else — query.ErrNotFound and its wrong-type/out-of-range siblings —
 // passes through unclassified, into the same family as a deliberate
 // -e/-q "no match".
 func pathErr(err error) error {
-	var se *path.SyntaxError
+	var se *pathexpr.SyntaxError
 	if errors.As(err, &se) {
 		return usageErr(err)
 	}

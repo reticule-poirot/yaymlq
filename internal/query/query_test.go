@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 	"github.com/reticule-poirot/yaymlq/internal/query"
 	"go.yaml.in/yaml/v4"
 )
@@ -309,7 +309,7 @@ func TestRunNotFoundErrorCarriesPath(t *testing.T) {
 	tests := []struct {
 		name string
 		path string
-		want string // path.Format(NotFoundError.Path)
+		want string // pathexpr.Format(NotFoundError.Path)
 	}{
 		{"missing top-level key", "missing", "missing"},
 		{"missing nested key", "nested.a.z", "nested.a.z"},
@@ -324,7 +324,7 @@ func TestRunNotFoundErrorCarriesPath(t *testing.T) {
 			if !errors.As(err, &nfe) {
 				t.Fatalf("Run(%q): error %v is not a *query.NotFoundError", tc.path, err)
 			}
-			if got := path.Format(nfe.Path); got != tc.want {
+			if got := pathexpr.Format(nfe.Path); got != tc.want {
 				t.Fatalf("Run(%q): NotFoundError.Path formats to %q, want %q", tc.path, got, tc.want)
 			}
 		})
@@ -350,7 +350,7 @@ func TestRunMatchesCarriesPaths(t *testing.T) {
 		t.Fatalf("RunMatches returned %d matches, want %d: %#v", len(got), len(want), got)
 	}
 	for i, w := range want {
-		if p := path.Format(got[i].Path); p != w.path {
+		if p := pathexpr.Format(got[i].Path); p != w.path {
 			t.Errorf("match %d path = %q, want %q", i, p, w.path)
 		}
 		if got[i].Value != w.value {
@@ -382,7 +382,7 @@ func TestRunMatchesPathsAreNotAliased(t *testing.T) {
 	}
 	paths := make([]string, 0, len(got))
 	for _, m := range got {
-		paths = append(paths, path.Format(m.Path))
+		paths = append(paths, pathexpr.Format(m.Path))
 	}
 	want := []string{"a.b.c.x", "a.b.c.y", "a.b.c.z"}
 	if !reflect.DeepEqual(paths, want) {
@@ -399,14 +399,14 @@ func TestRunMatchesQuotesAmbiguousKeys(t *testing.T) {
 	}
 	var found bool
 	for _, m := range got {
-		if path.Format(m.Path) == `"weird.key"` {
+		if pathexpr.Format(m.Path) == `"weird.key"` {
 			found = true
 		}
 	}
 	if !found {
 		paths := make([]string, 0, len(got))
 		for _, m := range got {
-			paths = append(paths, path.Format(m.Path))
+			paths = append(paths, pathexpr.Format(m.Path))
 		}
 		t.Errorf(`no match formatted as "weird.key"; got %q`, paths)
 	}
@@ -422,7 +422,7 @@ func TestRunMatchesWholeDocument(t *testing.T) {
 	if len(got) != 1 {
 		t.Fatalf("RunMatches(.) returned %d matches, want 1", len(got))
 	}
-	if p := path.Format(got[0].Path); p != "." {
+	if p := pathexpr.Format(got[0].Path); p != "." {
 		t.Errorf("root path = %q, want %q", p, ".")
 	}
 }

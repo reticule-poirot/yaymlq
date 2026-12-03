@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 	"go.yaml.in/yaml/v4"
 )
 
@@ -25,7 +25,7 @@ func mustNode(t *testing.T, src string) *yaml.Node {
 // document and going on to claim nothing matched.
 func TestMergedKeyErrorIsNotAMissedPath(t *testing.T) {
 	doc := mustNode(t, "base: &base\n  x: 1\none:\n  <<: *base\n")
-	segs, err := path.Parse(".one.x")
+	segs, err := pathexpr.Parse(".one.x")
 	if err != nil {
 		t.Fatal(err)
 	}

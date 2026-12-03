@@ -23,7 +23,7 @@ var (
 
 // fuzzTarget is one `func FuzzX` and the package directory holding it.
 type fuzzTarget struct {
-	pkg  string // "internal/path", "cmd", ...
+	pkg  string // "internal/pathexpr", "cmd", ...
 	name string
 }
 

@@ -7,7 +7,7 @@ import (
 	"os"
 
 	"github.com/reticule-poirot/yaymlq/internal/editscript"
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 	"github.com/reticule-poirot/yaymlq/internal/ymledit"
 	"github.com/spf13/cobra"
 	"go.yaml.in/yaml/v4"
@@ -156,7 +156,7 @@ func runScriptOps(docs []*yaml.Node, targets []int, ops []editscript.Op, mustExi
 			}
 		}
 
-		segs, err := path.Parse(op.Path)
+		segs, err := pathexpr.Parse(op.Path)
 		if err != nil {
 			return pathErr(fmt.Errorf("line %d: %w", op.Line, err))
 		}
@@ -181,7 +181,7 @@ func runScriptOps(docs []*yaml.Node, targets []int, ops []editscript.Op, mustExi
 // ymledit errors share one "line %d" wrap at the bottom rather than each
 // repeating it; only a value-parse failure (Set/Append) wraps its own,
 // since it isn't a ymledit error and needs usageErr instead.
-func runOp(doc *yaml.Node, segs []path.Segment, op editscript.Op, ei *ymledit.EditIndex, mustExist bool) error {
+func runOp(doc *yaml.Node, segs []pathexpr.Segment, op editscript.Op, ei *ymledit.EditIndex, mustExist bool) error {
 	var err error
 	switch op.Verb {
 	case editscript.Set:

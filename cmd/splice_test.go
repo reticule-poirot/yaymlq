@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 	"github.com/reticule-poirot/yaymlq/internal/ymledit"
 	"go.yaml.in/yaml/v4"
 )
@@ -84,7 +84,7 @@ func spliceOps(t testing.TB, src string, doc int, ops [][3]string) ([]byte, []ed
 
 func applyOp(t testing.TB, doc *yaml.Node, verb, expr, arg string) error {
 	t.Helper()
-	segs, err := path.Parse(expr)
+	segs, err := pathexpr.Parse(expr)
 	if err != nil {
 		t.Fatalf("parse %q: %v", expr, err)
 	}
@@ -612,8 +612,8 @@ func (tg corpusTarget) ops() []corpusOp {
 
 func corpusTargets(doc *yaml.Node) []corpusTarget {
 	var out []corpusTarget
-	var walk func(n *yaml.Node, segs []path.Segment)
-	walk = func(n *yaml.Node, segs []path.Segment) {
+	var walk func(n *yaml.Node, segs []pathexpr.Segment)
+	walk = func(n *yaml.Node, segs []pathexpr.Segment) {
 		switch n.Kind {
 		case yaml.DocumentNode:
 			for _, c := range n.Content {
@@ -626,14 +626,14 @@ func corpusTargets(doc *yaml.Node) []corpusTarget {
 				if k.Kind != yaml.ScalarNode || k.Tag == "!!merge" || k.Value == "<<" {
 					continue
 				}
-				s := append(append([]path.Segment(nil), segs...), path.Segment{Key: k.Value})
-				out = append(out, corpusTarget{path.Format(s), true, v.Kind, k.Line, lastLine(v)})
+				s := append(append([]pathexpr.Segment(nil), segs...), pathexpr.Segment{Key: k.Value})
+				out = append(out, corpusTarget{pathexpr.Format(s), true, v.Kind, k.Line, lastLine(v)})
 				walk(v, s)
 			}
 		case yaml.SequenceNode:
 			for i, v := range n.Content {
-				s := append(append([]path.Segment(nil), segs...), path.Segment{Index: i, IsIndex: true})
-				out = append(out, corpusTarget{path.Format(s), false, v.Kind, v.Line, lastLine(v)})
+				s := append(append([]pathexpr.Segment(nil), segs...), pathexpr.Segment{Index: i, IsIndex: true})
+				out = append(out, corpusTarget{pathexpr.Format(s), false, v.Kind, v.Line, lastLine(v)})
 				walk(v, s)
 			}
 		}
@@ -814,7 +814,7 @@ func FuzzSplice(f *testing.F) {
 		if err != nil || len(docs) == 0 {
 			return
 		}
-		segs, err := path.Parse(expr)
+		segs, err := pathexpr.Parse(expr)
 		if err != nil {
 			return
 		}

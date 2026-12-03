@@ -35,7 +35,7 @@ FUZZTIME ?= 20s
 FUZZ_JOBS ?= $(shell nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)
 
 FUZZ_TARGETS := \
-	fuzz-path-parse \
+	fuzz-pathexpr-parse \
 	fuzz-query-run \
 	fuzz-query-runmatches-paths \
 	fuzz-ymledit-set \
@@ -60,8 +60,8 @@ FUZZ_TARGETS := \
 fuzz:
 	$(MAKE) -j$(FUZZ_JOBS) $(FUZZ_TARGETS)
 
-fuzz-path-parse:
-	GOMAXPROCS=1 go test ./internal/path    -run '^$$' -fuzz FuzzParse  -fuzztime $(FUZZTIME)
+fuzz-pathexpr-parse:
+	GOMAXPROCS=1 go test ./internal/pathexpr    -run '^$$' -fuzz FuzzParse  -fuzztime $(FUZZTIME)
 fuzz-query-run:
 	GOMAXPROCS=1 go test ./internal/query   -run '^$$' -fuzz '^FuzzRun$$' -fuzztime $(FUZZTIME)
 fuzz-query-runmatches-paths:

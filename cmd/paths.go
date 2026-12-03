@@ -29,7 +29,7 @@ func emitPathsJSON(w io.Writer, doc int, results []any) error {
 	for _, r := range results {
 		p, ok := r.(string)
 		if !ok {
-			// queryResults only ever puts path.Format output in here under
+			// queryResults only ever puts pathexpr.Format output in here under
 			// --paths; anything else means the two have drifted apart.
 			return fmt.Errorf("internal: --paths produced a %T, not a path string", r)
 		}

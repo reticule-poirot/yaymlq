@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 	"github.com/reticule-poirot/yaymlq/internal/ymledit"
 	"go.yaml.in/yaml/v4"
 )
@@ -13,7 +13,7 @@ import (
 // lookup have to give the same answers, including after a rename changes what
 // a mapping's keys answer to.
 func TestKeyLookupAgreesWithAndWithoutTheCache(t *testing.T) {
-	seg := func(k string) []path.Segment { return []path.Segment{{Key: k}} }
+	seg := func(k string) []pathexpr.Segment { return []pathexpr.Segment{{Key: k}} }
 	val := func(s string) *yaml.Node { return &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: s} }
 	type op func(*yaml.Node, *ymledit.EditIndex) error
 	set := func(k string) op {

@@ -1,10 +1,10 @@
-package path_test
+package pathexpr_test
 
 import (
 	"reflect"
 	"testing"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 )
 
 // fanningExprs are the spellings that match more than one node, and
@@ -34,7 +34,7 @@ var (
 // kind is a row here and a decision rather than a silent default.
 func TestFansMatchesTheSpellingsThatFanOut(t *testing.T) {
 	for _, expr := range fanningExprs {
-		segs, err := path.Parse(expr)
+		segs, err := pathexpr.Parse(expr)
 		if err != nil {
 			t.Errorf("Parse(%q): %v", expr, err)
 			continue
@@ -45,7 +45,7 @@ func TestFansMatchesTheSpellingsThatFanOut(t *testing.T) {
 	}
 
 	for _, expr := range plainExprs {
-		segs, err := path.Parse(expr)
+		segs, err := pathexpr.Parse(expr)
 		if err != nil {
 			t.Errorf("Parse(%q): %v", expr, err)
 			continue
@@ -67,7 +67,7 @@ func TestFansMatchesTheSpellingsThatFanOut(t *testing.T) {
 func TestEverySegmentKindIsClassifiedAsFanningOrNot(t *testing.T) {
 	exercised := map[string]bool{}
 	for _, expr := range append(append([]string{}, fanningExprs...), plainExprs...) {
-		segs, err := path.Parse(expr)
+		segs, err := pathexpr.Parse(expr)
 		if err != nil {
 			t.Errorf("Parse(%q): %v", expr, err)
 			continue
@@ -82,7 +82,7 @@ func TestEverySegmentKindIsClassifiedAsFanningOrNot(t *testing.T) {
 		}
 	}
 
-	st := reflect.TypeOf(path.Segment{})
+	st := reflect.TypeOf(pathexpr.Segment{})
 	for i := range st.NumField() {
 		f := st.Field(i)
 		if f.Type.Kind() != reflect.Bool {
@@ -95,7 +95,7 @@ func TestEverySegmentKindIsClassifiedAsFanningOrNot(t *testing.T) {
 	}
 }
 
-func countFanning(segs []path.Segment) int {
+func countFanning(segs []pathexpr.Segment) int {
 	n := 0
 	for _, seg := range segs {
 		if seg.Fans() {

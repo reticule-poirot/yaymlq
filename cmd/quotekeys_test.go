@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 )
 
 // awkwardKeyDoc holds a key of every kind quoteKey quotes: the empty string,
@@ -31,7 +31,7 @@ func availableKeys(t *testing.T, msg string) []string {
 // caller turns into a path, and it was printed bare — so a key named "" was
 // invisible (`available keys: , *, 08, ...`, which reads as a stray comma),
 // and `my key` could not be told from two keys in a comma-separated list.
-// --paths has always rendered the same keys through path.Format; this list did
+// --paths has always rendered the same keys through pathexpr.Format; this list did
 // not.
 func TestAvailableKeysAreSpelledAsPathSegments(t *testing.T) {
 	_, err := execute(t, awkwardKeyDoc, "-o", "raw", ".nope")
@@ -60,7 +60,7 @@ func TestEveryOfferedKeyParsesAndResolves(t *testing.T) {
 	}
 	for _, k := range keys {
 		expr := "." + k
-		if _, err := path.Parse(expr); err != nil {
+		if _, err := pathexpr.Parse(expr); err != nil {
 			t.Errorf("offered key %s does not parse as %s: %v", k, expr, err)
 			continue
 		}
@@ -86,7 +86,7 @@ func TestDidYouMeanUsesTheSameSpelling(t *testing.T) {
 	}
 	_, rest, _ := strings.Cut(msg, "did you mean ")
 	spelling, _, _ := strings.Cut(rest, "?")
-	if _, err := path.Parse("." + spelling); err != nil {
+	if _, err := pathexpr.Parse("." + spelling); err != nil {
 		t.Errorf("suggested %s, which does not parse as a path: %v", spelling, err)
 	}
 	if _, err := execute(t, "\"a.b\": dotted\n", "-o", "raw", "."+spelling); err != nil {
@@ -114,7 +114,7 @@ func TestDidYouMeanForAControlCharacterKey(t *testing.T) {
 		t.Fatalf("want the typo branch, got: %s", err)
 	}
 	spelling, _, _ := strings.Cut(rest, "?")
-	if _, perr := path.Parse("." + spelling); perr != nil {
+	if _, perr := pathexpr.Parse("." + spelling); perr != nil {
 		t.Errorf("suggested %q, which does not parse: %v", spelling, perr)
 	}
 }

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 )
 
 // jsonKeyCases are mappings JSON has no direct form for: an object member name
@@ -77,7 +77,7 @@ func TestJSONKeySpellingIsThePathSpelling(t *testing.T) {
 	}
 	for name := range obj {
 		expr := `."` + name + `"`
-		if _, err := path.Parse(expr); err != nil {
+		if _, err := pathexpr.Parse(expr); err != nil {
 			t.Errorf("member name %q does not round-trip into a path: %v", name, err)
 			continue
 		}

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 	"go.yaml.in/yaml/v4"
 )
 
@@ -100,12 +100,12 @@ func notResolved(err error) error { return &notResolvedError{err} }
 // and the two have never shared resolution code. cmd handles both, which is
 // cheaper than a dependency between them.
 type KeyError struct {
-	Path      []path.Segment
+	Path      []pathexpr.Segment
 	Available []string
 }
 
 func (e *KeyError) Error() string {
-	return fmt.Sprintf("%s: no such key", path.Format(e.Path))
+	return fmt.Sprintf("%s: no such key", pathexpr.Format(e.Path))
 }
 
 // Unwrap tags a missing key as a path that didn't resolve, so a caller
@@ -117,7 +117,7 @@ func (e *KeyError) Unwrap() error { return ErrNotResolved }
 // plain alias outright as "not a mapping"/"not a list": it gets its own
 // message naming the anchor to edit instead, the same remedy noSuchKey
 // gives for a merge key.
-func aliasRemedy(segs []path.Segment, i int, cur *yaml.Node) error {
+func aliasRemedy(segs []pathexpr.Segment, i int, cur *yaml.Node) error {
 	if cur.Kind != yaml.AliasNode {
 		return nil
 	}
@@ -128,7 +128,7 @@ func aliasRemedy(segs []path.Segment, i int, cur *yaml.Node) error {
 // noSuchKey builds the error for a key segs[i] names that mapping m doesn't
 // have — a KeyError, unless m merges the key in from elsewhere, in which case
 // the key exists to read and only the edit is impossible (#240).
-func noSuchKey(segs []path.Segment, i int, m *yaml.Node) error {
+func noSuchKey(segs []pathexpr.Segment, i int, m *yaml.Node) error {
 	if anchor, ok := mergedFrom(m, answersTo(segs[i].Key), 0); ok {
 		return mergedKeyError(segs, i, anchor)
 	}
@@ -138,7 +138,7 @@ func noSuchKey(segs []path.Segment, i int, m *yaml.Node) error {
 	}
 }
 
-func mergedKeyError(segs []path.Segment, i int, anchor string) error {
+func mergedKeyError(segs []pathexpr.Segment, i int, anchor string) error {
 	return fmt.Errorf("%w: %s: from anchor %q; edit it where the anchor is defined",
 		ErrMergedKey, atSeg(segs, i), anchor)
 }
@@ -199,7 +199,7 @@ func holdsKey(n *yaml.Node, match func(*yaml.Node) bool, depth int) (string, boo
 }
 
 // keyNames is the two spellings a key answers to: as written, and as a read
-// spells it (path.KeyText of the decoded value), so a path a read prints for
+// spells it (pathexpr.KeyText of the decoded value), so a path a read prints for
 // `1.0` or `~` reaches that key instead of creating a new one (#381). An alias
 // key is the key it names; its anchor's name is no spelling of it. A timestamp
 // has only the written spelling, because reads keep timestamps as their source
@@ -219,7 +219,7 @@ func keyNames(k *yaml.Node) (written, decoded string) {
 	if err := k.Decode(&v); err != nil {
 		return k.Value, k.Value
 	}
-	return k.Value, path.KeyText(v)
+	return k.Value, pathexpr.KeyText(v)
 }
 
 func answersTo(key string) func(*yaml.Node) bool {
@@ -350,7 +350,7 @@ func (ei *EditIndex) noteSubtreeInserted(n *yaml.Node) {
 //
 // ei caches state across a batch of calls against the same doc (see
 // EditIndex); pass nil for a single, one-off edit.
-func Set(doc *yaml.Node, segs []path.Segment, value *yaml.Node, ei *EditIndex) error {
+func Set(doc *yaml.Node, segs []pathexpr.Segment, value *yaml.Node, ei *EditIndex) error {
 	return set(doc, segs, value, ei, false)
 }
 
@@ -364,13 +364,13 @@ func Set(doc *yaml.Node, segs []path.Segment, value *yaml.Node, ei *EditIndex) e
 //
 // A separate function rather than an option, because the signature is what
 // cmd passes to runValueEdit as a value.
-func SetMustExist(doc *yaml.Node, segs []path.Segment, value *yaml.Node, ei *EditIndex) error {
+func SetMustExist(doc *yaml.Node, segs []pathexpr.Segment, value *yaml.Node, ei *EditIndex) error {
 	return set(doc, segs, value, ei, true)
 }
 
 // set is the walk both forms share. mustExist turns every point where Set
 // would create something into a miss.
-func set(doc *yaml.Node, segs []path.Segment, value *yaml.Node, ei *EditIndex, mustExist bool) error {
+func set(doc *yaml.Node, segs []pathexpr.Segment, value *yaml.Node, ei *EditIndex, mustExist bool) error {
 	if len(segs) == 0 {
 		return fmt.Errorf("%w: refusing to replace the whole document", ErrUnsupported)
 	}
@@ -410,7 +410,7 @@ func set(doc *yaml.Node, segs []path.Segment, value *yaml.Node, ei *EditIndex, m
 // which writes value.
 type setter struct {
 	doc       *yaml.Node
-	segs      []path.Segment
+	segs      []pathexpr.Segment
 	value     *yaml.Node
 	ei        *EditIndex
 	mustExist bool
@@ -537,7 +537,7 @@ func (s *setter) replace(cur *yaml.Node, vi, i int) error {
 // seqIndex checks that cur is a sequence and resolves the index segs[i]
 // names in it, counting a negative one from the end. Shared by set and
 // resolve, so a list miss reads the same from every verb.
-func seqIndex(segs []path.Segment, i int, cur *yaml.Node) (int, error) {
+func seqIndex(segs []pathexpr.Segment, i int, cur *yaml.Node) (int, error) {
 	if cur.Kind != yaml.SequenceNode {
 		if err := aliasRemedy(segs, i, cur); err != nil {
 			return 0, err
@@ -556,7 +556,7 @@ func seqIndex(segs []path.Segment, i int, cur *yaml.Node) (int, error) {
 
 // expectMapping is seqIndex's kind check for a key segment: cur must be a
 // mapping for segs[i] to look a key up in.
-func expectMapping(segs []path.Segment, i int, cur *yaml.Node) error {
+func expectMapping(segs []pathexpr.Segment, i int, cur *yaml.Node) error {
 	if cur.Kind == yaml.MappingNode {
 		return nil
 	}
@@ -598,7 +598,7 @@ func (p position) node() *yaml.Node { return p.parent.Content[p.index] }
 // than only at the last; sharing this would mean threading a create flag
 // through every branch, which is the version of this change that reads worse
 // than the duplication it removes.
-func resolve(doc *yaml.Node, segs []path.Segment, ei *EditIndex, verb string) (position, error) {
+func resolve(doc *yaml.Node, segs []pathexpr.Segment, ei *EditIndex, verb string) (position, error) {
 	if len(segs) == 0 {
 		// Unreachable from the three callers: each refuses the empty path
 		// first, in its own words ("refusing to delete the whole
@@ -669,7 +669,7 @@ func resolve(doc *yaml.Node, segs []path.Segment, ei *EditIndex, verb string) (p
 //
 // ei caches state across a batch of calls against the same doc (see
 // EditIndex); pass nil for a single, one-off edit.
-func Delete(doc *yaml.Node, segs []path.Segment, ei *EditIndex) error {
+func Delete(doc *yaml.Node, segs []pathexpr.Segment, ei *EditIndex) error {
 	if len(segs) == 0 {
 		return fmt.Errorf("%w: refusing to delete the whole document", ErrUnsupported)
 	}
@@ -681,7 +681,7 @@ func Delete(doc *yaml.Node, segs []path.Segment, ei *EditIndex) error {
 
 	old := pos.node()
 	if anchorAliased(ei, doc, old.Anchor) {
-		return fmt.Errorf("%w: %s: anchor %q", ErrAnchored, path.Format(segs), old.Anchor)
+		return fmt.Errorf("%w: %s: anchor %q", ErrAnchored, pathexpr.Format(segs), old.Anchor)
 	}
 	ei.noteSubtreeRemoved(old)
 	if pos.isIndex {
@@ -708,7 +708,7 @@ func Delete(doc *yaml.Node, segs []path.Segment, ei *EditIndex) error {
 //
 // ei caches state across a batch of calls against the same doc (see
 // EditIndex); pass nil for a single, one-off edit.
-func Append(doc *yaml.Node, segs []path.Segment, value *yaml.Node, ei *EditIndex) error {
+func Append(doc *yaml.Node, segs []pathexpr.Segment, value *yaml.Node, ei *EditIndex) error {
 	if len(segs) == 0 {
 		root := doc
 		if doc.Kind == yaml.DocumentNode {
@@ -732,7 +732,7 @@ func Append(doc *yaml.Node, segs []path.Segment, value *yaml.Node, ei *EditIndex
 
 	target := pos.node()
 	if target.Kind != yaml.SequenceNode {
-		return fmt.Errorf("%s: expected a list to append to, got %s", path.Format(segs), kindName(target.Kind))
+		return fmt.Errorf("%s: expected a list to append to, got %s", pathexpr.Format(segs), kindName(target.Kind))
 	}
 	target.Content = append(target.Content, value)
 	ei.noteSubtreeInserted(value)
@@ -749,7 +749,7 @@ func Append(doc *yaml.Node, segs []path.Segment, value *yaml.Node, ei *EditIndex
 //
 // ei caches state across a batch of calls against the same doc (see
 // EditIndex); pass nil for a single, one-off edit.
-func Rename(doc *yaml.Node, segs []path.Segment, newKey string, ei *EditIndex) error {
+func Rename(doc *yaml.Node, segs []pathexpr.Segment, newKey string, ei *EditIndex) error {
 	if !utf8.ValidString(newKey) {
 		return fmt.Errorf("new key %q is not valid UTF-8", newKey)
 	}
@@ -758,9 +758,9 @@ func Rename(doc *yaml.Node, segs []path.Segment, newKey string, ei *EditIndex) e
 	}
 	switch last := segs[len(segs)-1]; {
 	case last.IsIndex:
-		return fmt.Errorf("%w: %s: a list index cannot be renamed", ErrUnsupported, path.Format(segs))
+		return fmt.Errorf("%w: %s: a list index cannot be renamed", ErrUnsupported, pathexpr.Format(segs))
 	case last.Fans():
-		return fmt.Errorf("%w: %s: wildcards cannot be used with rename", ErrUnsupported, path.Format(segs))
+		return fmt.Errorf("%w: %s: wildcards cannot be used with rename", ErrUnsupported, pathexpr.Format(segs))
 	}
 
 	// The final segment is a mapping key: the switch above rejected an index
@@ -774,7 +774,7 @@ func Rename(doc *yaml.Node, segs []path.Segment, newKey string, ei *EditIndex) e
 		return nil
 	}
 	if vi := findValueIndex(ei, pos.parent, newKey); vi == ambiguousKey || (vi >= 0 && vi != pos.index) {
-		return fmt.Errorf("%s: %q already exists", path.Format(segs), newKey)
+		return fmt.Errorf("%s: %q already exists", pathexpr.Format(segs), newKey)
 	}
 	keyNode := pos.parent.Content[pos.index-1]
 	written, decoded := keyNames(keyNode)
@@ -832,8 +832,8 @@ func ParseValue(s string, asString bool) (*yaml.Node, error) {
 // regardless of whether it's ever used made Set (which walks the full
 // segment count even against a tiny document, since it auto-creates missing
 // keys) quadratic in path length.
-func atSeg(segs []path.Segment, i int) string {
-	return path.Format(segs[:i+1])
+func atSeg(segs []pathexpr.Segment, i int) string {
+	return pathexpr.Format(segs[:i+1])
 }
 
 // ambiguousKey is findValueIndex's answer for a name two keys answer to.
@@ -896,7 +896,7 @@ func keyIndex(m *yaml.Node) map[string]int {
 
 // lookupKey is findValueIndex for a segment of a path being edited: it turns
 // ambiguousKey into the refusal naming both keys.
-func lookupKey(ei *EditIndex, m *yaml.Node, segs []path.Segment, i int) (int, error) {
+func lookupKey(ei *EditIndex, m *yaml.Node, segs []pathexpr.Segment, i int) (int, error) {
 	vi := findValueIndex(ei, m, segs[i].Key)
 	if vi != ambiguousKey {
 		return vi, nil

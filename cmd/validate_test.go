@@ -141,7 +141,7 @@ func TestValidateRequireDoesNotMaskParseError(t *testing.T) {
 
 // TestValidateRequireSyntaxErrorIsUsage is the #124 regression. checkRequired
 // treated every query.Run error as "not found", which swallowed
-// path.SyntaxError too — so a malformed expression was reported as a path
+// pathexpr.SyntaxError too — so a malformed expression was reported as a path
 // missing from the document (exit 1) rather than as the bad argument it is
 // (exit 3, the code every other command returns for the same input).
 func TestValidateRequireSyntaxErrorIsUsage(t *testing.T) {

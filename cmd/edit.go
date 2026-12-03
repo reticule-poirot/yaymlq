@@ -12,7 +12,7 @@ import (
 	"strings"
 	"unicode/utf16"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 	"github.com/reticule-poirot/yaymlq/internal/ymledit"
 	"github.com/spf13/cobra"
 	"go.yaml.in/yaml/v4"
@@ -272,12 +272,12 @@ func editTargets(targets []int, edit func(i int) error) error {
 // editTargets' leniency. fileArg is the trailing file argument's position
 // (see editFileArg) — 1 for delete, 2 for rename, since rename also takes
 // the new key before it.
-func runPathEdit(c *cobra.Command, opts *editOpts, args []string, fileArg int, edit func(doc *yaml.Node, segs []path.Segment) error) error {
+func runPathEdit(c *cobra.Command, opts *editOpts, args []string, fileArg int, edit func(doc *yaml.Node, segs []pathexpr.Segment) error) error {
 	filename, err := editFileArg(args, fileArg, opts.inPlace)
 	if err != nil {
 		return err
 	}
-	segs, err := path.Parse(args[0])
+	segs, err := pathexpr.Parse(args[0])
 	if err != nil {
 		return pathErr(err)
 	}
