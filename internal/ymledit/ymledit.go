@@ -67,6 +67,11 @@ var ErrNotResolved = errors.New("path did not resolve")
 // ErrAmbiguousKey is returned when a segment answers to two keys of one
 // mapping (see keyNames). It carries no ErrNotResolved for the same reason
 // ErrMergedKey doesn't: the document has the path, only the edit can't pick.
+//
+// query.ErrAmbiguousKey is the read side's counterpart, with the same message
+// but a narrower rule: a read matches a key only by its decoded spelling,
+// where an edit also matches it as written. Separate for the reason
+// ErrNotResolved and query.ErrNotFound are.
 var ErrAmbiguousKey = errors.New("path names more than one key")
 
 // notResolvedError tags an error with ErrNotResolved without changing what it
