@@ -3,7 +3,7 @@ package ymledit_test
 import (
 	"bytes"
 	"errors"
-	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -70,10 +70,10 @@ func TestSetCreatesIntermediateKeys(t *testing.T) {
 
 func TestSetTypedVsString(t *testing.T) {
 	if got := apply(t, "x: 0\n", ".x", "8080", false); strings.TrimSpace(got) != "x: 8080" {
-		t.Fatalf("want int, got: %s", got)
+		t.Fatalf("got %s, want int", got)
 	}
 	if got := apply(t, "x: 0\n", ".x", "8080", true); strings.TrimSpace(got) != `x: "8080"` {
-		t.Fatalf("want quoted string, got: %s", got)
+		t.Fatalf("got %s, want quoted string", got)
 	}
 }
 
@@ -147,7 +147,7 @@ func TestParseValueRejectsLeadingHash(t *testing.T) {
 	// null instead of erroring, so it must be rejected up front.
 	for _, in := range []string{"#ffffff", "  #ffffff", "# just a comment"} {
 		if _, err := ymledit.ParseValue(in, false); err == nil {
-			t.Fatalf("ParseValue(%q): want an error, got nil", in)
+			t.Fatalf("ParseValue(%q): got nil, want an error", in)
 		}
 	}
 }
@@ -245,7 +245,7 @@ func TestSetRefusesToOverwriteAliasedAnchorBySequenceIndex(t *testing.T) {
 	vn, _ := ymledit.ParseValue("5", false)
 	err := ymledit.Set(&doc, segs, vn, nil)
 	if !errors.Is(err, ymledit.ErrAnchored) {
-		t.Fatalf("want ErrAnchored, got %v", err)
+		t.Fatalf("got %v, want ErrAnchored", err)
 	}
 	var buf bytes.Buffer
 	enc := yaml.NewEncoder(&buf)
@@ -262,7 +262,7 @@ func TestSetDuplicateKeyTargetsLastOccurrence(t *testing.T) {
 	// target the same one, or the edit is invisible to every reader.
 	got := apply(t, "a: 1\na: 2\n", ".a", "9", false)
 	if !strings.Contains(got, "a: 1") || !strings.Contains(got, "a: 9") {
-		t.Fatalf("want the *second* a: rewritten, got:\n%s", got)
+		t.Fatalf("got:\n%s\nwant the *second* a: rewritten", got)
 	}
 }
 
@@ -274,7 +274,7 @@ func TestSetRefusesToOverwriteAliasedAnchor(t *testing.T) {
 	vn, _ := ymledit.ParseValue("{retries: 5}", false)
 	err := ymledit.Set(&doc, segs, vn, nil)
 	if !errors.Is(err, ymledit.ErrAnchored) {
-		t.Fatalf("want ErrAnchored, got %v", err)
+		t.Fatalf("got %v, want ErrAnchored", err)
 	}
 	// The document must be untouched — a refused edit is not a partial one.
 	var buf bytes.Buffer
@@ -295,7 +295,7 @@ func TestSetRefusesAutoVivifyOverAliasedAnchor(t *testing.T) {
 	vn, _ := ymledit.ParseValue("1", false)
 	err := ymledit.Set(&doc, segs, vn, nil)
 	if !errors.Is(err, ymledit.ErrAnchored) {
-		t.Fatalf("want ErrAnchored, got %v", err)
+		t.Fatalf("got %v, want ErrAnchored", err)
 	}
 }
 
@@ -353,7 +353,7 @@ func TestSetWildcardIsUnsupported(t *testing.T) {
 	vn, _ := ymledit.ParseValue("x", false)
 	err := ymledit.Set(&doc, segs, vn, nil)
 	if !errors.Is(err, ymledit.ErrUnsupported) {
-		t.Fatalf("want ErrUnsupported, got %v", err)
+		t.Fatalf("got %v, want ErrUnsupported", err)
 	}
 }
 
@@ -448,10 +448,10 @@ func TestDeleteErrors(t *testing.T) {
 func TestDeleteDuplicateKeyRemovesLastOccurrence(t *testing.T) {
 	got := remove(t, "a: 1\na: 2\nb: 3\n", ".a")
 	if !strings.Contains(got, "a: 1") {
-		t.Fatalf("want the shadowed a: 1 left standing, got:\n%s", got)
+		t.Fatalf("got:\n%s\nwant the shadowed a: 1 left standing", got)
 	}
 	if strings.Contains(got, "a: 2") {
-		t.Fatalf("want the effective a: 2 removed, got:\n%s", got)
+		t.Fatalf("got:\n%s\nwant the effective a: 2 removed", got)
 	}
 }
 
@@ -462,7 +462,7 @@ func TestDeleteRefusesToRemoveAliasedAnchor(t *testing.T) {
 	segs, _ := pathexpr.Parse(".defaults")
 	err := ymledit.Delete(&doc, segs, nil)
 	if !errors.Is(err, ymledit.ErrAnchored) {
-		t.Fatalf("want ErrAnchored, got %v", err)
+		t.Fatalf("got %v, want ErrAnchored", err)
 	}
 }
 
@@ -478,7 +478,7 @@ func TestDeleteWildcardIsUnsupported(t *testing.T) {
 	_ = yaml.Unmarshal([]byte("a: {b: 1}\n"), &doc)
 	segs, _ := pathexpr.Parse(".a.*")
 	if err := ymledit.Delete(&doc, segs, nil); !errors.Is(err, ymledit.ErrUnsupported) {
-		t.Fatalf("want ErrUnsupported, got %v", err)
+		t.Fatalf("got %v, want ErrUnsupported", err)
 	}
 }
 
@@ -667,10 +667,10 @@ func TestRenameNonStringKeyResetsTag(t *testing.T) {
 func TestRenameDuplicateKeyTargetsLastOccurrence(t *testing.T) {
 	got := rename(t, "a: 1\na: 2\n", ".a", "renamed")
 	if !strings.Contains(got, "a: 1") {
-		t.Fatalf("want the shadowed a: 1 left standing, got:\n%s", got)
+		t.Fatalf("got:\n%s\nwant the shadowed a: 1 left standing", got)
 	}
 	if !strings.Contains(got, "renamed: 2") {
-		t.Fatalf("want the effective a: 2 renamed, got:\n%s", got)
+		t.Fatalf("got:\n%s\nwant the effective a: 2 renamed", got)
 	}
 }
 
@@ -737,7 +737,7 @@ func TestKeyErrorCarriesAvailableKeys(t *testing.T) {
 			// Sorted, matching what `keys` prints and what a read miss
 			// offers, so the two halves of the CLI don't disagree.
 			want := []string{"alpha", "beta", "gamma"}
-			if !reflect.DeepEqual(ke.Available, want) {
+			if !slices.Equal(ke.Available, want) {
 				t.Errorf("Available = %q, want %q", ke.Available, want)
 			}
 			if got := pathexpr.Format(ke.Path); got != "a.nope" {
@@ -755,7 +755,7 @@ func TestKeyErrorOnTheTopLevelDocument(t *testing.T) {
 	ke := missErr(t, "b: 1\na: 2\n", ".nope", func(d *yaml.Node, s []pathexpr.Segment) error {
 		return ymledit.Delete(d, s, nil)
 	})
-	if !reflect.DeepEqual(ke.Available, []string{"a", "b"}) {
+	if !slices.Equal(ke.Available, []string{"a", "b"}) {
 		t.Errorf("Available = %q, want [a b]", ke.Available)
 	}
 }
@@ -794,7 +794,7 @@ func TestKeyErrorDeduplicates(t *testing.T) {
 	if !errors.As(ymledit.Delete(&doc, segs, nil), &ke) {
 		t.Fatal("want a *ymledit.KeyError")
 	}
-	if !reflect.DeepEqual(ke.Available, []string{"a", "b"}) {
+	if !slices.Equal(ke.Available, []string{"a", "b"}) {
 		t.Errorf("Available = %q, want [a b] with the duplicate collapsed", ke.Available)
 	}
 }
@@ -877,7 +877,7 @@ func TestSetMustExistRefusesToCreate(t *testing.T) {
 			if got := pathexpr.Format(ke.Path); got != tc.wantPath {
 				t.Errorf("KeyError.Path = %q, want %q", got, tc.wantPath)
 			}
-			if tc.available != nil && !reflect.DeepEqual(ke.Available, tc.available) {
+			if tc.available != nil && !slices.Equal(ke.Available, tc.available) {
 				t.Errorf("Available = %q, want %q", ke.Available, tc.available)
 			}
 		})
@@ -1044,7 +1044,7 @@ func TestRefusalsAboutTheEditAreNotNotResolved(t *testing.T) {
 		}
 		err = ymledit.Delete(&doc, segs, nil)
 		if !errors.Is(err, ymledit.ErrUnsupported) {
-			t.Fatalf("want ErrUnsupported, got %v", err)
+			t.Fatalf("got %v, want ErrUnsupported", err)
 		}
 		if errors.Is(err, ymledit.ErrNotResolved) {
 			t.Error("a wildcard path must not be tagged ErrNotResolved")
@@ -1065,7 +1065,7 @@ func TestRefusalsAboutTheEditAreNotNotResolved(t *testing.T) {
 		}
 		err = ymledit.Rename(&doc, segs, "z", nil)
 		if !errors.Is(err, ymledit.ErrUnsupported) {
-			t.Fatalf("want ErrUnsupported, got %v", err)
+			t.Fatalf("got %v, want ErrUnsupported", err)
 		}
 		if errors.Is(err, ymledit.ErrNotResolved) {
 			t.Error("renaming an index must not be tagged ErrNotResolved")
@@ -1082,7 +1082,7 @@ func TestRefusalsAboutTheEditAreNotNotResolved(t *testing.T) {
 		}
 		err = ymledit.Delete(&doc, segs, nil)
 		if !errors.Is(err, ymledit.ErrAnchored) {
-			t.Fatalf("want ErrAnchored, got %v", err)
+			t.Fatalf("got %v, want ErrAnchored", err)
 		}
 		if errors.Is(err, ymledit.ErrNotResolved) {
 			t.Error("an anchored-node refusal must not be tagged ErrNotResolved")

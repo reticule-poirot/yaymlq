@@ -2,7 +2,6 @@ package query_test
 
 import (
 	"math"
-	"reflect"
 	"testing"
 
 	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
@@ -80,7 +79,7 @@ func FuzzRunMatchesPathsResolveBack(f *testing.F) {
 			if err != nil {
 				t.Fatalf("doc %q: path %q of match on %q did not resolve: %v", src, p, expr, err)
 			}
-			if len(got) != 1 || !reflect.DeepEqual(got[0], m.Value) {
+			if len(got) != 1 || !decodedEqual(got[0], m.Value) {
 				t.Fatalf("doc %q: path %q resolved to %#v, want the matched value %#v", src, p, got, m.Value)
 			}
 		}

@@ -2,7 +2,7 @@ package pathexpr_test
 
 import (
 	"errors"
-	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
@@ -32,7 +32,7 @@ func TestParseDescend(t *testing.T) {
 			t.Errorf("Parse(%q): %v", tc.expr, err)
 			continue
 		}
-		if !reflect.DeepEqual(got, tc.want) {
+		if !slices.Equal(got, tc.want) {
 			t.Errorf("Parse(%q) = %+v, want %+v", tc.expr, got, tc.want)
 		}
 	}
@@ -59,7 +59,7 @@ func TestFormatDescendRoundTrips(t *testing.T) {
 			t.Errorf("Parse(Format(%+v) = %q): %v", segs, text, err)
 			continue
 		}
-		if !reflect.DeepEqual(back, segs) {
+		if !slices.Equal(back, segs) {
 			t.Errorf("round trip of %q: got %+v, want %+v", text, back, segs)
 		}
 	}
@@ -81,7 +81,7 @@ func TestLiteralDoubleStarKeyIsQuoted(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Parse(%q): %v", text, err)
 	}
-	if !reflect.DeepEqual(back, segs) {
+	if !slices.Equal(back, segs) {
 		t.Errorf("round trip of %q: got %+v, want %+v", text, back, segs)
 	}
 }

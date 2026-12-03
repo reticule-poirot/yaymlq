@@ -2,7 +2,7 @@ package query_test
 
 import (
 	"errors"
-	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
@@ -53,7 +53,7 @@ func TestRunDescend(t *testing.T) {
 		"mid",                            // spec.image
 		"deep",                           // spec.containers[0].image
 	}
-	if !reflect.DeepEqual(got, want) {
+	if !decodedEqual(got, want) {
 		t.Errorf("Run(**.image) =\n  %#v\nwant\n  %#v", got, want)
 	}
 }
@@ -82,7 +82,7 @@ func TestRunDescendIsASupersetOfTheConcretePath(t *testing.T) {
 
 func containsValue(haystack []any, needle any) bool {
 	for _, h := range haystack {
-		if reflect.DeepEqual(h, needle) {
+		if decodedEqual(h, needle) {
 			return true
 		}
 	}
@@ -98,7 +98,7 @@ func TestRunDescendInterior(t *testing.T) {
 		t.Fatalf("Run: %v", err)
 	}
 	want := []any{"mid", "deep"}
-	if !reflect.DeepEqual(got, want) {
+	if !decodedEqual(got, want) {
 		t.Errorf("got %#v, want %#v", got, want)
 	}
 }
@@ -115,7 +115,7 @@ func TestRunDescendTrailing(t *testing.T) {
 		t.Fatalf("Run: %v", err)
 	}
 	want := []any{map[string]any{"b": 1}, 1}
-	if !reflect.DeepEqual(got, want) {
+	if !decodedEqual(got, want) {
 		t.Errorf("got %#v, want %#v", got, want)
 	}
 }
@@ -131,7 +131,7 @@ func TestRunDescendOverALists(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Run: %v", err)
 	}
-	if want := []any{"a", "b"}; !reflect.DeepEqual(got, want) {
+	if want := []any{"a", "b"}; !decodedEqual(got, want) {
 		t.Errorf("got %#v, want %#v", got, want)
 	}
 }
@@ -143,10 +143,10 @@ func TestRunDescendNoMatchIsNotAnError(t *testing.T) {
 	doc := descendMustDoc(t)
 	got, err := query.Run(doc, "**.nope")
 	if err != nil {
-		t.Fatalf("want no error, got %v", err)
+		t.Fatalf("got %v, want no error", err)
 	}
 	if len(got) != 0 {
-		t.Errorf("want no results, got %#v", got)
+		t.Errorf("got %#v, want no results", got)
 	}
 	if errors.Is(err, query.ErrNotFound) {
 		t.Error("descent must not report ErrNotFound for zero matches")
@@ -162,10 +162,10 @@ func TestRunDescendOverAScalarIsEmpty(t *testing.T) {
 	}
 	got, err := query.Run(doc, "a.**.b")
 	if err != nil {
-		t.Fatalf("want no error, got %v", err)
+		t.Fatalf("got %v, want no error", err)
 	}
 	if len(got) != 0 {
-		t.Errorf("want no results, got %#v", got)
+		t.Errorf("got %#v, want no results", got)
 	}
 }
 
@@ -193,7 +193,7 @@ func TestRunMatchesDescendPathsAreConcrete(t *testing.T) {
 			t.Errorf("Run(%q): %v", pathexpr.Format(m.Path), err)
 			continue
 		}
-		if len(back) != 1 || !reflect.DeepEqual(back[0], m.Value) {
+		if len(back) != 1 || !decodedEqual(back[0], m.Value) {
 			t.Errorf("%q resolved back to %#v, want %#v", pathexpr.Format(m.Path), back, m.Value)
 		}
 	}
@@ -218,7 +218,7 @@ func TestRunMatchesDescendReachesTheExpectedPaths(t *testing.T) {
 		"spec.image",
 		"spec.containers[0].image",
 	}
-	if !reflect.DeepEqual(got, want) {
+	if !decodedEqual(got, want) {
 		t.Errorf("paths =\n  %q\nwant\n  %q", got, want)
 	}
 }
@@ -235,7 +235,7 @@ func TestRunDescendAddressesALiteralDoubleStarKey(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Run: %v", err)
 	}
-	if want := []any{"odd"}; !reflect.DeepEqual(got, want) {
+	if want := []any{"odd"}; !decodedEqual(got, want) {
 		t.Errorf("got %#v, want %#v", got, want)
 	}
 }
@@ -254,7 +254,7 @@ func TestRunDescendOverNonStringKeys(t *testing.T) {
 		t.Fatalf("Run: %v", err)
 	}
 	// Sorted by each key's string form, the order a wildcard already uses.
-	if want := []any{"one", "two"}; !reflect.DeepEqual(got, want) {
+	if want := []any{"one", "two"}; !decodedEqual(got, want) {
 		t.Errorf("got %#v, want %#v", got, want)
 	}
 	// And the resolved paths address those keys in their string form.
@@ -266,7 +266,7 @@ func TestRunDescendOverNonStringKeys(t *testing.T) {
 	for _, m := range matches {
 		trails = append(trails, pathexpr.Format(m.Path))
 	}
-	if want := []string{`outer."1".image`, "outer.true.image"}; !reflect.DeepEqual(trails, want) {
+	if want := []string{`outer."1".image`, "outer.true.image"}; !slices.Equal(trails, want) {
 		t.Errorf("paths = %q, want %q", trails, want)
 	}
 }
