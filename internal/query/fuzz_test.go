@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 	"github.com/reticule-poirot/yaymlq/internal/query"
 	"go.yaml.in/yaml/v4"
 )
@@ -61,10 +61,10 @@ func FuzzRunMatchesPathsResolveBack(f *testing.F) {
 
 		seen := map[string]int{}
 		for _, m := range matches {
-			seen[path.Format(m.Path)]++
+			seen[pathexpr.Format(m.Path)]++
 		}
 		for _, m := range matches {
-			p := path.Format(m.Path)
+			p := pathexpr.Format(m.Path)
 			// Two distinct keys can render to the same path — a mapping
 			// with both the integer 1 and the string "1" as keys, say —
 			// and then no query can tell them apart. Nothing to assert.

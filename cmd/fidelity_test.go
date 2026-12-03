@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 	"go.yaml.in/yaml/v4"
 )
 
@@ -146,7 +146,7 @@ func forcedRerender(t *testing.T, src []byte, doc int, expr string) ([]byte, []e
 	}
 	target := docs[doc]
 	if expr != "." {
-		segs, err := path.Parse(expr)
+		segs, err := pathexpr.Parse(expr)
 		if err != nil {
 			t.Fatalf("parse %q: %v", expr, err)
 		}
@@ -167,7 +167,7 @@ func forcedRerender(t *testing.T, src []byte, doc int, expr string) ([]byte, []e
 	return splice(src, docs, snapshotTree(docs), indent)
 }
 
-func childAt(n *yaml.Node, sg path.Segment) *yaml.Node {
+func childAt(n *yaml.Node, sg pathexpr.Segment) *yaml.Node {
 	switch {
 	case sg.IsIndex && n.Kind == yaml.SequenceNode && sg.Index < len(n.Content):
 		return n.Content[sg.Index]

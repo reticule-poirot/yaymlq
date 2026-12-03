@@ -1,4 +1,4 @@
-package path_test
+package pathexpr_test
 
 import (
 	"errors"
@@ -6,30 +6,30 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 )
 
 func TestParse(t *testing.T) {
 	tests := []struct {
 		expr string
-		want []path.Segment
+		want []pathexpr.Segment
 	}{
 		{"", nil},
 		{".", nil},
-		{"a.b", []path.Segment{{Key: "a"}, {Key: "b"}}},
-		{".a.b", []path.Segment{{Key: "a"}, {Key: "b"}}},
-		{"a[0].b", []path.Segment{{Key: "a"}, {Index: 0, IsIndex: true}, {Key: "b"}}},
-		{"a.2", []path.Segment{{Key: "a"}, {Index: 2, IsIndex: true}}},
-		{"a[-1]", []path.Segment{{Key: "a"}, {Index: -1, IsIndex: true}}},
-		{"a.*.b", []path.Segment{{Key: "a"}, {IsWildcard: true}, {Key: "b"}}},
-		{"a[].b", []path.Segment{{Key: "a"}, {IsWildcard: true}, {Key: "b"}}},
-		{"a[*]", []path.Segment{{Key: "a"}, {IsWildcard: true}}},
-		{`"a.b".c`, []path.Segment{{Key: "a.b"}, {Key: "c"}}},
-		{`"*"`, []path.Segment{{Key: "*"}}},
-		{`"7"`, []path.Segment{{Key: "7"}}},
+		{"a.b", []pathexpr.Segment{{Key: "a"}, {Key: "b"}}},
+		{".a.b", []pathexpr.Segment{{Key: "a"}, {Key: "b"}}},
+		{"a[0].b", []pathexpr.Segment{{Key: "a"}, {Index: 0, IsIndex: true}, {Key: "b"}}},
+		{"a.2", []pathexpr.Segment{{Key: "a"}, {Index: 2, IsIndex: true}}},
+		{"a[-1]", []pathexpr.Segment{{Key: "a"}, {Index: -1, IsIndex: true}}},
+		{"a.*.b", []pathexpr.Segment{{Key: "a"}, {IsWildcard: true}, {Key: "b"}}},
+		{"a[].b", []pathexpr.Segment{{Key: "a"}, {IsWildcard: true}, {Key: "b"}}},
+		{"a[*]", []pathexpr.Segment{{Key: "a"}, {IsWildcard: true}}},
+		{`"a.b".c`, []pathexpr.Segment{{Key: "a.b"}, {Key: "c"}}},
+		{`"*"`, []pathexpr.Segment{{Key: "*"}}},
+		{`"7"`, []pathexpr.Segment{{Key: "7"}}},
 	}
 	for _, tc := range tests {
-		got, err := path.Parse(tc.expr)
+		got, err := pathexpr.Parse(tc.expr)
 		if err != nil {
 			t.Errorf("Parse(%q): %v", tc.expr, err)
 			continue
@@ -42,7 +42,7 @@ func TestParse(t *testing.T) {
 
 func TestParseErrors(t *testing.T) {
 	for _, expr := range []string{"a[", "a[x]", `"unterminated`, "a[1", "\xd9", "a.\xff.b", `"a\`} {
-		if _, err := path.Parse(expr); err == nil {
+		if _, err := pathexpr.Parse(expr); err == nil {
 			t.Errorf("Parse(%q): expected error", expr)
 		}
 	}
@@ -53,35 +53,35 @@ func TestParseErrors(t *testing.T) {
 // ("ends with a trailing backslash") — distinct from an unterminated quote
 // with no backslash involved at all.
 func TestParseTrailingBackslashInsideAQuotedKey(t *testing.T) {
-	_, err := path.Parse(`"a\`)
+	_, err := pathexpr.Parse(`"a\`)
 	if err == nil {
 		t.Fatal("want an error, got nil")
 	}
 	if !strings.Contains(err.Error(), "trailing backslash") {
 		t.Errorf("got %q, want it to mention the trailing backslash", err)
 	}
-	var se *path.SyntaxError
+	var se *pathexpr.SyntaxError
 	if !errors.As(err, &se) {
-		t.Errorf("want a *path.SyntaxError, got %T", err)
+		t.Errorf("want a *pathexpr.SyntaxError, got %T", err)
 	}
 }
 
 func TestParseErrorsAreSyntaxErrors(t *testing.T) {
 	for _, expr := range []string{"a[", "a[x]", `"unterminated`, "a[1", "\xd9", "a.\xff.b"} {
-		_, err := path.Parse(expr)
-		var se *path.SyntaxError
+		_, err := pathexpr.Parse(expr)
+		var se *pathexpr.SyntaxError
 		if !errors.As(err, &se) {
-			t.Errorf("Parse(%q): error %v is not a *path.SyntaxError", expr, err)
+			t.Errorf("Parse(%q): error %v is not a *pathexpr.SyntaxError", expr, err)
 		}
 	}
 }
 
 func TestFormat(t *testing.T) {
-	segs, _ := path.Parse("a.b[2].c")
-	if got := path.Format(segs); got != "a.b[2].c" {
+	segs, _ := pathexpr.Parse("a.b[2].c")
+	if got := pathexpr.Format(segs); got != "a.b[2].c" {
 		t.Errorf("Format = %q, want %q", got, "a.b[2].c")
 	}
-	if got := path.Format(nil); got != "." {
+	if got := pathexpr.Format(nil); got != "." {
 		t.Errorf("Format(nil) = %q, want %q", got, ".")
 	}
 }
@@ -96,7 +96,7 @@ func FuzzParse(f *testing.F) {
 		f.Add(s)
 	}
 	f.Fuzz(func(t *testing.T, expr string) {
-		segs, err := path.Parse(expr)
+		segs, err := pathexpr.Parse(expr)
 		if err != nil {
 			return
 		}
@@ -114,12 +114,12 @@ func FuzzParse(f *testing.F) {
 		// Format's output is a path expression, so re-parsing it must give
 		// the same trail back — the property `get --paths` depends on to
 		// feed its output into `apply`.
-		again, err := path.Parse(path.Format(segs))
+		again, err := pathexpr.Parse(pathexpr.Format(segs))
 		if err != nil {
-			t.Fatalf("Parse(Format(Parse(%q)) = %q): %v", expr, path.Format(segs), err)
+			t.Fatalf("Parse(Format(Parse(%q)) = %q): %v", expr, pathexpr.Format(segs), err)
 		}
 		if !reflect.DeepEqual(again, segs) {
-			t.Fatalf("Parse(%q) = %#v, but round trip through Format(%q) = %#v", expr, segs, path.Format(segs), again)
+			t.Fatalf("Parse(%q) = %#v, but round trip through Format(%q) = %#v", expr, segs, pathexpr.Format(segs), again)
 		}
 	})
 }
@@ -131,36 +131,36 @@ func FuzzParse(f *testing.F) {
 func TestFormatQuotesAmbiguousKeys(t *testing.T) {
 	tests := []struct {
 		name string
-		segs []path.Segment
+		segs []pathexpr.Segment
 		want string
 	}{
-		{"dot in key", []path.Segment{{Key: "a.b"}, {Key: "c"}}, `"a.b".c`},
-		{"bracket in key", []path.Segment{{Key: "a[0]"}}, `"a[0]"`},
-		{"star as key", []path.Segment{{Key: "*"}}, `"*"`},
-		{"number as key", []path.Segment{{Key: "7"}}, `"7"`},
-		{"negative number as key", []path.Segment{{Key: "-1"}}, `"-1"`},
-		{"empty key", []path.Segment{{Key: "a"}, {Key: ""}}, `a.""`},
-		{"padded key", []path.Segment{{Key: " a "}}, `" a "`},
-		{"interior space", []path.Segment{{Key: "two words"}}, `"two words"`},
+		{"dot in key", []pathexpr.Segment{{Key: "a.b"}, {Key: "c"}}, `"a.b".c`},
+		{"bracket in key", []pathexpr.Segment{{Key: "a[0]"}}, `"a[0]"`},
+		{"star as key", []pathexpr.Segment{{Key: "*"}}, `"*"`},
+		{"number as key", []pathexpr.Segment{{Key: "7"}}, `"7"`},
+		{"negative number as key", []pathexpr.Segment{{Key: "-1"}}, `"-1"`},
+		{"empty key", []pathexpr.Segment{{Key: "a"}, {Key: ""}}, `a.""`},
+		{"padded key", []pathexpr.Segment{{Key: " a "}}, `" a "`},
+		{"interior space", []pathexpr.Segment{{Key: "two words"}}, `"two words"`},
 		// A path is consumed line by line and word by word — an apply
 		// script splits on " = ", xargs on whitespace — so any whitespace
 		// in a key is quoted, not just the kind Parse itself would trim.
 		// TestFormatEscapesWhatItMustQuote covers the whitespace that is
 		// also escaped (tab, newline, carriage return).
-		{"apply's separator", []path.Segment{{Key: "a = b"}}, `"a = b"`},
-		{"bare equals", []path.Segment{{Key: "a=b"}}, `"a=b"`},
+		{"apply's separator", []pathexpr.Segment{{Key: "a = b"}}, `"a = b"`},
+		{"bare equals", []pathexpr.Segment{{Key: "a=b"}}, `"a=b"`},
 		// An apply script may start an op with --doc N, so a key spelled
 		// like a flag has to be quoted or the script reads it as one.
-		{"flag-like key", []path.Segment{{Key: "--doc"}}, `"--doc"`},
-		{"only a leading double dash matters", []path.Segment{{Key: "-x"}}, "-x"},
-		{"key that is only an equals", []path.Segment{{Key: "="}}, `"="`},
-		{"double quote in key", []path.Segment{{Key: `say "hi"`}}, `'say "hi"'`},
-		{"single quote in key", []path.Segment{{Key: "it's"}}, `"it's"`},
-		{"plain key needs nothing", []path.Segment{{Key: "plain"}, {Index: 2, IsIndex: true}}, "plain[2]"},
-		{"wildcard segment is not a key", []path.Segment{{Key: "a"}, {IsWildcard: true}}, "a.*"},
+		{"flag-like key", []pathexpr.Segment{{Key: "--doc"}}, `"--doc"`},
+		{"only a leading double dash matters", []pathexpr.Segment{{Key: "-x"}}, "-x"},
+		{"key that is only an equals", []pathexpr.Segment{{Key: "="}}, `"="`},
+		{"double quote in key", []pathexpr.Segment{{Key: `say "hi"`}}, `'say "hi"'`},
+		{"single quote in key", []pathexpr.Segment{{Key: "it's"}}, `"it's"`},
+		{"plain key needs nothing", []pathexpr.Segment{{Key: "plain"}, {Index: 2, IsIndex: true}}, "plain[2]"},
+		{"wildcard segment is not a key", []pathexpr.Segment{{Key: "a"}, {IsWildcard: true}}, "a.*"},
 	}
 	for _, tc := range tests {
-		if got := path.Format(tc.segs); got != tc.want {
+		if got := pathexpr.Format(tc.segs); got != tc.want {
 			t.Errorf("%s: Format = %q, want %q", tc.name, got, tc.want)
 		}
 	}
@@ -174,7 +174,7 @@ func TestFormatQuotesAmbiguousKeys(t *testing.T) {
 // mean every key can be rendered and read back, line breaks and both quote
 // characters included.
 func TestFormatRoundTripsThroughParse(t *testing.T) {
-	trails := [][]path.Segment{
+	trails := [][]pathexpr.Segment{
 		{{Key: "a"}, {Key: "b"}},
 		{{Key: "a.b"}, {Key: "c"}},
 		{{Key: "jobs"}, {Key: "test"}, {Key: "steps"}, {Index: 1, IsIndex: true}, {Key: "with"}, {Key: "go-version"}},
@@ -194,8 +194,8 @@ func TestFormatRoundTripsThroughParse(t *testing.T) {
 		{{Key: "a"}, {Index: -1, IsIndex: true}},
 	}
 	for _, want := range trails {
-		expr := path.Format(want)
-		got, err := path.Parse(expr)
+		expr := pathexpr.Format(want)
+		got, err := pathexpr.Parse(expr)
 		if err != nil {
 			t.Errorf("Parse(Format(%#v) = %q): %v", want, expr, err)
 			continue
@@ -213,20 +213,20 @@ func TestFormatRoundTripsThroughParse(t *testing.T) {
 func TestParseEscapesInsideQuotes(t *testing.T) {
 	tests := []struct {
 		name, expr string
-		want       []path.Segment
+		want       []pathexpr.Segment
 	}{
-		{"escaped double quote", `"say \"hi\""`, []path.Segment{{Key: `say "hi"`}}},
-		{"escaped single quote", `'it\'s'`, []path.Segment{{Key: "it's"}}},
-		{"both quote characters", `"it's \"fine\""`, []path.Segment{{Key: `it's "fine"`}}},
-		{"newline", `"a\nb"`, []path.Segment{{Key: "a\nb"}}},
-		{"tab", `"a\tb"`, []path.Segment{{Key: "a\tb"}}},
-		{"carriage return", `"a\rb"`, []path.Segment{{Key: "a\rb"}}},
-		{"literal backslash", `"a\\b"`, []path.Segment{{Key: `a\b`}}},
-		{"escape then more segments", `"a\nb".c`, []path.Segment{{Key: "a\nb"}, {Key: "c"}}},
-		{"the other quote needs no escape", `"it's"`, []path.Segment{{Key: "it's"}}},
+		{"escaped double quote", `"say \"hi\""`, []pathexpr.Segment{{Key: `say "hi"`}}},
+		{"escaped single quote", `'it\'s'`, []pathexpr.Segment{{Key: "it's"}}},
+		{"both quote characters", `"it's \"fine\""`, []pathexpr.Segment{{Key: `it's "fine"`}}},
+		{"newline", `"a\nb"`, []pathexpr.Segment{{Key: "a\nb"}}},
+		{"tab", `"a\tb"`, []pathexpr.Segment{{Key: "a\tb"}}},
+		{"carriage return", `"a\rb"`, []pathexpr.Segment{{Key: "a\rb"}}},
+		{"literal backslash", `"a\\b"`, []pathexpr.Segment{{Key: `a\b`}}},
+		{"escape then more segments", `"a\nb".c`, []pathexpr.Segment{{Key: "a\nb"}, {Key: "c"}}},
+		{"the other quote needs no escape", `"it's"`, []pathexpr.Segment{{Key: "it's"}}},
 	}
 	for _, tc := range tests {
-		got, err := path.Parse(tc.expr)
+		got, err := pathexpr.Parse(tc.expr)
 		if err != nil {
 			t.Errorf("%s: Parse(%q): %v", tc.name, tc.expr, err)
 			continue
@@ -244,10 +244,10 @@ func TestParseEscapesInsideQuotes(t *testing.T) {
 // resolves somewhere else.
 func TestParseUnknownEscapeIsASyntaxError(t *testing.T) {
 	for _, expr := range []string{`"a\b"`, `"a\ "`, `"\x41"`, `"trailing\"`} {
-		_, err := path.Parse(expr)
-		var se *path.SyntaxError
+		_, err := pathexpr.Parse(expr)
+		var se *pathexpr.SyntaxError
 		if !errors.As(err, &se) {
-			t.Errorf("Parse(%q): want a *path.SyntaxError, got %v", expr, err)
+			t.Errorf("Parse(%q): want a *pathexpr.SyntaxError, got %v", expr, err)
 		}
 	}
 }
@@ -255,11 +255,11 @@ func TestParseUnknownEscapeIsASyntaxError(t *testing.T) {
 // TestParseBackslashOutsideQuotesIsLiteral: escapes are a quoted-run feature
 // only, so an unquoted key holding a backslash keeps working unchanged.
 func TestParseBackslashOutsideQuotesIsLiteral(t *testing.T) {
-	got, err := path.Parse(`a\b.c`)
+	got, err := pathexpr.Parse(`a\b.c`)
 	if err != nil {
 		t.Fatalf("Parse: %v", err)
 	}
-	want := []path.Segment{{Key: `a\b`}, {Key: "c"}}
+	want := []pathexpr.Segment{{Key: `a\b`}, {Key: "c"}}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("Parse = %#v, want %#v", got, want)
 	}
@@ -270,22 +270,22 @@ func TestParseBackslashOutsideQuotesIsLiteral(t *testing.T) {
 func TestFormatEscapesWhatItMustQuote(t *testing.T) {
 	tests := []struct {
 		name string
-		segs []path.Segment
+		segs []pathexpr.Segment
 		want string
 	}{
-		{"newline", []path.Segment{{Key: "a\nb"}}, `"a\nb"`},
-		{"tab", []path.Segment{{Key: "a\tb"}}, `"a\tb"`},
-		{"carriage return", []path.Segment{{Key: "a\rb"}}, `"a\rb"`},
-		{"backslash", []path.Segment{{Key: `a\b`}}, `"a\\b"`},
-		{"both quote characters", []path.Segment{{Key: `it's "fine"`}}, `"it's \"fine\""`},
+		{"newline", []pathexpr.Segment{{Key: "a\nb"}}, `"a\nb"`},
+		{"tab", []pathexpr.Segment{{Key: "a\tb"}}, `"a\tb"`},
+		{"carriage return", []pathexpr.Segment{{Key: "a\rb"}}, `"a\rb"`},
+		{"backslash", []pathexpr.Segment{{Key: `a\b`}}, `"a\\b"`},
+		{"both quote characters", []pathexpr.Segment{{Key: `it's "fine"`}}, `"it's \"fine\""`},
 		// Unchanged from before escapes existed: with only one quote
 		// character present, the other one still does the quoting, which
 		// reads better than escaping.
-		{"double quote only", []path.Segment{{Key: `say "hi"`}}, `'say "hi"'`},
-		{"single quote only", []path.Segment{{Key: "it's"}}, `"it's"`},
+		{"double quote only", []pathexpr.Segment{{Key: `say "hi"`}}, `'say "hi"'`},
+		{"single quote only", []pathexpr.Segment{{Key: "it's"}}, `"it's"`},
 	}
 	for _, tc := range tests {
-		if got := path.Format(tc.segs); got != tc.want {
+		if got := pathexpr.Format(tc.segs); got != tc.want {
 			t.Errorf("%s: Format = %q, want %q", tc.name, got, tc.want)
 		}
 	}
@@ -298,12 +298,12 @@ func TestFormatRoundTripsEveryKey(t *testing.T) {
 		"a\nb", "a\tb", "a\rb", `a\b`, `it's "fine"`, `"`, `'`, `\`, "\n",
 		`a\nb`, `"''"`, "a = b", " ", "",
 	} {
-		want := []path.Segment{{Key: key}}
-		expr := path.Format(want)
+		want := []pathexpr.Segment{{Key: key}}
+		expr := pathexpr.Format(want)
 		if strings.ContainsAny(expr, "\n\r") {
 			t.Errorf("Format(%q) = %q, which spans lines", key, expr)
 		}
-		got, err := path.Parse(expr)
+		got, err := pathexpr.Parse(expr)
 		if err != nil {
 			t.Errorf("Parse(Format(%q) = %q): %v", key, expr, err)
 			continue
@@ -319,7 +319,7 @@ func TestKeyText(t *testing.T) {
 		key  any
 		want string
 	}{{nil, "null"}, {1, "1"}, {1.0, "1"}, {true, "true"}, {"a", "a"}} {
-		if got := path.KeyText(tc.key); got != tc.want {
+		if got := pathexpr.KeyText(tc.key); got != tc.want {
 			t.Errorf("KeyText(%v) = %q, want %q", tc.key, got, tc.want)
 		}
 	}

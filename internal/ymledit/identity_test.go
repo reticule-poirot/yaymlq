@@ -3,7 +3,7 @@ package ymledit_test
 import (
 	"testing"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 	"github.com/reticule-poirot/yaymlq/internal/ymledit"
 	"go.yaml.in/yaml/v4"
 )
@@ -16,18 +16,18 @@ func TestEditsKeepUntouchedNodeIdentity(t *testing.T) {
 	const src = "a: 1\nb:\n  c: 2\n  d: [x, y]\ne: 3\n"
 	edits := []struct {
 		name string
-		run  func(doc *yaml.Node, segs []path.Segment) error
+		run  func(doc *yaml.Node, segs []pathexpr.Segment) error
 		expr string
 	}{
-		{"set", func(d *yaml.Node, s []path.Segment) error {
+		{"set", func(d *yaml.Node, s []pathexpr.Segment) error {
 			return ymledit.Set(d, s, &yaml.Node{Kind: yaml.ScalarNode, Value: "9"}, nil)
 		}, ".b.c"},
-		{"set new key", func(d *yaml.Node, s []path.Segment) error {
+		{"set new key", func(d *yaml.Node, s []pathexpr.Segment) error {
 			return ymledit.Set(d, s, &yaml.Node{Kind: yaml.ScalarNode, Value: "9"}, nil)
 		}, ".b.z"},
-		{"delete", func(d *yaml.Node, s []path.Segment) error { return ymledit.Delete(d, s, nil) }, ".b.c"},
-		{"rename", func(d *yaml.Node, s []path.Segment) error { return ymledit.Rename(d, s, "r", nil) }, ".b.c"},
-		{"append", func(d *yaml.Node, s []path.Segment) error {
+		{"delete", func(d *yaml.Node, s []pathexpr.Segment) error { return ymledit.Delete(d, s, nil) }, ".b.c"},
+		{"rename", func(d *yaml.Node, s []pathexpr.Segment) error { return ymledit.Rename(d, s, "r", nil) }, ".b.c"},
+		{"append", func(d *yaml.Node, s []pathexpr.Segment) error {
 			return ymledit.Append(d, s, &yaml.Node{Kind: yaml.ScalarNode, Value: "z"}, nil)
 		}, ".b.d"},
 	}
@@ -46,7 +46,7 @@ func TestEditsKeepUntouchedNodeIdentity(t *testing.T) {
 				}
 			}
 			collect(&doc)
-			segs, err := path.Parse(tc.expr)
+			segs, err := pathexpr.Parse(tc.expr)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -56,7 +56,7 @@ func TestEditsKeepUntouchedNodeIdentity(t *testing.T) {
 			// Every untouched sibling of the edit's parent chain is still
 			// reachable at its old address.
 			for _, keep := range []string{".a", ".e", ".b"} {
-				ks, _ := path.Parse(keep)
+				ks, _ := pathexpr.Parse(keep)
 				n := lookup(doc.Content[0], ks[0].Key)
 				if n == nil || !before[n] {
 					t.Errorf("%s: %s no longer the node it was", tc.name, keep)

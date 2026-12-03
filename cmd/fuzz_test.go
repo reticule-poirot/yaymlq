@@ -10,12 +10,12 @@ import (
 	"unicode/utf8"
 
 	"github.com/reticule-poirot/yaymlq/internal/editscript"
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 	"go.yaml.in/yaml/v4"
 )
 
 // FuzzCLI drives the root command (flag parsing, input decoding, query, and
-// render) end to end. internal/path and internal/query are already fuzzed on
+// render) end to end. internal/pathexpr and internal/query are already fuzzed on
 // their own, so this exists to catch anything specific to the cmd layer
 // itself — decodeDocs, render.go's output formatting, the --default/-e
 // plumbing — that per-package fuzzing can't see.
@@ -187,7 +187,7 @@ func unwritableBlockScalarIn(n *yaml.Node, isKey bool) bool {
 }
 
 // FuzzPathThroughEditScript fuzzes the seam #158 lived in: a path rendered by
-// internal/path is read back by internal/editscript, two grammars that know
+// internal/pathexpr is read back by internal/editscript, two grammars that know
 // nothing about each other. The property is that a one-key path survives the
 // trip — `set <path> = v` parses back to the same key — which is what makes
 // `yaymlq --paths ... | sed 's/^/set /' | yaymlq apply` safe.
@@ -200,7 +200,7 @@ func FuzzPathThroughEditScript(f *testing.F) {
 	}
 	f.Fuzz(func(t *testing.T, key string) {
 		// The only precondition left, and not a limitation of either
-		// grammar: path.Parse refuses invalid UTF-8 outright, and yaml.v4
+		// grammar: pathexpr.Parse refuses invalid UTF-8 outright, and yaml.v4
 		// never produces such a key — a document containing a stray octet
 		// fails to parse ("invalid leading UTF-8 octet"), and a "\xf8"
 		// escape decodes to a valid rune. Both quote characters in one key,
@@ -209,8 +209,8 @@ func FuzzPathThroughEditScript(f *testing.F) {
 		if !utf8.ValidString(key) {
 			return
 		}
-		want := []path.Segment{{Key: key}}
-		line := "set " + path.Format(want) + " = v"
+		want := []pathexpr.Segment{{Key: key}}
+		line := "set " + pathexpr.Format(want) + " = v"
 
 		ops, err := editscript.Parse(strings.NewReader(line + "\n"))
 		if err != nil {
@@ -219,7 +219,7 @@ func FuzzPathThroughEditScript(f *testing.F) {
 		if len(ops) != 1 || ops[0].Value != "v" {
 			t.Fatalf("key %q rendered as %q, parsed as %#v", key, line, ops)
 		}
-		got, err := path.Parse(ops[0].Path)
+		got, err := pathexpr.Parse(ops[0].Path)
 		if err != nil {
 			t.Fatalf("key %q: apply took the path as %q, which doesn't parse: %v", key, ops[0].Path, err)
 		}

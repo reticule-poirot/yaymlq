@@ -943,7 +943,7 @@ go test ./cmd -run TestGolden -update
 main.go                 entrypoint
 cmd/                     cobra commands (get, set, append, delete, rename, apply,
                          keys/len/type, validate, schema), I/O
-internal/path/           path expression parser (shared)
+internal/pathexpr/       path expression parser (shared)
 internal/query/          read-only resolver: path -> value(s)
 internal/ymledit/        comment-preserving writer for `set`/`append`/`delete`/`rename`
 internal/editscript/     `apply`'s batch-edit script parser

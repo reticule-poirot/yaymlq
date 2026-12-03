@@ -7,7 +7,7 @@ import (
 	"slices"
 	"sort"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 )
 
 // ErrNotFound is returned when a non-wildcard path segment does not resolve.
@@ -30,7 +30,7 @@ var ErrAmbiguousKey = errors.New("path names more than one key")
 // the way all already say so in the message, and a key list there would be
 // noise. It is never truncated — the caller decides what fits its output.
 type NotFoundError struct {
-	Path      []path.Segment
+	Path      []pathexpr.Segment
 	Available []string
 	err       error
 }
@@ -38,13 +38,13 @@ type NotFoundError struct {
 func (e *NotFoundError) Error() string { return e.err.Error() }
 func (e *NotFoundError) Unwrap() error { return e.err }
 
-func notFoundf(trail []path.Segment, format string, args ...any) error {
+func notFoundf(trail []pathexpr.Segment, format string, args ...any) error {
 	return &NotFoundError{Path: trail, err: fmt.Errorf(format, args...)}
 }
 
 // notFoundKeyf is notFoundf for the one case that can offer the caller a way
 // out: a key that wasn't in a mapping whose other keys are right here.
-func notFoundKeyf(trail []path.Segment, available []string, format string, args ...any) error {
+func notFoundKeyf(trail []pathexpr.Segment, available []string, format string, args ...any) error {
 	return &NotFoundError{Path: trail, Available: available, err: fmt.Errorf(format, args...)}
 }
 
@@ -78,7 +78,7 @@ func Run(doc any, expr string) ([]any, error) {
 // Match is one resolved value together with the concrete path that reached
 // it — every wildcard replaced by the key or index it actually matched.
 type Match struct {
-	Path  []path.Segment
+	Path  []pathexpr.Segment
 	Value any
 }
 
@@ -93,7 +93,7 @@ func RunMatches(doc any, expr string) ([]Match, error) {
 }
 
 func run(doc any, expr string, keepPath bool) ([]Match, error) {
-	segs, err := path.Parse(expr)
+	segs, err := pathexpr.Parse(expr)
 	if err != nil {
 		return nil, err
 	}
@@ -116,7 +116,7 @@ type walker struct {
 	out      []Match
 }
 
-func (w *walker) walk(cur any, segs, trail []path.Segment, lenient bool) error {
+func (w *walker) walk(cur any, segs, trail []pathexpr.Segment, lenient bool) error {
 	if len(segs) == 0 {
 		m := Match{Value: cur}
 		if w.keepPath {
@@ -142,7 +142,7 @@ func (w *walker) walk(cur any, segs, trail []path.Segment, lenient bool) error {
 }
 
 // descend handles a `**` at segs[0].
-func (w *walker) descend(cur any, segs, trail []path.Segment) error {
+func (w *walker) descend(cur any, segs, trail []pathexpr.Segment) error {
 	// `**` matches at the current node as well as beneath it, so `**.x`
 	// is a strict superset of `.x` — the reading a caller expects, and
 	// the one that states as a property a test can assert (#174).
@@ -178,13 +178,13 @@ func (w *walker) descend(cur any, segs, trail []path.Segment) error {
 }
 
 // wildcard handles a `*` (or `[]`, `[*]`); rest is the path after it.
-func (w *walker) wildcard(cur any, rest, trail []path.Segment, lenient bool) error {
+func (w *walker) wildcard(cur any, rest, trail []pathexpr.Segment, lenient bool) error {
 	childSegs, childVals, ok := children(cur)
 	if !ok {
 		if lenient {
 			return nil
 		}
-		return notFoundf(trail, "%w: %s: cannot wildcard over %s", ErrNotFound, path.Format(trail), kindName(cur))
+		return notFoundf(trail, "%w: %s: cannot wildcard over %s", ErrNotFound, pathexpr.Format(trail), kindName(cur))
 	}
 	for i, cseg := range childSegs {
 		if err := w.walk(childVals[i], rest, extend(trail, cseg), true); err != nil {
@@ -195,7 +195,7 @@ func (w *walker) wildcard(cur any, rest, trail []path.Segment, lenient bool) err
 }
 
 // index handles a list index at segs[0].
-func (w *walker) index(cur any, segs, trail []path.Segment, lenient bool) error {
+func (w *walker) index(cur any, segs, trail []pathexpr.Segment, lenient bool) error {
 	seg := segs[0]
 	here := extend(trail, seg)
 	list, ok := cur.([]any)
@@ -203,7 +203,7 @@ func (w *walker) index(cur any, segs, trail []path.Segment, lenient bool) error 
 		if lenient {
 			return nil
 		}
-		return notFoundf(here, "%w: %s: expected a list, got %s", ErrNotFound, path.Format(here), kindName(cur))
+		return notFoundf(here, "%w: %s: expected a list, got %s", ErrNotFound, pathexpr.Format(here), kindName(cur))
 	}
 	idx := seg.Index
 	if idx < 0 {
@@ -213,13 +213,13 @@ func (w *walker) index(cur any, segs, trail []path.Segment, lenient bool) error 
 		if lenient {
 			return nil
 		}
-		return notFoundf(here, "%w: %s: index %d out of range (len %d)", ErrNotFound, path.Format(here), seg.Index, len(list))
+		return notFoundf(here, "%w: %s: index %d out of range (len %d)", ErrNotFound, pathexpr.Format(here), seg.Index, len(list))
 	}
 	return w.walk(list[idx], segs[1:], here, lenient)
 }
 
 // key handles a mapping key at segs[0].
-func (w *walker) key(cur any, segs, trail []path.Segment, lenient bool) error {
+func (w *walker) key(cur any, segs, trail []pathexpr.Segment, lenient bool) error {
 	seg := segs[0]
 	here := extend(trail, seg)
 	switch m := cur.(type) {
@@ -229,13 +229,13 @@ func (w *walker) key(cur any, segs, trail []path.Segment, lenient bool) error {
 			if lenient {
 				return nil
 			}
-			return notFoundKeyf(here, sortedKeys(m), "%w: %s", ErrNotFound, path.Format(here))
+			return notFoundKeyf(here, sortedKeys(m), "%w: %s", ErrNotFound, pathexpr.Format(here))
 		}
 		return w.walk(v, segs[1:], here, lenient)
 	case map[any]any:
 		v, hits := lookupStringForm(m, seg.Key)
 		if hits > 1 {
-			return fmt.Errorf("%w: %s", ErrAmbiguousKey, path.Format(here))
+			return fmt.Errorf("%w: %s", ErrAmbiguousKey, pathexpr.Format(here))
 		}
 		if hits == 1 {
 			return w.walk(v, segs[1:], here, lenient)
@@ -243,12 +243,12 @@ func (w *walker) key(cur any, segs, trail []path.Segment, lenient bool) error {
 		if lenient {
 			return nil
 		}
-		return notFoundKeyf(here, stringFormKeys(m), "%w: %s", ErrNotFound, path.Format(here))
+		return notFoundKeyf(here, stringFormKeys(m), "%w: %s", ErrNotFound, pathexpr.Format(here))
 	default:
 		if lenient {
 			return nil
 		}
-		return notFoundf(here, "%w: %s: expected a mapping, got %s", ErrNotFound, path.Format(here), kindName(cur))
+		return notFoundf(here, "%w: %s: expected a mapping, got %s", ErrNotFound, pathexpr.Format(here), kindName(cur))
 	}
 }
 
@@ -289,8 +289,8 @@ func kindName(v any) string {
 	}
 }
 
-// KeyText is path.KeyText, for callers rendering what this package returned.
-func KeyText(k any) string { return path.KeyText(k) }
+// KeyText is pathexpr.KeyText, for callers rendering what this package returned.
+func KeyText(k any) string { return pathexpr.KeyText(k) }
 
 // children returns cur's immediate children in the deterministic order a
 // wildcard visits them — sorted keys for a mapping, index order for a
@@ -299,29 +299,29 @@ func KeyText(k any) string { return path.KeyText(k) }
 // collection has ok == true and zero of them. The two fan-out segments
 // (`*` and `**`) tell those apart by whether ok is false: `*` over a scalar
 // is an error, `**` beneath one is simply nothing further to match.
-func children(cur any) (segs []path.Segment, vals []any, ok bool) {
+func children(cur any) (segs []pathexpr.Segment, vals []any, ok bool) {
 	switch c := cur.(type) {
 	case map[string]any:
 		keys := sortedKeys(c)
-		segs = make([]path.Segment, len(keys))
+		segs = make([]pathexpr.Segment, len(keys))
 		vals = make([]any, len(keys))
 		for i, k := range keys {
-			segs[i] = path.Segment{Key: k}
+			segs[i] = pathexpr.Segment{Key: k}
 			vals[i] = c[k]
 		}
 	case map[any]any:
 		entries := SortedAnyEntries(c)
-		segs = make([]path.Segment, len(entries))
+		segs = make([]pathexpr.Segment, len(entries))
 		vals = make([]any, len(entries))
 		for i, e := range entries {
-			segs[i] = path.Segment{Key: KeyText(e.Key)}
+			segs[i] = pathexpr.Segment{Key: KeyText(e.Key)}
 			vals[i] = e.Val
 		}
 	case []any:
-		segs = make([]path.Segment, len(c))
+		segs = make([]pathexpr.Segment, len(c))
 		vals = make([]any, len(c))
 		for i, v := range c {
-			segs[i] = path.Segment{Index: i, IsIndex: true}
+			segs[i] = pathexpr.Segment{Index: i, IsIndex: true}
 			vals[i] = v
 		}
 	default:
@@ -402,6 +402,6 @@ func SortedAnyEntries(m map[any]any) []AnyEntry {
 //
 // Cuts extend from O(depth) per call — O(depth²) total over a deep walk,
 // amplified further by wildcard fan-out — down to amortized O(1).
-func extend(trail []path.Segment, s path.Segment) []path.Segment {
+func extend(trail []pathexpr.Segment, s pathexpr.Segment) []pathexpr.Segment {
 	return append(trail, s)
 }

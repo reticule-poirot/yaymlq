@@ -1,11 +1,11 @@
-package path_test
+package pathexpr_test
 
 import (
 	"errors"
 	"reflect"
 	"testing"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 )
 
 // TestParseDescend is #174's grammar: `**` is a segment that spans levels
@@ -13,21 +13,21 @@ import (
 func TestParseDescend(t *testing.T) {
 	for _, tc := range []struct {
 		expr string
-		want []path.Segment
+		want []pathexpr.Segment
 	}{
-		{"**", []path.Segment{{IsDescend: true}}},
-		{"**.image", []path.Segment{{IsDescend: true}, {Key: "image"}}},
-		{".**.image", []path.Segment{{IsDescend: true}, {Key: "image"}}},
-		{"spec.**.image", []path.Segment{{Key: "spec"}, {IsDescend: true}, {Key: "image"}}},
-		{"spec.**", []path.Segment{{Key: "spec"}, {IsDescend: true}}},
-		{"**.containers[0].image", []path.Segment{
+		{"**", []pathexpr.Segment{{IsDescend: true}}},
+		{"**.image", []pathexpr.Segment{{IsDescend: true}, {Key: "image"}}},
+		{".**.image", []pathexpr.Segment{{IsDescend: true}, {Key: "image"}}},
+		{"spec.**.image", []pathexpr.Segment{{Key: "spec"}, {IsDescend: true}, {Key: "image"}}},
+		{"spec.**", []pathexpr.Segment{{Key: "spec"}, {IsDescend: true}}},
+		{"**.containers[0].image", []pathexpr.Segment{
 			{IsDescend: true}, {Key: "containers"}, {Index: 0, IsIndex: true}, {Key: "image"},
 		}},
 		// One star is still one level, and three is just a key.
-		{"*", []path.Segment{{IsWildcard: true}}},
-		{"***", []path.Segment{{Key: "***"}}},
+		{"*", []pathexpr.Segment{{IsWildcard: true}}},
+		{"***", []pathexpr.Segment{{Key: "***"}}},
 	} {
-		got, err := path.Parse(tc.expr)
+		got, err := pathexpr.Parse(tc.expr)
 		if err != nil {
 			t.Errorf("Parse(%q): %v", tc.expr, err)
 			continue
@@ -39,7 +39,7 @@ func TestParseDescend(t *testing.T) {
 }
 
 func TestDescendSegmentString(t *testing.T) {
-	if got := (path.Segment{IsDescend: true}).String(); got != "**" {
+	if got := (pathexpr.Segment{IsDescend: true}).String(); got != "**" {
 		t.Errorf("String() = %q, want %q", got, "**")
 	}
 }
@@ -47,14 +47,14 @@ func TestDescendSegmentString(t *testing.T) {
 // TestFormatDescendRoundTrips: Parse(Format(segs)) == segs is the property
 // `get --paths` depends on, and `**` has to hold it like every other segment.
 func TestFormatDescendRoundTrips(t *testing.T) {
-	for _, segs := range [][]path.Segment{
+	for _, segs := range [][]pathexpr.Segment{
 		{{IsDescend: true}},
 		{{IsDescend: true}, {Key: "image"}},
 		{{Key: "spec"}, {IsDescend: true}, {Key: "image"}},
 		{{IsDescend: true}, {Index: 2, IsIndex: true}},
 	} {
-		text := path.Format(segs)
-		back, err := path.Parse(text)
+		text := pathexpr.Format(segs)
+		back, err := pathexpr.Parse(text)
 		if err != nil {
 			t.Errorf("Parse(Format(%+v) = %q): %v", segs, text, err)
 			continue
@@ -72,12 +72,12 @@ func TestFormatDescendRoundTrips(t *testing.T) {
 // whatever reads it back — the same seam #157 and #158 were about, one level
 // up: not truncated, re-interpreted.
 func TestLiteralDoubleStarKeyIsQuoted(t *testing.T) {
-	segs := []path.Segment{{Key: "**"}, {Key: "image"}}
-	text := path.Format(segs)
+	segs := []pathexpr.Segment{{Key: "**"}, {Key: "image"}}
+	text := pathexpr.Format(segs)
 	if text == "**.image" {
 		t.Fatalf("Format rendered a literal ** key as the descent token: %q", text)
 	}
-	back, err := path.Parse(text)
+	back, err := pathexpr.Parse(text)
 	if err != nil {
 		t.Fatalf("Parse(%q): %v", text, err)
 	}
@@ -89,12 +89,12 @@ func TestLiteralDoubleStarKeyIsQuoted(t *testing.T) {
 // TestBracketedDescendIsASyntaxError: `[**]` has no meaning, and guessing one
 // would be a second spelling to keep in step with the first.
 func TestBracketedDescendIsASyntaxError(t *testing.T) {
-	_, err := path.Parse("a[**]")
+	_, err := pathexpr.Parse("a[**]")
 	if err == nil {
 		t.Fatal("want a syntax error for a[**]")
 	}
-	var se *path.SyntaxError
+	var se *pathexpr.SyntaxError
 	if !errors.As(err, &se) {
-		t.Errorf("error %v is not a *path.SyntaxError", err)
+		t.Errorf("error %v is not a *pathexpr.SyntaxError", err)
 	}
 }

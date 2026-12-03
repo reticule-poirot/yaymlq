@@ -1,13 +1,13 @@
-package path_test
+package pathexpr_test
 
 import (
 	"fmt"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 )
 
 func ExampleParse() {
-	segs, _ := path.Parse(`services[0]."odd.key".*`)
+	segs, _ := pathexpr.Parse(`services[0]."odd.key".*`)
 	for _, s := range segs {
 		fmt.Printf("%q\n", s.String())
 	}
@@ -19,7 +19,7 @@ func ExampleParse() {
 }
 
 func ExampleFormat() {
-	segs, _ := path.Parse("a.b.0.c")
-	fmt.Println(path.Format(segs))
+	segs, _ := pathexpr.Parse("a.b.0.c")
+	fmt.Println(pathexpr.Format(segs))
 	// Output: a.b[0].c
 }

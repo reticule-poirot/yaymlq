@@ -3,7 +3,7 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 	"github.com/reticule-poirot/yaymlq/internal/ymledit"
 	"github.com/spf13/cobra"
 	"go.yaml.in/yaml/v4"
@@ -60,12 +60,12 @@ func bindValueEditFlags(cmd *cobra.Command, opts *valueEditOptions, allDocsUsage
 
 // runValueEdit is the common flow for set and append: parse the path and value,
 // open the input, then hand the selected document to apply.
-func runValueEdit(c *cobra.Command, opts *valueEditOptions, args []string, apply func(*yaml.Node, []path.Segment, *yaml.Node, *ymledit.EditIndex) error) error {
+func runValueEdit(c *cobra.Command, opts *valueEditOptions, args []string, apply func(*yaml.Node, []pathexpr.Segment, *yaml.Node, *ymledit.EditIndex) error) error {
 	filename, err := editFileArg(args, 2, opts.inPlace)
 	if err != nil {
 		return err
 	}
-	segs, err := path.Parse(args[0])
+	segs, err := pathexpr.Parse(args[0])
 	if err != nil {
 		return pathErr(err)
 	}

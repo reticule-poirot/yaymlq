@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 	"github.com/reticule-poirot/yaymlq/internal/ymledit"
 	"go.yaml.in/yaml/v4"
 )
@@ -64,7 +64,7 @@ func TestFuzzSeedDocReachesTheEditIndexCache(t *testing.T) {
 	// than by reading the YAML: ErrAnchored can only be reported if
 	// anchorAliased found a live reference, which is also what seeds the
 	// cache's reference counts.
-	segs, err := path.Parse(".common")
+	segs, err := pathexpr.Parse(".common")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -109,7 +109,7 @@ func FuzzSet(f *testing.F) {
 	}
 
 	f.Fuzz(func(t *testing.T, expr, val string) {
-		segs, err := path.Parse(expr)
+		segs, err := pathexpr.Parse(expr)
 		if err != nil {
 			return
 		}
@@ -145,7 +145,7 @@ func FuzzAppend(f *testing.F) {
 	}
 
 	f.Fuzz(func(t *testing.T, expr, val string) {
-		segs, err := path.Parse(expr)
+		segs, err := pathexpr.Parse(expr)
 		if err != nil {
 			return
 		}
@@ -173,7 +173,7 @@ func FuzzDelete(f *testing.F) {
 	}
 
 	f.Fuzz(func(t *testing.T, expr string) {
-		segs, err := path.Parse(expr)
+		segs, err := pathexpr.Parse(expr)
 		if err != nil {
 			return
 		}
@@ -230,7 +230,7 @@ func FuzzEditIndexMatchesUncached(f *testing.F) {
 		p := paths[operand%len(paths)]
 		switch verb % 4 {
 		case 0:
-			segs, err := path.Parse(p)
+			segs, err := pathexpr.Parse(p)
 			if err != nil {
 				return err
 			}
@@ -240,7 +240,7 @@ func FuzzEditIndexMatchesUncached(f *testing.F) {
 			}
 			return ymledit.Set(doc, segs, v, ei)
 		case 1:
-			segs, err := path.Parse(p)
+			segs, err := pathexpr.Parse(p)
 			if err != nil {
 				return err
 			}
@@ -250,13 +250,13 @@ func FuzzEditIndexMatchesUncached(f *testing.F) {
 			}
 			return ymledit.Append(doc, segs, v, ei)
 		case 2:
-			segs, err := path.Parse(p)
+			segs, err := pathexpr.Parse(p)
 			if err != nil {
 				return err
 			}
 			return ymledit.Delete(doc, segs, ei)
 		default:
-			segs, err := path.Parse(p)
+			segs, err := pathexpr.Parse(p)
 			if err != nil {
 				return err
 			}
@@ -316,7 +316,7 @@ func FuzzRename(f *testing.F) {
 	}
 
 	f.Fuzz(func(t *testing.T, expr, newKey string) {
-		segs, err := path.Parse(expr)
+		segs, err := pathexpr.Parse(expr)
 		if err != nil {
 			return
 		}
@@ -350,7 +350,7 @@ func FuzzSetMustExistNeverCreates(f *testing.F) {
 	}
 
 	f.Fuzz(func(t *testing.T, expr, val string) {
-		segs, err := path.Parse(expr)
+		segs, err := pathexpr.Parse(expr)
 		if err != nil {
 			return
 		}

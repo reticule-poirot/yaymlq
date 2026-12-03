@@ -5,7 +5,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 	"go.yaml.in/yaml/v4"
 )
 
@@ -39,7 +39,7 @@ type tagWarnings struct {
 // expanded before query ever saw it) is silently skipped: this is a
 // best-effort note, not a correctness check, and missing one is better than
 // a false alarm or a panic.
-func (w *tagWarnings) collect(root *yaml.Node, segs []path.Segment) {
+func (w *tagWarnings) collect(root *yaml.Node, segs []pathexpr.Segment) {
 	n := lookupNode(root, segs)
 	if n == nil {
 		return
@@ -93,7 +93,7 @@ func (w *tagWarnings) emit(stderr io.Writer) {
 // already resolved to the key or index it matched, the shape
 // query.RunMatches produces — to the node the same path reaches in the
 // source tree. nil if the two disagree on the way.
-func lookupNode(root *yaml.Node, segs []path.Segment) *yaml.Node {
+func lookupNode(root *yaml.Node, segs []pathexpr.Segment) *yaml.Node {
 	if root == nil {
 		return nil
 	}

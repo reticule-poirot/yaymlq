@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 )
 
 // The path-syntax reference exists twice: as the README's "### Path syntax"
@@ -17,7 +17,7 @@ import (
 // help text eight, so an agent following the skill's own advice was told the
 // tool has no recursive descent, the feature #200 added (#226).
 //
-// The tests below hold them level and hold both to what internal/path
+// The tests below hold them level and hold both to what internal/pathexpr
 // actually accepts. "(empty)" is the one row that names a spelling it cannot
 // show — the empty path, the whole document — and both sources write it that
 // way; emptySpelling is where that is turned back into "".
@@ -127,7 +127,7 @@ func TestPathSyntaxDocumentsOnlyWhatParses(t *testing.T) {
 			if expr == emptySpelling {
 				expr = ""
 			}
-			if _, err := path.Parse(expr); err != nil {
+			if _, err := pathexpr.Parse(expr); err != nil {
 				t.Errorf("%s documents %q, which does not parse: %v", src.where, display(s), err)
 			}
 		}

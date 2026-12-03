@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 	"go.yaml.in/yaml/v4"
 )
 
@@ -15,7 +15,7 @@ import (
 // otherwise get for any non-mapping value.
 func TestAliasDescentNamesTheAnchor(t *testing.T) {
 	doc := mustNode(t, "defaults: &defaults\n  x: 1\nweb: *defaults\n")
-	segs, err := path.Parse(".web.x")
+	segs, err := pathexpr.Parse(".web.x")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -42,7 +42,7 @@ func TestAliasDescentNamesTheAnchor(t *testing.T) {
 // Rename and Append share, not just Set's own.
 func TestAliasDescentOnDeleteNamesTheAnchor(t *testing.T) {
 	doc := mustNode(t, "defaults: &defaults\n  x: 1\nweb: *defaults\n")
-	segs, err := path.Parse(".web.x")
+	segs, err := pathexpr.Parse(".web.x")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -63,7 +63,7 @@ func TestAliasDescentOnDeleteNamesTheAnchor(t *testing.T) {
 // to a sequence, indexed past it.
 func TestAliasDescentThroughSequenceAlias(t *testing.T) {
 	doc := mustNode(t, "defaults: &defaults\n  - 1\n  - 2\nweb: *defaults\n")
-	segs, err := path.Parse(".web[0]")
+	segs, err := pathexpr.Parse(".web[0]")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 	"github.com/spf13/cobra"
 )
 
@@ -131,7 +131,7 @@ func TestClassifiedErrorUnwraps(t *testing.T) {
 }
 
 func TestPathErrClassifiesSyntaxErrors(t *testing.T) {
-	_, perr := path.Parse("a[")
+	_, perr := pathexpr.Parse("a[")
 	if exitCode(pathErr(perr), io.Discard) != 3 {
 		t.Fatalf("pathErr(syntax error) should classify as usage (exit 3)")
 	}

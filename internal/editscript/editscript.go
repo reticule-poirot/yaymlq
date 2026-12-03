@@ -34,7 +34,7 @@ const (
 
 // Op is one parsed script line.
 //
-// Path is the raw path expression text — Parse doesn't call internal/path
+// Path is the raw path expression text — Parse doesn't call internal/pathexpr
 // itself, the same way the caller already parses set/append/delete/rename's
 // own <path> argument. Value is the raw text after "=": YAML to be parsed
 // by ymledit.ParseValue for Set/Append, the literal new key for Rename, and
@@ -163,11 +163,11 @@ func splitPathValue(rest string) (path, value string, ok bool) {
 // indexUnquoted returns the index of the first c in s that is not inside a
 // quoted run, or -1.
 //
-// Quoting follows internal/path's grammar — a " or ' opens a run that ends at
+// Quoting follows internal/pathexpr's grammar — a " or ' opens a run that ends at
 // the next matching quote character, and inside a run a backslash escapes the
 // next character (#157) — but is re-implemented here rather than shared, the
 // same way Parse leaves path text to the caller rather than calling
-// internal/path itself. Escapes are only *skipped* here, never interpreted:
+// internal/pathexpr itself. Escapes are only *skipped* here, never interpreted:
 // this needs to know where the path ends, and what it means is the caller's
 // business.
 //
@@ -179,7 +179,7 @@ func indexUnquoted(s string, c byte) int {
 		switch {
 		case quote != 0 && s[i] == '\\' && i+1 < len(s):
 			// Skip both bytes: an escaped quote must not close the run
-			// here while path.Parse keeps it open, or the two grammars
+			// here while pathexpr.Parse keeps it open, or the two grammars
 			// disagree about where the path ends.
 			i++
 		case quote != 0:
@@ -202,7 +202,7 @@ func indexUnquoted(s string, c byte) int {
 // The flag name has to be followed by a space or an "=" to count, so a path
 // that merely starts with the same letters (a key named --docs, say) is
 // still a path. A key named exactly --doc has to be quoted to be addressed
-// from a script, which is why path.Format quotes a key starting with "--".
+// from a script, which is why pathexpr.Format quotes a key starting with "--".
 func cutDocFlag(rest string, lineNo int, line string) (doc int, has bool, out string, err error) {
 	const flag = "--doc"
 	if !strings.HasPrefix(rest, flag) {

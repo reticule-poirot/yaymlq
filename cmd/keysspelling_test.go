@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 )
 
 // nonStringKeyDoc holds one key of each scalar kind YAML allows as a key,
@@ -39,7 +39,7 @@ func TestKeysSpellsANullKeyTheWayAPathDoes(t *testing.T) {
 // put "<nil>" before every letter, so the two disagreed whenever a null key
 // was present.
 //
-// The wildcard's own order is read back through path.Parse rather than
+// The wildcard's own order is read back through pathexpr.Parse rather than
 // hard-coded, so this compares keys against the live resolver instead of
 // against a second copy of the expectation.
 func TestKeysOrderMatchesTheWildcardOrder(t *testing.T) {
@@ -57,7 +57,7 @@ func TestKeysOrderMatchesTheWildcardOrder(t *testing.T) {
 		if p == "" {
 			continue
 		}
-		segs, err := path.Parse(p)
+		segs, err := pathexpr.Parse(p)
 		if err != nil {
 			t.Fatalf("--paths emitted %q, which does not parse: %v", p, err)
 		}

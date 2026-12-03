@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 	"github.com/reticule-poirot/yaymlq/internal/query"
 	"github.com/reticule-poirot/yaymlq/internal/ymledit"
 	"github.com/spf13/cobra"
@@ -62,7 +62,7 @@ func annotateNotFound(err error, maxKeys int) error {
 // a recovery message is for: the list and the suggestion are advice a caller
 // pastes, so an offered key has to resolve when they do (#241).
 //
-// path.Format is the renderer rather than a rule of its own, so these
+// pathexpr.Format is the renderer rather than a rule of its own, so these
 // messages, --paths and apply can't drift about what a key is called —
 // quoteKey's list is the one place that decides, and #157/#158 are what
 // happens when two spellings exist. Printed bare, a key named "" vanished
@@ -74,7 +74,7 @@ func annotateNotFound(err error, maxKeys int) error {
 // data in a field rather than prose — a consumer must not have to strip
 // quoting this added (see writeJSONError).
 func keySpelling(key string) string {
-	return path.Format([]path.Segment{{Key: key}})
+	return pathexpr.Format([]pathexpr.Segment{{Key: key}})
 }
 
 // keySuggestion is keySpelling for the single-key "did you mean" form, which
@@ -115,7 +115,7 @@ func spellKeys(keys []string) []string {
 // the only case that has keys to offer. NotFoundError.Available is non-nil
 // exactly then, empty mapping included.
 func notFoundKeys(err error, maxKeys int) (shown, all []string, target string, ok bool) {
-	var trail []path.Segment
+	var trail []pathexpr.Segment
 	// Two error types, one for each half of the CLI: query resolves a path
 	// against decoded values for the read verbs, ymledit walks a *yaml.Node
 	// tree for the editing ones. They deliberately don't share resolution

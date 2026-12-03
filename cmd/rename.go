@@ -1,7 +1,7 @@
 package cmd
 
 import (
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 	"github.com/reticule-poirot/yaymlq/internal/ymledit"
 	"github.com/spf13/cobra"
 	"go.yaml.in/yaml/v4"
@@ -35,7 +35,7 @@ func newRenameCommand() *cobra.Command {
 
 func runRename(c *cobra.Command, opts *editOpts, args []string) error {
 	newKey := args[1]
-	return runPathEdit(c, opts, args, 2, func(doc *yaml.Node, segs []path.Segment) error {
+	return runPathEdit(c, opts, args, 2, func(doc *yaml.Node, segs []pathexpr.Segment) error {
 		return ymledit.Rename(doc, segs, newKey, nil)
 	})
 }

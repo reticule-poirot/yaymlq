@@ -7,7 +7,7 @@ thing works is in the doc comment next to it.
 ## Layout and commands
 
 - `cmd/`: verbs, output, exit codes, splice. Edits run `edit.go`'s `applyEdit`
-- `internal/`: `path`, `query` (reads), `ymledit` (edits), `editscript` (`apply`)
+- `internal/`: `pathexpr`, `query` (reads), `ymledit` (edits), `editscript` (`apply`)
 - `make all`, `ci`, `test`, `cover`, `lint`, `vulncheck`, `fuzz`, and
   `make run ARGS="'.a.b' testdata/compose.yml"`
 

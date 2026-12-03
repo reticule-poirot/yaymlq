@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 	"github.com/reticule-poirot/yaymlq/internal/query"
 	"github.com/spf13/cobra"
 	"go.yaml.in/yaml/v4"
@@ -133,7 +133,7 @@ func queryResults(doc any, expr string, paths bool) ([]any, error) {
 	}
 	out := make([]any, 0, len(matches))
 	for _, m := range matches {
-		out = append(out, path.Format(m.Path))
+		out = append(out, pathexpr.Format(m.Path))
 	}
 	return out, nil
 }

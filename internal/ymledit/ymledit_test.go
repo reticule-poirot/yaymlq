@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 	"github.com/reticule-poirot/yaymlq/internal/ymledit"
 	"go.yaml.in/yaml/v4"
 )
@@ -19,7 +19,7 @@ func apply(t *testing.T, src, expr, value string, asString bool) string {
 	if err := yaml.Unmarshal([]byte(src), &doc); err != nil {
 		t.Fatalf("unmarshal: %v", err)
 	}
-	segs, err := path.Parse(expr)
+	segs, err := pathexpr.Parse(expr)
 	if err != nil {
 		t.Fatalf("parse path: %v", err)
 	}
@@ -95,7 +95,7 @@ func TestSetErrors(t *testing.T) {
 		"whole doc":       "",
 	}
 	for name, expr := range cases {
-		segs, _ := path.Parse(expr)
+		segs, _ := pathexpr.Parse(expr)
 		vn, _ := ymledit.ParseValue("x", false)
 		if err := ymledit.Set(&doc, segs, vn, nil); err == nil {
 			t.Errorf("%s: expected error", name)
@@ -224,7 +224,7 @@ func TestSetErrorMessagesNameTheKind(t *testing.T) {
 		{".list[9]", "index 9 out of range"},
 	}
 	for _, tc := range cases {
-		segs, _ := path.Parse(tc.expr)
+		segs, _ := pathexpr.Parse(tc.expr)
 		vn, _ := ymledit.ParseValue("x", false)
 		err := ymledit.Set(&doc, segs, vn, nil)
 		if err == nil || !strings.Contains(err.Error(), tc.want) {
@@ -241,7 +241,7 @@ func TestSetRefusesToOverwriteAliasedAnchorBySequenceIndex(t *testing.T) {
 	src := "defaults:\n  - &d 3\nstaging: *d\n"
 	var doc yaml.Node
 	_ = yaml.Unmarshal([]byte(src), &doc)
-	segs, _ := path.Parse(".defaults[0]")
+	segs, _ := pathexpr.Parse(".defaults[0]")
 	vn, _ := ymledit.ParseValue("5", false)
 	err := ymledit.Set(&doc, segs, vn, nil)
 	if !errors.Is(err, ymledit.ErrAnchored) {
@@ -270,7 +270,7 @@ func TestSetRefusesToOverwriteAliasedAnchor(t *testing.T) {
 	src := "defaults: &d\n  retries: 3\nstaging: *d\n"
 	var doc yaml.Node
 	_ = yaml.Unmarshal([]byte(src), &doc)
-	segs, _ := path.Parse(".defaults")
+	segs, _ := pathexpr.Parse(".defaults")
 	vn, _ := ymledit.ParseValue("{retries: 5}", false)
 	err := ymledit.Set(&doc, segs, vn, nil)
 	if !errors.Is(err, ymledit.ErrAnchored) {
@@ -291,7 +291,7 @@ func TestSetRefusesAutoVivifyOverAliasedAnchor(t *testing.T) {
 	src := "a: &anch\nb: *anch\n"
 	var doc yaml.Node
 	_ = yaml.Unmarshal([]byte(src), &doc)
-	segs, _ := path.Parse(".a.x")
+	segs, _ := pathexpr.Parse(".a.x")
 	vn, _ := ymledit.ParseValue("1", false)
 	err := ymledit.Set(&doc, segs, vn, nil)
 	if !errors.Is(err, ymledit.ErrAnchored) {
@@ -309,7 +309,7 @@ func TestSetAllowsOverwritingAnUnaliasedAnchor(t *testing.T) {
 }
 
 // TestSetLongPathStaysLinear guards #69: Set used to format the path prefix
-// (path.Format(segs[:i+1])) eagerly at the top of every loop iteration, even
+// (pathexpr.Format(segs[:i+1])) eagerly at the top of every loop iteration, even
 // though it's only used in error messages — making Set O(segments²). Set is
 // the worst case among the four editors since it auto-creates missing
 // mapping keys, so it walks the full segment count regardless of document
@@ -326,7 +326,7 @@ func TestSetLongPathStaysLinear(t *testing.T) {
 	if err := yaml.Unmarshal([]byte("k: 1\n"), &doc); err != nil {
 		t.Fatal(err)
 	}
-	segs, err := path.Parse(strings.Repeat(".a", 20000) + "[0]")
+	segs, err := pathexpr.Parse(strings.Repeat(".a", 20000) + "[0]")
 	if err != nil {
 		t.Fatalf("parse path: %v", err)
 	}
@@ -349,7 +349,7 @@ func TestSetLongPathStaysLinear(t *testing.T) {
 func TestSetWildcardIsUnsupported(t *testing.T) {
 	var doc yaml.Node
 	_ = yaml.Unmarshal([]byte("a: {b: 1}\n"), &doc)
-	segs, _ := path.Parse(".a.*")
+	segs, _ := pathexpr.Parse(".a.*")
 	vn, _ := ymledit.ParseValue("x", false)
 	err := ymledit.Set(&doc, segs, vn, nil)
 	if !errors.Is(err, ymledit.ErrUnsupported) {
@@ -363,7 +363,7 @@ func remove(t *testing.T, src, expr string) string {
 	if err := yaml.Unmarshal([]byte(src), &doc); err != nil {
 		t.Fatalf("unmarshal: %v", err)
 	}
-	segs, err := path.Parse(expr)
+	segs, err := pathexpr.Parse(expr)
 	if err != nil {
 		t.Fatalf("parse path: %v", err)
 	}
@@ -436,7 +436,7 @@ func TestDeleteErrors(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			var doc yaml.Node
 			_ = yaml.Unmarshal([]byte(src), &doc)
-			segs, _ := path.Parse(tc.expr)
+			segs, _ := pathexpr.Parse(tc.expr)
 			err := ymledit.Delete(&doc, segs, nil)
 			if err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("Delete(%q) err = %v, want to contain %q", tc.expr, err, tc.want)
@@ -459,7 +459,7 @@ func TestDeleteRefusesToRemoveAliasedAnchor(t *testing.T) {
 	src := "defaults: &d\n  retries: 3\nstaging: *d\n"
 	var doc yaml.Node
 	_ = yaml.Unmarshal([]byte(src), &doc)
-	segs, _ := path.Parse(".defaults")
+	segs, _ := pathexpr.Parse(".defaults")
 	err := ymledit.Delete(&doc, segs, nil)
 	if !errors.Is(err, ymledit.ErrAnchored) {
 		t.Fatalf("want ErrAnchored, got %v", err)
@@ -476,7 +476,7 @@ func TestDeleteAllowsRemovingAnUnaliasedAnchor(t *testing.T) {
 func TestDeleteWildcardIsUnsupported(t *testing.T) {
 	var doc yaml.Node
 	_ = yaml.Unmarshal([]byte("a: {b: 1}\n"), &doc)
-	segs, _ := path.Parse(".a.*")
+	segs, _ := pathexpr.Parse(".a.*")
 	if err := ymledit.Delete(&doc, segs, nil); !errors.Is(err, ymledit.ErrUnsupported) {
 		t.Fatalf("want ErrUnsupported, got %v", err)
 	}
@@ -488,7 +488,7 @@ func appendTo(t *testing.T, src, expr, value string) string {
 	if err := yaml.Unmarshal([]byte(src), &doc); err != nil {
 		t.Fatalf("unmarshal: %v", err)
 	}
-	segs, err := path.Parse(expr)
+	segs, err := pathexpr.Parse(expr)
 	if err != nil {
 		t.Fatalf("parse path: %v", err)
 	}
@@ -556,7 +556,7 @@ func TestAppendErrors(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			var doc yaml.Node
 			_ = yaml.Unmarshal([]byte(src), &doc)
-			segs, _ := path.Parse(tc.expr)
+			segs, _ := pathexpr.Parse(tc.expr)
 			err := ymledit.Append(&doc, segs, &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: "x"}, nil)
 			if err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("Append(%q) err = %v, want to contain %q", tc.expr, err, tc.want)
@@ -586,7 +586,7 @@ func TestAppendToRootSequenceDocument(t *testing.T) {
 // resolve against.
 func TestAppendEmptyDocument(t *testing.T) {
 	doc := &yaml.Node{Kind: yaml.DocumentNode}
-	segs, _ := path.Parse("")
+	segs, _ := pathexpr.Parse("")
 	err := ymledit.Append(doc, segs, &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: "x"}, nil)
 	if err == nil || !strings.Contains(err.Error(), "document is empty") {
 		t.Fatalf("Append on an empty document: err = %v, want to contain %q", err, "document is empty")
@@ -602,7 +602,7 @@ func rename(t *testing.T, src, expr, newKey string) string {
 	if err := yaml.Unmarshal([]byte(src), &doc); err != nil {
 		t.Fatalf("unmarshal: %v", err)
 	}
-	segs, err := path.Parse(expr)
+	segs, err := pathexpr.Parse(expr)
 	if err != nil {
 		t.Fatalf("parse path: %v", err)
 	}
@@ -689,7 +689,7 @@ func TestRenameErrors(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			var doc yaml.Node
 			_ = yaml.Unmarshal([]byte(src), &doc)
-			segs, _ := path.Parse(tc.expr)
+			segs, _ := pathexpr.Parse(tc.expr)
 			err := ymledit.Rename(&doc, segs, tc.newKey, nil)
 			if err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("Rename(%q, %q) err = %v, want to contain %q", tc.expr, tc.newKey, err, tc.want)
@@ -700,13 +700,13 @@ func TestRenameErrors(t *testing.T) {
 
 // missErr runs op against src and returns the *ymledit.KeyError it must
 // produce.
-func missErr(t *testing.T, src, expr string, op func(*yaml.Node, []path.Segment) error) *ymledit.KeyError {
+func missErr(t *testing.T, src, expr string, op func(*yaml.Node, []pathexpr.Segment) error) *ymledit.KeyError {
 	t.Helper()
 	var doc yaml.Node
 	if err := yaml.Unmarshal([]byte(src), &doc); err != nil {
 		t.Fatalf("unmarshal: %v", err)
 	}
-	segs, err := path.Parse(expr)
+	segs, err := pathexpr.Parse(expr)
 	if err != nil {
 		t.Fatalf("parse path: %v", err)
 	}
@@ -724,10 +724,10 @@ func missErr(t *testing.T, src, expr string, op func(*yaml.Node, []path.Segment)
 // argument internal/query's NotFoundError.Available makes for reads.
 func TestKeyErrorCarriesAvailableKeys(t *testing.T) {
 	const src = "a:\n  beta: 1\n  alpha: 2\n  gamma: 3\nlist: [1, 2]\n"
-	ops := map[string]func(*yaml.Node, []path.Segment) error{
-		"delete": func(d *yaml.Node, s []path.Segment) error { return ymledit.Delete(d, s, nil) },
-		"rename": func(d *yaml.Node, s []path.Segment) error { return ymledit.Rename(d, s, "z", nil) },
-		"append": func(d *yaml.Node, s []path.Segment) error {
+	ops := map[string]func(*yaml.Node, []pathexpr.Segment) error{
+		"delete": func(d *yaml.Node, s []pathexpr.Segment) error { return ymledit.Delete(d, s, nil) },
+		"rename": func(d *yaml.Node, s []pathexpr.Segment) error { return ymledit.Rename(d, s, "z", nil) },
+		"append": func(d *yaml.Node, s []pathexpr.Segment) error {
 			return ymledit.Append(d, s, &yaml.Node{Kind: yaml.ScalarNode, Value: "1"}, nil)
 		},
 	}
@@ -740,7 +740,7 @@ func TestKeyErrorCarriesAvailableKeys(t *testing.T) {
 			if !reflect.DeepEqual(ke.Available, want) {
 				t.Errorf("Available = %q, want %q", ke.Available, want)
 			}
-			if got := path.Format(ke.Path); got != "a.nope" {
+			if got := pathexpr.Format(ke.Path); got != "a.nope" {
 				t.Errorf("Path formats to %q, want %q", got, "a.nope")
 			}
 			if !strings.Contains(ke.Error(), "no such key") {
@@ -752,7 +752,7 @@ func TestKeyErrorCarriesAvailableKeys(t *testing.T) {
 
 // TestKeyErrorOnTheTopLevelDocument covers the mapping with no trail above it.
 func TestKeyErrorOnTheTopLevelDocument(t *testing.T) {
-	ke := missErr(t, "b: 1\na: 2\n", ".nope", func(d *yaml.Node, s []path.Segment) error {
+	ke := missErr(t, "b: 1\na: 2\n", ".nope", func(d *yaml.Node, s []pathexpr.Segment) error {
 		return ymledit.Delete(d, s, nil)
 	})
 	if !reflect.DeepEqual(ke.Available, []string{"a", "b"}) {
@@ -764,7 +764,7 @@ func TestKeyErrorOnTheTopLevelDocument(t *testing.T) {
 // needs to tell that apart from an error with nothing to offer, so the slice
 // is non-nil, the same contract query.NotFoundError.Available has.
 func TestKeyErrorOnAnEmptyMapping(t *testing.T) {
-	ke := missErr(t, "a: {}\n", ".a.nope", func(d *yaml.Node, s []path.Segment) error {
+	ke := missErr(t, "a: {}\n", ".a.nope", func(d *yaml.Node, s []pathexpr.Segment) error {
 		return ymledit.Delete(d, s, nil)
 	})
 	if ke.Available == nil {
@@ -786,7 +786,7 @@ func TestKeyErrorDeduplicates(t *testing.T) {
 		{Kind: yaml.ScalarNode, Value: "b"}, {Kind: yaml.ScalarNode, Value: "3"},
 	}}
 	doc = yaml.Node{Kind: yaml.DocumentNode, Content: []*yaml.Node{dup}}
-	segs, err := path.Parse(".nope")
+	segs, err := pathexpr.Parse(".nope")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -808,7 +808,7 @@ func TestNonKeyMissesAreNotKeyErrors(t *testing.T) {
 		if err := yaml.Unmarshal([]byte(src), &doc); err != nil {
 			t.Fatal(err)
 		}
-		segs, err := path.Parse(expr)
+		segs, err := pathexpr.Parse(expr)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -820,7 +820,7 @@ func TestNonKeyMissesAreNotKeyErrors(t *testing.T) {
 }
 
 // setMustExist is the must-exist form of apply's op signature, for missErr.
-func setMustExist(d *yaml.Node, s []path.Segment) error {
+func setMustExist(d *yaml.Node, s []pathexpr.Segment) error {
 	return ymledit.SetMustExist(d, s, &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!int", Value: "9"}, nil)
 }
 
@@ -839,7 +839,7 @@ func TestSetMustExistReplacesAnExistingValue(t *testing.T) {
 			if err := yaml.Unmarshal([]byte(src), &doc); err != nil {
 				t.Fatalf("unmarshal: %v", err)
 			}
-			segs, err := path.Parse(expr)
+			segs, err := pathexpr.Parse(expr)
 			if err != nil {
 				t.Fatalf("parse: %v", err)
 			}
@@ -874,7 +874,7 @@ func TestSetMustExistRefusesToCreate(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			ke := missErr(t, src, tc.expr, setMustExist)
-			if got := path.Format(ke.Path); got != tc.wantPath {
+			if got := pathexpr.Format(ke.Path); got != tc.wantPath {
 				t.Errorf("KeyError.Path = %q, want %q", got, tc.wantPath)
 			}
 			if tc.available != nil && !reflect.DeepEqual(ke.Available, tc.available) {
@@ -899,7 +899,7 @@ func TestSetMustExistLeavesTheDocumentUnchangedOnAMiss(t *testing.T) {
 			if err := yaml.Unmarshal([]byte(src), &doc); err != nil {
 				t.Fatalf("unmarshal: %v", err)
 			}
-			segs, err := path.Parse(expr)
+			segs, err := pathexpr.Parse(expr)
 			if err != nil {
 				t.Fatalf("parse: %v", err)
 			}
@@ -933,11 +933,11 @@ func TestSetStillCreatesWithoutTheGuard(t *testing.T) {
 // verb. --all-docs on the editing commands needs to tell these apart from a
 // refusal that is about the edit rather than the document (#170), and they
 // are plain errors with no sentinel, so ErrNotResolved tags them.
-func resolveFailures() map[string]func(*yaml.Node, []path.Segment) error {
-	return map[string]func(*yaml.Node, []path.Segment) error{
-		"delete": func(d *yaml.Node, s []path.Segment) error { return ymledit.Delete(d, s, nil) },
-		"rename": func(d *yaml.Node, s []path.Segment) error { return ymledit.Rename(d, s, "z", nil) },
-		"append": func(d *yaml.Node, s []path.Segment) error {
+func resolveFailures() map[string]func(*yaml.Node, []pathexpr.Segment) error {
+	return map[string]func(*yaml.Node, []pathexpr.Segment) error{
+		"delete": func(d *yaml.Node, s []pathexpr.Segment) error { return ymledit.Delete(d, s, nil) },
+		"rename": func(d *yaml.Node, s []pathexpr.Segment) error { return ymledit.Rename(d, s, "z", nil) },
+		"append": func(d *yaml.Node, s []pathexpr.Segment) error {
 			return ymledit.Append(d, s, &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!int", Value: "1"}, nil)
 		},
 		"setMustExist": setMustExist,
@@ -969,7 +969,7 @@ func TestNotResolvedIsTagged(t *testing.T) {
 				if err := yaml.Unmarshal([]byte(src), &doc); err != nil {
 					t.Fatalf("unmarshal: %v", err)
 				}
-				segs, err := path.Parse(expr)
+				segs, err := pathexpr.Parse(expr)
 				if err != nil {
 					t.Fatalf("parse: %v", err)
 				}
@@ -993,7 +993,7 @@ func TestNotResolvedTaggingLeavesMessagesAlone(t *testing.T) {
 	if err := yaml.Unmarshal([]byte("scalar: text\n"), &doc); err != nil {
 		t.Fatalf("unmarshal: %v", err)
 	}
-	segs, err := path.Parse(".scalar.nope")
+	segs, err := pathexpr.Parse(".scalar.nope")
 	if err != nil {
 		t.Fatalf("parse: %v", err)
 	}
@@ -1015,7 +1015,7 @@ func TestAnEmptyDocumentIsNotResolved(t *testing.T) {
 	if err := yaml.Unmarshal([]byte("\n"), &doc); err != nil {
 		t.Fatalf("unmarshal: %v", err)
 	}
-	segs, err := path.Parse(".a")
+	segs, err := pathexpr.Parse(".a")
 	if err != nil {
 		t.Fatalf("parse: %v", err)
 	}
@@ -1038,7 +1038,7 @@ func TestRefusalsAboutTheEditAreNotNotResolved(t *testing.T) {
 		if err := yaml.Unmarshal([]byte("a:\n  b: 1\n"), &doc); err != nil {
 			t.Fatalf("unmarshal: %v", err)
 		}
-		segs, err := path.Parse(".a.*")
+		segs, err := pathexpr.Parse(".a.*")
 		if err != nil {
 			t.Fatalf("parse: %v", err)
 		}
@@ -1059,7 +1059,7 @@ func TestRefusalsAboutTheEditAreNotNotResolved(t *testing.T) {
 		if err := yaml.Unmarshal([]byte("list: [1]\n"), &doc); err != nil {
 			t.Fatalf("unmarshal: %v", err)
 		}
-		segs, err := path.Parse(".list[0]")
+		segs, err := pathexpr.Parse(".list[0]")
 		if err != nil {
 			t.Fatalf("parse: %v", err)
 		}
@@ -1076,7 +1076,7 @@ func TestRefusalsAboutTheEditAreNotNotResolved(t *testing.T) {
 		if err := yaml.Unmarshal([]byte("base: &b\n  k: 1\nuse:\n  <<: *b\n"), &doc); err != nil {
 			t.Fatalf("unmarshal: %v", err)
 		}
-		segs, err := path.Parse(".base")
+		segs, err := pathexpr.Parse(".base")
 		if err != nil {
 			t.Fatalf("parse: %v", err)
 		}
@@ -1103,7 +1103,7 @@ func TestRefusalsAboutTheEditAreNotNotResolved(t *testing.T) {
 // than dead code, and this is what they do.
 func TestEmptyDocumentNodeIsReportedNotPanicked(t *testing.T) {
 	emptyDoc := func() *yaml.Node { return &yaml.Node{Kind: yaml.DocumentNode} }
-	segs, err := path.Parse(".a")
+	segs, err := pathexpr.Parse(".a")
 	if err != nil {
 		t.Fatalf("parse path: %v", err)
 	}
@@ -1212,7 +1212,7 @@ func TestResolutionFailsIdenticallyAcrossVerbs(t *testing.T) {
 		".map.a.deeper", ".list[0].x", ".map[0].x",
 	} {
 		t.Run(expr, func(t *testing.T) {
-			segs, err := path.Parse(expr)
+			segs, err := pathexpr.Parse(expr)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -1232,7 +1232,7 @@ func TestResolutionFailsIdenticallyAcrossVerbs(t *testing.T) {
 	// own refusal is the documented difference.
 	for _, expr := range []string{".map[0]", ".list[9]", ".list[-9]", ".scalar[0]"} {
 		t.Run(expr, func(t *testing.T) {
-			segs, err := path.Parse(expr)
+			segs, err := pathexpr.Parse(expr)
 			if err != nil {
 				t.Fatal(err)
 			}

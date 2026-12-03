@@ -194,7 +194,7 @@ func TestParseUnterminatedQuoteStillReportsTheLine(t *testing.T) {
 // TestParseSeparatorSkipsEscapedQuotes: the path grammar escapes a quote
 // character inside a quoted run, so the scan for the separator has to skip
 // what the escape covers. Without that, an escaped quote closes the run
-// early here while path.Parse keeps it open, and the two disagree about
+// early here while pathexpr.Parse keeps it open, and the two disagree about
 // where the path ends — the same class of seam bug as #158, one grammar
 // level deeper.
 func TestParseSeparatorSkipsEscapedQuotes(t *testing.T) {

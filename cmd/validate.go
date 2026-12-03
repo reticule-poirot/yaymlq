@@ -7,7 +7,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/reticule-poirot/yaymlq/internal/path"
+	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 	"github.com/reticule-poirot/yaymlq/internal/query"
 	"github.com/spf13/cobra"
 )
@@ -82,7 +82,7 @@ func runValidate(c *cobra.Command, opts *validateOptions, args []string) error {
 		return err
 	}
 	for _, expr := range opts.require {
-		if _, err := path.Parse(expr); err != nil {
+		if _, err := pathexpr.Parse(expr); err != nil {
 			return pathErr(err)
 		}
 	}
