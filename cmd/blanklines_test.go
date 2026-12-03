@@ -3,7 +3,6 @@ package cmd
 import (
 	"strings"
 	"testing"
-	"time"
 )
 
 func TestEditPreservesBlankLines(t *testing.T) {
@@ -50,22 +49,22 @@ func TestEditPreservesBlankLinesAcrossMultipleDocuments(t *testing.T) {
 
 // TestPreserveBlankLinesScalesLinearlyWithDocumentCount guards #71:
 // applyEdit used to make a full-input scan once per document instead of
-// once total, making a multi-document edit
-// O(documents × input size). A regression back to that would blow well
-// past this generous bound even at a modest document count.
+// once total, making a multi-document edit O(documents × input size).
+//
+// It asserts on growth, not on elapsed time: a fixed 2s bound flaked on a
+// busy CI runner under -race at about 7× its local time (#409). Linear work
+// grows about 4× from n to 4n and #71's bug about 16×, so 8 splits the two
+// with room on both sides.
 func TestPreserveBlankLinesScalesLinearlyWithDocumentCount(t *testing.T) {
-	var b strings.Builder
-	for i := 0; i < 4000; i++ {
-		b.WriteString("---\na: 1\n")
-	}
-	in := b.String()
-
-	start := time.Now()
-	if _, err := execute(t, in, "set", ".a", "2"); err != nil {
-		t.Fatalf("execute: %v", err)
-	}
-	if elapsed := time.Since(start); elapsed > 2*time.Second {
-		t.Fatalf("editing a %d-document stream took %v, want well under 2s — looks like the quadratic bug is back", 4000, elapsed)
+	const n = 1000
+	ratio := growthRatio(t, n, func(docs int) {
+		in := strings.Repeat("---\na: 1\n", docs)
+		if _, err := execute(t, in, "set", ".a", "2"); err != nil {
+			t.Fatalf("execute: %v", err)
+		}
+	})
+	if ratio > 8 {
+		t.Fatalf("editing %d documents took %.1f× as long as %d, want about 4× (linear) — looks like the quadratic bug is back", 4*n, ratio, n)
 	}
 }
 
