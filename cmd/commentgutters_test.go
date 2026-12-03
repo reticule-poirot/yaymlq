@@ -22,7 +22,7 @@ func TestEditPreservesCommentGuttersOnUntouchedLines(t *testing.T) {
 		"replicas: 3    # four spaces, untouched\n" +
 		"image: v2  # two spaces, this one changes\n"
 	if got != want {
-		t.Fatalf("gutters not preserved:\nwant:\n%q\ngot:\n%q", want, got)
+		t.Fatalf("gutters not preserved:\ngot:\n%q\nwant:\n%q", got, want)
 	}
 }
 
@@ -55,7 +55,7 @@ func TestEditCommentGuttersAcrossMultipleDocuments(t *testing.T) {
 	}
 	want := "a: 9  # doc one, two spaces\n---\nb: 2    # doc two, four spaces\n"
 	if got != want {
-		t.Fatalf("gutters not preserved across documents:\nwant:\n%q\ngot:\n%q", want, got)
+		t.Fatalf("gutters not preserved across documents:\ngot:\n%q\nwant:\n%q", got, want)
 	}
 }
 
@@ -69,6 +69,6 @@ func TestEditCommentGuttersSurviveDeleteOfDifferentNode(t *testing.T) {
 	}
 	want := "a: 1    # first\nc: 3    # third\n"
 	if got != want {
-		t.Fatalf("gutters not preserved after delete:\nwant:\n%q\ngot:\n%q", want, got)
+		t.Fatalf("gutters not preserved after delete:\ngot:\n%q\nwant:\n%q", got, want)
 	}
 }

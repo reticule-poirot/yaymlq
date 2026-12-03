@@ -36,7 +36,7 @@ func TestEditKeepsOneBlankAfterADocumentHeadComment(t *testing.T) {
 				t.Fatalf("execute: %v", err)
 			}
 			if got != tc.want {
-				t.Errorf("want %q, got %q", tc.want, got)
+				t.Errorf("got %q, want %q", got, tc.want)
 			}
 		})
 	}
@@ -62,6 +62,6 @@ func TestEditInPlaceIsIdempotentWithAHeadComment(t *testing.T) {
 		t.Fatalf("read: %v", err)
 	}
 	if want := "# header\n\nk: 2\n"; string(got) != want {
-		t.Errorf("three runs of the same edit\n--- want\n%q\n--- got\n%q", want, string(got))
+		t.Errorf("three runs of the same edit\n--- got\n%q\n--- want\n%q", string(got), want)
 	}
 }

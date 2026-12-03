@@ -18,7 +18,7 @@ func TestDefaultCountsAsAMatch(t *testing.T) {
 	t.Run("-e prints the default and succeeds", func(t *testing.T) {
 		out, err := execute(t, doc, "-e", "-o", "raw", "--default", "N/A", "meta.missing")
 		if err != nil {
-			t.Fatalf("want success, got %v", err)
+			t.Fatalf("got %v, want success", err)
 		}
 		if strings.TrimSpace(out) != "N/A" {
 			t.Errorf("out = %q, want N/A", out)
@@ -42,7 +42,7 @@ func TestDefaultCountsAsAMatch(t *testing.T) {
 	t.Run("a real match wins over the default", func(t *testing.T) {
 		out, err := execute(t, doc, "-e", "-o", "raw", "--default", "N/A", "meta.name")
 		if err != nil {
-			t.Fatalf("want success, got %v", err)
+			t.Fatalf("got %v, want success", err)
 		}
 		if strings.TrimSpace(out) == "N/A" {
 			t.Errorf("the default replaced a resolved value: %q", out)
@@ -54,7 +54,7 @@ func TestDefaultCountsAsAMatch(t *testing.T) {
 	t.Run("-e with a wildcard that matches nothing", func(t *testing.T) {
 		out, err := execute(t, doc, "-e", "-o", "raw", "--default", "none", "items[*].nope")
 		if err != nil {
-			t.Fatalf("want success, got %v", err)
+			t.Fatalf("got %v, want success", err)
 		}
 		if strings.TrimSpace(out) != "none" {
 			t.Errorf("out = %q, want none", out)

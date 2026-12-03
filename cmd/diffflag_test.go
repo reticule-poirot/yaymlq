@@ -37,7 +37,7 @@ func TestSetDiffNoChangeIsEmpty(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if got != "" {
-		t.Fatalf("want no output for a no-op edit, got %q", got)
+		t.Fatalf("got %q, want no output for a no-op edit", got)
 	}
 }
 
@@ -48,7 +48,7 @@ func TestAppendDiff(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if !strings.Contains(got, "+  - 3") {
-		t.Fatalf("want an added \"- 3\" line, got:\n%s", got)
+		t.Fatalf("got:\n%s\nwant an added \"- 3\" line", got)
 	}
 }
 
@@ -59,7 +59,7 @@ func TestDeleteDiff(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if !strings.Contains(got, "-b: 2") {
-		t.Fatalf("want a removed \"b: 2\" line, got:\n%s", got)
+		t.Fatalf("got:\n%s\nwant a removed \"b: 2\" line", got)
 	}
 }
 
@@ -85,7 +85,7 @@ func TestDiffDoesNotWriteInPlace(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if !strings.Contains(got, "-a: 1") || !strings.Contains(got, "+a: 9") {
-		t.Fatalf("want a diff on stdout, got:\n%s", got)
+		t.Fatalf("got:\n%s\nwant a diff on stdout", got)
 	}
 	data, err := os.ReadFile(f)
 	if err != nil {
@@ -100,9 +100,9 @@ func TestDiffAlwaysExitsZero(t *testing.T) {
 	// A dry-run is a preview, not an assertion — it succeeds whether or not
 	// there were changes.
 	if _, err := execute(t, "a: 1\n", "set", "--diff", ".a", "1"); err != nil {
-		t.Fatalf("no-op diff: want nil error, got %v", err)
+		t.Fatalf("no-op diff: got %v, want nil error", err)
 	}
 	if _, err := execute(t, "a: 1\n", "set", "--diff", ".a", "9"); err != nil {
-		t.Fatalf("changed diff: want nil error, got %v", err)
+		t.Fatalf("changed diff: got %v, want nil error", err)
 	}
 }

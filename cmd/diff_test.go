@@ -313,7 +313,7 @@ func TestUnifiedDiffNoTrailingNewlineMarker(t *testing.T) {
 	newer := "a: 1\nb: 2" // no trailing newline
 	got := unifiedDiff("f", []byte(old), []byte(newer))
 	if !strings.Contains(got, "\\ No newline at end of file\n") {
-		t.Fatalf("want a no-newline marker, got:\n%s", got)
+		t.Fatalf("got:\n%s\nwant a no-newline marker", got)
 	}
 	// The marker follows the "+b: 2" line, not the unchanged "a: 1" line.
 	if !strings.HasSuffix(got, "+b: 2\n\\ No newline at end of file\n") {
@@ -407,7 +407,7 @@ func TestUnifiedDiffBothSidesMissingNewlineOnDifferingLastLine(t *testing.T) {
 func TestUnifiedDiffAbsolutePathHasNoDoubledSlash(t *testing.T) {
 	got := unifiedDiff("/tmp/f.yaml", []byte("a: 1\n"), []byte("a: 2\n"))
 	if !strings.HasPrefix(got, "--- /tmp/f.yaml\n+++ /tmp/f.yaml\n") {
-		t.Fatalf("want unprefixed absolute path on both sides, got:\n%s", got)
+		t.Fatalf("got:\n%s\nwant unprefixed absolute path on both sides", got)
 	}
 }
 
@@ -426,7 +426,7 @@ func TestUnifiedDiffFarApartChangesAreSeparateHunks(t *testing.T) {
 
 	got := unifiedDiff("f", []byte(strings.Join(oldLines, "\n")+"\n"), []byte(strings.Join(newLines, "\n")+"\n"))
 	if n := strings.Count(got, "@@ -"); n != 2 {
-		t.Fatalf("want 2 hunks, got %d in:\n%s", n, got)
+		t.Fatalf("got %d in:\n%s\nwant 2 hunks", n, got)
 	}
 }
 
@@ -437,7 +437,7 @@ func TestUnifiedDiffCloseChangesMergeIntoOneHunk(t *testing.T) {
 	newer := "A\nb\nc\nd\nE\n"
 	got := unifiedDiff("f", []byte(old), []byte(newer))
 	if n := strings.Count(got, "@@ -"); n != 1 {
-		t.Fatalf("want 1 merged hunk, got %d in:\n%s", n, got)
+		t.Fatalf("got %d in:\n%s\nwant 1 merged hunk", n, got)
 	}
 }
 
@@ -459,6 +459,8 @@ func TestUnifiedDiffJSONOneLineChanged(t *testing.T) {
 			},
 		}},
 	}
+	// reflect.DeepEqual: diffJSON nests slices, which neither == nor
+	// slices.Equal compares, and cmp is outside the stdlib-only rule.
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got:\n%#v\nwant:\n%#v", got, want)
 	}
@@ -467,21 +469,21 @@ func TestUnifiedDiffJSONOneLineChanged(t *testing.T) {
 func TestUnifiedDiffJSONIdenticalIsUnchanged(t *testing.T) {
 	got := unifiedDiffJSON("f", []byte("a: 1\n"), []byte("a: 1\n"))
 	if got.Changed {
-		t.Fatalf("want Changed=false for identical input, got %+v", got)
+		t.Fatalf("got %+v, want Changed=false for identical input", got)
 	}
 	if got.Hunks == nil || len(got.Hunks) != 0 {
-		t.Fatalf("want a non-nil empty Hunks slice, got %#v", got.Hunks)
+		t.Fatalf("got %#v, want a non-nil empty Hunks slice", got.Hunks)
 	}
 }
 
 func TestUnifiedDiffJSONOmitsALineForAddedAndBLineForDeleted(t *testing.T) {
 	got := unifiedDiffJSON("f", []byte("a: 1\n"), []byte("a: 1\nb: 2\n"))
 	if len(got.Hunks) != 1 {
-		t.Fatalf("want 1 hunk, got %#v", got.Hunks)
+		t.Fatalf("got %#v, want 1 hunk", got.Hunks)
 	}
 	lines := got.Hunks[0].Lines
 	if len(lines) != 2 {
-		t.Fatalf("want 2 lines, got %#v", lines)
+		t.Fatalf("got %#v, want 2 lines", lines)
 	}
 	added := lines[1]
 	if added.Op != "add" || added.ALine != 0 || added.BLine != 2 {
@@ -496,17 +498,17 @@ func TestUnifiedDiffJSONNoNewlineFlag(t *testing.T) {
 	newer := "a: 1\nb: 2" // no trailing newline
 	got := unifiedDiffJSON("f", []byte(old), []byte(newer))
 	if len(got.Hunks) != 1 {
-		t.Fatalf("want 1 hunk, got %#v", got.Hunks)
+		t.Fatalf("got %#v, want 1 hunk", got.Hunks)
 	}
 	lines := got.Hunks[0].Lines
 	if len(lines) != 2 {
-		t.Fatalf("want 2 lines, got %#v", lines)
+		t.Fatalf("got %#v, want 2 lines", lines)
 	}
 	if !lines[0].ANoNewline {
-		t.Fatalf("want the \"a: 1\" line flagged ANoNewline (a's last line), got %+v", lines[0])
+		t.Fatalf("got %+v, want the \"a: 1\" line flagged ANoNewline (a's last line)", lines[0])
 	}
 	if !lines[1].BNoNewline {
-		t.Fatalf("want the \"+b: 2\" line flagged BNoNewline (b's last line), got %+v", lines[1])
+		t.Fatalf("got %+v, want the \"+b: 2\" line flagged BNoNewline (b's last line)", lines[1])
 	}
 }
 
@@ -523,10 +525,10 @@ func TestUnifiedDiffJSONNoNewlineNamesTheSide(t *testing.T) {
 		t.Fatalf("expected the first line to be context, got %+v", same)
 	}
 	if !same.ANoNewline {
-		t.Fatalf("old side lacks a final newline, want ANoNewline; got %+v", same)
+		t.Fatalf("old side lacks a final newline: got %+v, want ANoNewline", same)
 	}
 	if same.BNoNewline {
-		t.Fatalf("new side ends in a newline, want BNoNewline false; got %+v", same)
+		t.Fatalf("new side ends in a newline: got %+v, want BNoNewline false", same)
 	}
 }
 
@@ -537,7 +539,7 @@ func TestUnifiedDiffJSONNoNewlineOmittedWhenBothSidesTerminated(t *testing.T) {
 	got := unifiedDiffJSON("f", []byte("a: 1\nb: 2\n"), []byte("a: 1\nb: 9\n"))
 	for _, l := range got.Hunks[0].Lines {
 		if l.ANoNewline || l.BNoNewline {
-			t.Fatalf("both sides end in a newline, want neither flag set; got %+v", l)
+			t.Fatalf("both sides end in a newline: got %+v, want neither flag set", l)
 		}
 	}
 }

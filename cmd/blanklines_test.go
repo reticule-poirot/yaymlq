@@ -22,7 +22,7 @@ func TestEditPreservesBlankLines(t *testing.T) {
 				t.Fatalf("execute: %v", err)
 			}
 			if strings.Count(got, "\n\n") != 3 {
-				t.Fatalf("want 3 blank lines preserved, got:\n%s", got)
+				t.Fatalf("got:\n%s\nwant 3 blank lines preserved", got)
 			}
 		})
 	}
@@ -40,7 +40,7 @@ func TestEditPreservesBlankLinesAcrossMultipleDocuments(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if strings.Count(got, "\n\n") != 2 {
-		t.Fatalf("want one blank line preserved per document, got:\n%s", got)
+		t.Fatalf("got:\n%s\nwant one blank line preserved per document", got)
 	}
 	if !strings.Contains(got, "a: 9\n\nb: 2") || !strings.Contains(got, "c: 3\n\nd: 4") {
 		t.Fatalf("blank line not attached to the right node in each document, got:\n%s", got)

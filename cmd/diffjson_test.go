@@ -12,7 +12,7 @@ import (
 func TestDiffFormatInvalidValueIsUsageError(t *testing.T) {
 	_, err := execute(t, "a: 1\n", "set", "--diff", "--diff-format", "xml", ".a", "9")
 	if exitCode(err, io.Discard) != 3 {
-		t.Fatalf("want exit 3 for an unknown --diff-format value, got %v", err)
+		t.Fatalf("got %v, want exit 3 for an unknown --diff-format value", err)
 	}
 }
 
@@ -36,23 +36,23 @@ func TestSetDiffFormatJSONNoChangeIsValidJSON(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if !strings.Contains(got, `"hunks":[]`) {
-		t.Fatalf("want an empty (not null) hunks array for a no-op edit, got %q", got)
+		t.Fatalf("got %q, want an empty (not null) hunks array for a no-op edit", got)
 	}
 	var d diffJSON
 	if err := json.Unmarshal([]byte(got), &d); err != nil {
 		t.Fatalf("unmarshal %q: %v", got, err)
 	}
 	if d.Changed {
-		t.Fatalf("want changed=false for a no-op edit, got %+v", d)
+		t.Fatalf("got %+v, want changed=false for a no-op edit", d)
 	}
 }
 
 func TestDiffFormatJSONAlwaysExitsZero(t *testing.T) {
 	if _, err := execute(t, "a: 1\n", "set", "--diff", "--diff-format", "json", ".a", "1"); err != nil {
-		t.Fatalf("no-op diff: want nil error, got %v", err)
+		t.Fatalf("no-op diff: got %v, want nil error", err)
 	}
 	if _, err := execute(t, "a: 1\n", "set", "--diff", "--diff-format", "json", ".a", "9"); err != nil {
-		t.Fatalf("changed diff: want nil error, got %v", err)
+		t.Fatalf("changed diff: got %v, want nil error", err)
 	}
 }
 
@@ -166,6 +166,6 @@ func TestDiffFormatJSONDoesNotWriteInPlace(t *testing.T) {
 func TestDiffFormatTextDefaultWithoutDiffStillFine(t *testing.T) {
 	// Not passing the flag at all is unaffected — a plain edit still works.
 	if _, err := execute(t, "a: 1\n", "set", ".a", "9"); err != nil {
-		t.Fatalf("plain edit without --diff: want nil error, got %v", err)
+		t.Fatalf("plain edit without --diff: got %v, want nil error", err)
 	}
 }

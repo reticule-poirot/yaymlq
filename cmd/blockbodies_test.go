@@ -87,7 +87,7 @@ func TestEditLeavesAnEncodedBlockBodyAlone(t *testing.T) {
 				t.Fatalf("read after: %v\n%q", err, edited)
 			}
 			if got != want {
-				t.Fatalf("%s changed: want %s got %s\n%q", tc.path, want, got, edited)
+				t.Fatalf("%s changed: got %s\n%q\nwant %s", tc.path, got, edited, want)
 			}
 		})
 	}

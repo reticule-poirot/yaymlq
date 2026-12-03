@@ -26,7 +26,7 @@ func TestEditAllDocsAppliesWhereThePathResolves(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if n := strings.Count(got, "env: prod"); n != 2 {
-		t.Fatalf("want both matching documents updated, got %d:\n%s", n, got)
+		t.Fatalf("got %d:\n%s\nwant both matching documents updated", n, got)
 	}
 	if !strings.Contains(got, "kind: B") {
 		t.Errorf("the skipped document should still be in the output:\n%s", got)
@@ -81,7 +81,7 @@ func TestEditAllDocsWritesNothingWhenNoDocumentMatches(t *testing.T) {
 		t.Fatal(err)
 	}
 	if string(data) != editStream {
-		t.Errorf("file changed by a run that matched nothing:\nwant:\n%q\ngot:\n%q", editStream, data)
+		t.Errorf("file changed by a run that matched nothing:\ngot:\n%q\nwant:\n%q", data, editStream)
 	}
 }
 
@@ -97,7 +97,7 @@ func TestEditAllDocsStillFailsOnARefusalAboutTheEdit(t *testing.T) {
 			t.Fatal("want an error for a wildcard path")
 		}
 		if msg := err.Error(); !strings.Contains(msg, "wildcard") {
-			t.Errorf("want the wildcard named, got %q", msg)
+			t.Errorf("got %q, want the wildcard named", msg)
 		}
 	})
 	t.Run("anchored", func(t *testing.T) {
@@ -107,7 +107,7 @@ func TestEditAllDocsStillFailsOnARefusalAboutTheEdit(t *testing.T) {
 			t.Fatal("want an error for an edit that would strand an alias")
 		}
 		if msg := err.Error(); !strings.Contains(msg, "anchor") {
-			t.Errorf("want the anchor named, got %q", msg)
+			t.Errorf("got %q, want the anchor named", msg)
 		}
 	})
 }
@@ -121,7 +121,7 @@ func TestSetAllDocsLandsEverywhereWithoutMustExist(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if n := strings.Count(got, "env: prod"); n != 3 {
-		t.Fatalf("want all three documents to have the key, got %d:\n%s", n, got)
+		t.Fatalf("got %d:\n%s\nwant all three documents to have the key", n, got)
 	}
 }
 
@@ -146,7 +146,7 @@ func TestEditAllDocsConflictsWithDoc(t *testing.T) {
 			// Asserted so an "unknown flag: --all-docs" — also exit 3 —
 			// can't satisfy this test while the flag doesn't exist.
 			if msg := err.Error(); !strings.Contains(msg, "--all-docs") || !strings.Contains(msg, "--doc") {
-				t.Errorf("want both flags named, got %q", msg)
+				t.Errorf("got %q, want both flags named", msg)
 			}
 		})
 	}
@@ -167,7 +167,7 @@ func TestApplyAllDocsAppliesEachOpToEveryDocument(t *testing.T) {
 	}
 	// An op naming its own document still means that one, not all of them.
 	if n := strings.Count(got, "kind: Z"); n != 1 {
-		t.Errorf("want the --doc 0 op to apply to one document, got %d:\n%s", n, got)
+		t.Errorf("got %d:\n%s\nwant the --doc 0 op to apply to one document", n, got)
 	}
 }
 
@@ -179,7 +179,7 @@ func TestEditDocStillSelectsOneDocument(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if n := strings.Count(got, "env: dev"); n != 1 {
-		t.Fatalf("want only document 0 edited, got %d remaining:\n%s", n, got)
+		t.Fatalf("got %d remaining:\n%s\nwant only document 0 edited", n, got)
 	}
 	if _, err := execute(t, editStream, "delete", "--doc", "1", ".meta.env"); err == nil {
 		t.Fatal("want a miss in the selected document to stay an error")

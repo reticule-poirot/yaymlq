@@ -33,7 +33,7 @@ func TestEditKeepsAnUntouchedBlockScalarByteIdentical(t *testing.T) {
 				t.Fatalf("execute: %v", err)
 			}
 			if got != want {
-				t.Errorf("an edit to .after rewrote the block scalar\n--- want\n%q\n--- got\n%q", want, got)
+				t.Errorf("an edit to .after rewrote the block scalar\n--- got\n%q\n--- want\n%q", got, want)
 			}
 		})
 	}
@@ -65,7 +65,7 @@ func TestEditKeepsAKeepChompedValueExact(t *testing.T) {
 				t.Errorf("editing .after changed .f's value\n before %s  after %s", before, after)
 			}
 			if want := strings.Replace(in, "after: 1", "after: 2", 1); edited != want {
-				t.Errorf("a run of content blank lines was not kept\n--- want\n%q\n--- got\n%q", want, edited)
+				t.Errorf("a run of content blank lines was not kept\n--- got\n%q\n--- want\n%q", edited, want)
 			}
 		})
 	}
@@ -158,7 +158,7 @@ func TestEditKeepsABlockScalarHeaderWhole(t *testing.T) {
 				t.Fatalf("execute: %v", err)
 			}
 			if got != want {
-				t.Errorf("block scalar not restored\n--- want\n%q\n--- got\n%q", want, got)
+				t.Errorf("block scalar not restored\n--- got\n%q\n--- want\n%q", got, want)
 			}
 		})
 	}

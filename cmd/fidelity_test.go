@@ -45,7 +45,7 @@ func TestFidelityCorpus(t *testing.T) {
 				t.Fatalf("no-op edit failed: %v", err)
 			}
 			if spliced != string(src) {
-				t.Errorf("a no-op edit did not reproduce the source\n--- want\n%q\n--- got\n%q", src, spliced)
+				t.Errorf("a no-op edit did not reproduce the source\n--- got\n%q\n--- want\n%q", spliced, src)
 			}
 		})
 	}

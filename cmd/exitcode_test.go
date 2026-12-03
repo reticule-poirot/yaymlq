@@ -159,6 +159,6 @@ func TestUsageArgsClassifiesMismatch(t *testing.T) {
 func TestUsageArgsPassesOK(t *testing.T) {
 	fn := usageArgs(cobra.RangeArgs(0, 2))
 	if err := fn(&cobra.Command{}, []string{"a"}); err != nil {
-		t.Fatalf("want nil for an in-range count, got %v", err)
+		t.Fatalf("got %v, want nil for an in-range count", err)
 	}
 }
