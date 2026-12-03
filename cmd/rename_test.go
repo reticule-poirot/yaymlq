@@ -61,7 +61,7 @@ func TestRenameSecondDoc(t *testing.T) {
 func TestRenameCollisionExits1(t *testing.T) {
 	out, err := execute(t, "a: {b: 1, c: 2}\n", "rename", ".a.b", "c")
 	if out != "" {
-		t.Fatalf("want no output, got %q", out)
+		t.Fatalf("got %q, want no output", out)
 	}
 	if err == nil {
 		t.Fatal("expected an error for a colliding rename")

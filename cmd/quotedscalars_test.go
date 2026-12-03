@@ -33,7 +33,7 @@ func TestEditKeepsAQuotedScalarsEscaping(t *testing.T) {
 				t.Fatalf("execute: %v", err)
 			}
 			if got != want {
-				t.Errorf("an edit to .after re-escaped the scalar\n--- want\n%q\n--- got\n%q", want, got)
+				t.Errorf("an edit to .after re-escaped the scalar\n--- got\n%q\n--- want\n%q", got, want)
 			}
 		})
 	}
@@ -85,7 +85,7 @@ func TestEditLeavesAnAlreadyCanonicalScalarAlone(t *testing.T) {
 				t.Fatalf("execute: %v", err)
 			}
 			if got != want {
-				t.Errorf("want %q, got %q", want, got)
+				t.Errorf("got %q, want %q", got, want)
 			}
 		})
 	}
@@ -100,7 +100,7 @@ func TestEditingAQuotedScalarItselfRewritesIt(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if want := "a: x\nb: 1\n"; got != want {
-		t.Errorf("want %q, got %q", want, got)
+		t.Errorf("got %q, want %q", got, want)
 	}
 }
 
@@ -114,7 +114,7 @@ func TestEditKeepsAQuotedScalarUnderCRLF(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if got != want {
-		t.Errorf("want %q, got %q", want, got)
+		t.Errorf("got %q, want %q", got, want)
 	}
 }
 
@@ -138,7 +138,7 @@ func TestEditInPlaceIsIdempotentWithAQuotedScalar(t *testing.T) {
 	}
 	want := strings.Replace(in, "after: 1", "after: 2", 1)
 	if string(got) != want {
-		t.Errorf("two runs of the same edit\n--- want\n%q\n--- got\n%q", want, string(got))
+		t.Errorf("two runs of the same edit\n--- got\n%q\n--- want\n%q", string(got), want)
 	}
 }
 

@@ -70,11 +70,11 @@ func TestJSONErrorSilentExitStaysSilent(t *testing.T) {
 	// -e's/-q's deliberate "no match" silence holds regardless of -o json.
 	out, err := execute(t, doc, "-o", "json", "-e", "meta.missing")
 	if out != "" {
-		t.Fatalf("want no output, got %q", out)
+		t.Fatalf("got %q, want no output", out)
 	}
 	var se silentExit
 	if !errors.As(err, &se) || se.code != 1 {
-		t.Fatalf("want silentExit{1}, got %v", err)
+		t.Fatalf("got %v, want silentExit{1}", err)
 	}
 }
 

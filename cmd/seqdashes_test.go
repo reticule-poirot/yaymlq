@@ -61,7 +61,7 @@ func TestEditKeepsABlankSeparatedSequenceItemCompact(t *testing.T) {
 				t.Fatalf("rename: %v", err)
 			}
 			if got != want {
-				t.Errorf("a no-op edit did not reproduce the source\n--- want\n%q\n--- got\n%q", want, got)
+				t.Errorf("a no-op edit did not reproduce the source\n--- got\n%q\n--- want\n%q", got, want)
 			}
 		})
 	}
@@ -104,7 +104,7 @@ func TestEditLeavesAnEmptySequenceItemAlone(t *testing.T) {
 				t.Fatalf("rename: %v", err)
 			}
 			if got != tt.want {
-				t.Errorf("want %q, got %q", tt.want, got)
+				t.Errorf("got %q, want %q", got, tt.want)
 			}
 		})
 	}
@@ -147,7 +147,7 @@ func TestEditKeepsALoneDashAlone(t *testing.T) {
 				t.Fatalf("%v: %v", args, err)
 			}
 			if got != want {
-				t.Errorf("want %q, got %q", want, got)
+				t.Errorf("got %q, want %q", got, want)
 			}
 		})
 	}
@@ -174,7 +174,7 @@ func TestEditOfALoneDashItem(t *testing.T) {
 				t.Fatalf("%v: %v", tt.args, err)
 			}
 			if got != tt.want {
-				t.Errorf("want %q, got %q", tt.want, got)
+				t.Errorf("got %q, want %q", got, tt.want)
 			}
 		})
 	}

@@ -20,19 +20,19 @@ const typoSrc = "jobs:\n  test: {x: 1}\n"
 func TestSetMustExistRejectsATypo(t *testing.T) {
 	out, err := execute(t, typoSrc, "set", "--must-exist", ".jobs.tset", "1")
 	if err == nil {
-		t.Fatalf("want an error for a path that doesn't exist, got output:\n%s", out)
+		t.Fatalf("got output:\n%s\nwant an error for a path that doesn't exist", out)
 	}
 	if code := codeFor(err); code != 1 {
-		t.Errorf("want exit 1, got %d", code)
+		t.Errorf("got %d, want exit 1", code)
 	}
 	msg := annotateNotFound(err, defaultMaxSuggestions).Error()
 	if !strings.Contains(msg, "no such key") {
-		t.Errorf("want a \"no such key\" message, got %q", msg)
+		t.Errorf("got %q, want a \"no such key\" message", msg)
 	}
 	// Inherited from #163 rather than written again here, which is the
 	// reason for reusing KeyError instead of a new error type.
 	if !strings.Contains(msg, `did you mean "test"`) {
-		t.Errorf("want the suggestion carried over, got %q", msg)
+		t.Errorf("got %q, want the suggestion carried over", msg)
 	}
 }
 
@@ -42,15 +42,15 @@ func TestSetMustExistRejectsATypo(t *testing.T) {
 func TestSetMustExistRejectsAMissingIntermediate(t *testing.T) {
 	out, err := execute(t, typoSrc, "set", "--must-exist", ".jobs.tset.deep", "1")
 	if err == nil {
-		t.Fatalf("want an error for a missing intermediate, got:\n%s", out)
+		t.Fatalf("got:\n%s\nwant an error for a missing intermediate", out)
 	}
 	// Exit 1, not 3: a path that doesn't resolve, not a bad command line.
 	// Asserted so this can't pass merely because the flag is unknown.
 	if code := codeFor(err); code != 1 {
-		t.Fatalf("want exit 1, got %d (%v)", code, err)
+		t.Fatalf("got %d (%v), want exit 1", code, err)
 	}
 	if msg := err.Error(); !strings.Contains(msg, "no such key") {
-		t.Errorf("want a \"no such key\" message, got %q", msg)
+		t.Errorf("got %q, want a \"no such key\" message", msg)
 	}
 }
 
@@ -62,7 +62,7 @@ func TestSetMustExistAcceptsAnExistingPath(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if !strings.Contains(got, "x: 9") {
-		t.Fatalf("want the value replaced, got:\n%s", got)
+		t.Fatalf("got:\n%s\nwant the value replaced", got)
 	}
 }
 
@@ -74,7 +74,7 @@ func TestSetWithoutMustExistStillCreates(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if !strings.Contains(got, "tset: 1") {
-		t.Fatalf("want the key created by default, got:\n%s", got)
+		t.Fatalf("got:\n%s\nwant the key created by default", got)
 	}
 }
 
@@ -92,14 +92,14 @@ func TestSetMustExistWritesNothingInPlace(t *testing.T) {
 		t.Fatal("want an error")
 	}
 	if code := codeFor(err); code != 1 {
-		t.Fatalf("want exit 1 from the guard, got %d (%v)", code, err)
+		t.Fatalf("got %d (%v), want exit 1 from the guard", code, err)
 	}
 	data, readErr := os.ReadFile(f)
 	if readErr != nil {
 		t.Fatal(readErr)
 	}
 	if string(data) != typoSrc {
-		t.Errorf("file changed by a refused edit:\nwant:\n%q\ngot:\n%q", typoSrc, data)
+		t.Errorf("file changed by a refused edit:\ngot:\n%q\nwant:\n%q", data, typoSrc)
 	}
 }
 
@@ -119,11 +119,11 @@ func TestApplyMustExistRejectsATypo(t *testing.T) {
 		t.Fatal("want an error for the second op")
 	}
 	if code := codeFor(err); code != 1 {
-		t.Fatalf("want exit 1 from the guard, got %d (%v)", code, err)
+		t.Fatalf("got %d (%v), want exit 1 from the guard", code, err)
 	}
 	// Named by line, like every other apply op failure.
 	if msg := err.Error(); !strings.Contains(msg, "line 2") {
-		t.Errorf("want the failing line named, got %q", msg)
+		t.Errorf("got %q, want the failing line named", msg)
 	}
 	// The first op succeeded in memory; the batch still writes nothing,
 	// which is apply's existing all-or-nothing contract.
@@ -132,7 +132,7 @@ func TestApplyMustExistRejectsATypo(t *testing.T) {
 		t.Fatal(readErr)
 	}
 	if string(data) != typoSrc {
-		t.Errorf("a failed batch wrote to the file:\nwant:\n%q\ngot:\n%q", typoSrc, data)
+		t.Errorf("a failed batch wrote to the file:\ngot:\n%q\nwant:\n%q", data, typoSrc)
 	}
 }
 
@@ -143,7 +143,7 @@ func TestApplyWithoutMustExistStillCreates(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if !strings.Contains(got, "tset: 1") {
-		t.Fatalf("want the key created by default, got:\n%s", got)
+		t.Fatalf("got:\n%s\nwant the key created by default", got)
 	}
 }
 
@@ -162,7 +162,7 @@ func TestMustExistIsNotOnTheVerbsThatAlreadyRequireIt(t *testing.T) {
 				t.Fatal("want --must-exist rejected as an unknown flag")
 			}
 			if code := codeFor(err); code != 3 {
-				t.Errorf("want exit 3 for an unknown flag, got %d", code)
+				t.Errorf("got %d, want exit 3 for an unknown flag", code)
 			}
 		})
 	}

@@ -29,7 +29,7 @@ func TestKeysSpellsANullKeyTheWayAPathDoes(t *testing.T) {
 		t.Errorf("keys emitted Go's nil spelling, which no path resolves:\n%s", out)
 	}
 	if !strings.Contains(out, "null") {
-		t.Errorf("want the null key spelled %q, got:\n%s", "null", out)
+		t.Errorf("got:\n%s\nwant the null key spelled %q", out, "null")
 	}
 }
 
@@ -62,7 +62,7 @@ func TestKeysOrderMatchesTheWildcardOrder(t *testing.T) {
 			t.Fatalf("--paths emitted %q, which does not parse: %v", p, err)
 		}
 		if len(segs) != 1 {
-			t.Fatalf("want one segment per top-level match, got %d for %q", len(segs), p)
+			t.Fatalf("got %d for %q, want one segment per top-level match", len(segs), p)
 		}
 		viaWildcard = append(viaWildcard, segs[0].Key)
 	}
@@ -96,7 +96,7 @@ func TestEveryKeyKeysEmitsIsAddressable(t *testing.T) {
 		}
 	}
 	if seen != 4 {
-		t.Fatalf("want four keys from the fixture, got %d", seen)
+		t.Fatalf("got %d, want four keys from the fixture", seen)
 	}
 }
 
@@ -109,6 +109,6 @@ func TestKeysOfAllStringMappingIsUnchanged(t *testing.T) {
 		t.Fatal(err)
 	}
 	if got := strings.Fields(strings.TrimSpace(out)); strings.Join(got, ",") != "a,b,c" {
-		t.Errorf("want a,b,c, got %v", got)
+		t.Errorf("got %v, want a,b,c", got)
 	}
 }

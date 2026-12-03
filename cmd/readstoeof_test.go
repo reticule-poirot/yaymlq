@@ -94,7 +94,7 @@ func TestAReadProducesNothingBeforeEOF(t *testing.T) {
 	}
 
 	if got := out.String(); got != "" {
-		t.Errorf("want no output while the stream is open, got %q", got)
+		t.Errorf("got %q, want no output while the stream is open", got)
 	}
 
 	close(held.release)
@@ -102,7 +102,7 @@ func TestAReadProducesNothingBeforeEOF(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if got := out.String(); got != "A\n" {
-		t.Errorf("after EOF, want %q, got %q", "A\n", got)
+		t.Errorf("after EOF, got %q, want %q", got, "A\n")
 	}
 }
 
@@ -136,7 +136,7 @@ func TestAllDocsEmitsNothingUntilTheStreamCloses(t *testing.T) {
 	}
 
 	if got := out.String(); got != "" {
-		t.Errorf("want no output for document 0 while the stream is open, got %q", got)
+		t.Errorf("got %q, want no output for document 0 while the stream is open", got)
 	}
 
 	close(held.release)
@@ -144,7 +144,7 @@ func TestAllDocsEmitsNothingUntilTheStreamCloses(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if got := out.String(); got != "A\nB\n" {
-		t.Errorf("after EOF, want both documents, got %q", got)
+		t.Errorf("after EOF, got %q, want both documents", got)
 	}
 }
 

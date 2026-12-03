@@ -49,9 +49,9 @@ func TestYAML11DirectiveDoesNotMaskAnUnrelatedParseFailure(t *testing.T) {
 	}
 	msg := err.Error()
 	if !strings.Contains(msg, "template") {
-		t.Errorf("want the template directive named as the cause, got %q", msg)
+		t.Errorf("got %q, want the template directive named as the cause", msg)
 	}
 	if strings.Contains(msg, "%YAML") {
-		t.Errorf("want no claim about the (correct) version directive, got %q", msg)
+		t.Errorf("got %q, want no claim about the (correct) version directive", msg)
 	}
 }

@@ -44,11 +44,11 @@ func TestStringDefaultIsTakenLiterally(t *testing.T) {
 				args := invocation(name, []string{"-o", "raw", "-s", "--default", tc.give}, []string{".nope"})
 				out, err := execute(t, doc, args...)
 				if err != nil {
-					t.Fatalf("%v: want a successful run, got %v", args, err)
+					t.Fatalf("%v: got %v, want a successful run", args, err)
 				}
 				if got := strings.TrimSuffix(out, "\n"); got != tc.give {
-					t.Errorf("%v: want the default verbatim (%q), got %q — without -s it is %s",
-						args, tc.give, got, tc.why)
+					t.Errorf("%v: got %q, want the default verbatim (%q) — without -s it is %s",
+						args, got, tc.give, tc.why)
 				}
 			})
 		}
@@ -61,10 +61,10 @@ func TestStringDefaultIsTakenLiterally(t *testing.T) {
 func TestDefaultWithoutStringStillParsesAsYAML(t *testing.T) {
 	out, err := execute(t, doc, "-o", "json", "--default", "[1, 2]", ".nope")
 	if err != nil {
-		t.Fatalf("want a successful run, got %v", err)
+		t.Fatalf("got %v, want a successful run", err)
 	}
 	if !strings.Contains(out, "1") || !strings.Contains(out, "2") {
-		t.Fatalf("want the default parsed as a list, got %q", out)
+		t.Fatalf("got %q, want the default parsed as a list", out)
 	}
 	if strings.Contains(out, `"[1, 2]"`) {
 		t.Fatalf("--default was taken literally without -s: %q", out)
@@ -77,10 +77,10 @@ func TestDefaultWithoutStringStillParsesAsYAML(t *testing.T) {
 func TestStringDefaultEmitsAJSONString(t *testing.T) {
 	out, err := execute(t, doc, "-o", "json", "-s", "--default", "-", ".nope")
 	if err != nil {
-		t.Fatalf("want a successful run, got %v", err)
+		t.Fatalf("got %v, want a successful run", err)
 	}
 	if !strings.Contains(out, `"-"`) {
-		t.Fatalf("want a JSON string, got %q", out)
+		t.Fatalf("got %q, want a JSON string", out)
 	}
 }
 
@@ -94,10 +94,10 @@ func TestStringWithoutDefaultIsAUsageError(t *testing.T) {
 			args := invocation(name, []string{"-s"}, []string{".meta.tags"})
 			_, err := execute(t, doc, args...)
 			if code := exitCode(err, io.Discard); code != 3 {
-				t.Fatalf("%v: want exit 3 (usage), got %d (%v)", args, code, err)
+				t.Fatalf("%v: got %d (%v), want exit 3 (usage)", args, code, err)
 			}
 			if msg := err.Error(); !strings.Contains(msg, "--default") {
-				t.Errorf("want a message naming --default, got %q", msg)
+				t.Errorf("got %q, want a message naming --default", msg)
 			}
 		})
 	}
@@ -112,6 +112,6 @@ func TestEditVerbsKeepTheirOwnString(t *testing.T) {
 		t.Fatalf("set -s without --default must stay valid, got %v", err)
 	}
 	if !strings.Contains(out, `"123"`) {
-		t.Fatalf("want the value quoted as a string, got %q", out)
+		t.Fatalf("got %q, want the value quoted as a string", out)
 	}
 }

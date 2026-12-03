@@ -56,7 +56,7 @@ func TestEveryOfferedKeyParsesAndResolves(t *testing.T) {
 	}
 	keys := availableKeys(t, err.Error())
 	if len(keys) != 6 {
-		t.Fatalf("want six keys from the fixture, got %d: %v", len(keys), keys)
+		t.Fatalf("got %d: %v, want six keys from the fixture", len(keys), keys)
 	}
 	for _, k := range keys {
 		expr := "." + k
@@ -82,7 +82,7 @@ func TestDidYouMeanUsesTheSameSpelling(t *testing.T) {
 	}
 	msg := err.Error()
 	if !strings.Contains(msg, "did you mean") {
-		t.Fatalf("want the typo branch, got: %s", msg)
+		t.Fatalf("got %s, want the typo branch", msg)
 	}
 	_, rest, _ := strings.Cut(msg, "did you mean ")
 	spelling, _, _ := strings.Cut(rest, "?")
@@ -111,7 +111,7 @@ func TestDidYouMeanForAControlCharacterKey(t *testing.T) {
 	}
 	_, rest, ok := strings.Cut(err.Error(), "did you mean ")
 	if !ok {
-		t.Fatalf("want the typo branch, got: %s", err)
+		t.Fatalf("got %s, want the typo branch", err)
 	}
 	spelling, _, _ := strings.Cut(rest, "?")
 	if _, perr := pathexpr.Parse("." + spelling); perr != nil {
@@ -160,6 +160,6 @@ func TestKeysVerbStaysBare(t *testing.T) {
 		}
 	}
 	if !strings.Contains(out, "my key") {
-		t.Errorf("want the raw name %q in keys' output, got:\n%s", "my key", out)
+		t.Errorf("got:\n%s\nwant the raw name %q in keys' output", out, "my key")
 	}
 }

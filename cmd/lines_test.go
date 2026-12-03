@@ -259,10 +259,10 @@ func TestEditPreservesBareCR(t *testing.T) {
 				t.Fatalf("execute: %v", err)
 			}
 			if strings.Contains(got, "\n") {
-				t.Errorf("want bare CR throughout, got %q", got)
+				t.Errorf("got %q, want bare CR throughout", got)
 			}
 			if !strings.Contains(got, "\r") {
-				t.Errorf("want CR preserved, got %q", got)
+				t.Errorf("got %q, want CR preserved", got)
 			}
 		})
 	}

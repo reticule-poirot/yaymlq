@@ -54,7 +54,7 @@ func TestEditPreservesMergeKeys(t *testing.T) {
 		"  <<: *b\n" +
 		"  other: 3\n"
 	if got != want {
-		t.Fatalf("merge key not preserved:\nwant:\n%q\ngot:\n%q", want, got)
+		t.Fatalf("merge key not preserved:\ngot:\n%q\nwant:\n%q", got, want)
 	}
 }
 
@@ -106,7 +106,7 @@ func TestEditPreservesMergeKeysInBothFormsAtOnce(t *testing.T) {
 		"  !!merge <<: *b\n" +
 		"edited: 3\n"
 	if got != want {
-		t.Fatalf("merge key forms not each preserved:\nwant:\n%q\ngot:\n%q", want, got)
+		t.Fatalf("merge key forms not each preserved:\ngot:\n%q\nwant:\n%q", got, want)
 	}
 }
 
@@ -133,7 +133,7 @@ func TestEditPreservesMergeKeysAcrossMultipleDocuments(t *testing.T) {
 		t.Fatalf("merge key tagged in a multi-document stream, got:\n%q", got)
 	}
 	if n := strings.Count(got, "<<: *"); n != 2 {
-		t.Fatalf("want 2 merge keys preserved, got %d:\n%q", n, got)
+		t.Fatalf("got %d:\n%q\nwant 2 merge keys preserved", n, got)
 	}
 }
 
@@ -155,7 +155,7 @@ func TestEditFixtureWithAnchorsIsByteIdenticalAwayFromTheEdit(t *testing.T) {
 
 	want := strings.Replace(string(src), "image: nginx:1.27", "image: nginx:1.28", 1)
 	if got != want {
-		t.Fatalf("fixture round trip changed more than the edited line:\nwant:\n%s\ngot:\n%s", want, got)
+		t.Fatalf("fixture round trip changed more than the edited line:\ngot:\n%s\nwant:\n%s", got, want)
 	}
 }
 

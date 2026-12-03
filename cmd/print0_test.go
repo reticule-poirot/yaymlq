@@ -47,9 +47,9 @@ func TestGetPrint0NoMatchesFlushesEmpty(t *testing.T) {
 	got, err := execute(t, "a: 1\n", "-0", "-e", "b.*")
 	var se silentExit
 	if !errors.As(err, &se) || se.code != 1 {
-		t.Fatalf("want silentExit{1}, got %v", err)
+		t.Fatalf("got %v, want silentExit{1}", err)
 	}
 	if got != "" {
-		t.Fatalf("want empty output, got %q", got)
+		t.Fatalf("got %q, want empty output", got)
 	}
 }

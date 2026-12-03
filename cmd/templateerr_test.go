@@ -54,7 +54,7 @@ func TestTemplateErrorCarriesTheLine(t *testing.T) {
 func TestTemplateErrorStaysExitTwo(t *testing.T) {
 	_, err := execute(t, helmChart, ".metadata.name")
 	if got := exitCode(err, io.Discard); got != 2 {
-		t.Fatalf("templated YAML is still a parse failure: want exit 2, got %d", got)
+		t.Fatalf("templated YAML is still a parse failure: got %d, want exit 2", got)
 	}
 }
 
@@ -114,6 +114,6 @@ func TestTemplateErrorOnEditPath(t *testing.T) {
 		t.Errorf("set should name the template too, got %q", err.Error())
 	}
 	if got := exitCode(err, io.Discard); got != 2 {
-		t.Errorf("want exit 2, got %d", got)
+		t.Errorf("got %d, want exit 2", got)
 	}
 }
