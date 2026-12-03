@@ -30,7 +30,7 @@ func TestEditKeepsTrailingWhitespace(t *testing.T) {
 				t.Fatalf("execute: %v", err)
 			}
 			if got != want {
-				t.Errorf("an edit to .after stripped trailing whitespace\n--- want\n%q\n--- got\n%q", want, got)
+				t.Errorf("an edit to .after stripped trailing whitespace\n--- got\n%q\n--- want\n%q", got, want)
 			}
 		})
 	}
@@ -72,7 +72,7 @@ func TestEditKeepsTrailingWhitespaceBesideABlockScalar(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if got != want {
-		t.Errorf("want %q, got %q", want, got)
+		t.Errorf("got %q, want %q", got, want)
 	}
 }
 
@@ -87,7 +87,7 @@ func TestEditKeepsTrailingWhitespaceUnderCRLF(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if got != want {
-		t.Errorf("want %q, got %q", want, got)
+		t.Errorf("got %q, want %q", got, want)
 	}
 }
 
@@ -111,6 +111,6 @@ func TestEditInPlaceIsIdempotentWithTrailingWhitespace(t *testing.T) {
 	}
 	want := strings.Replace(in, "after: 1", "after: 2", 1)
 	if string(got) != want {
-		t.Errorf("two runs of the same edit\n--- want\n%q\n--- got\n%q", want, string(got))
+		t.Errorf("two runs of the same edit\n--- got\n%q\n--- want\n%q", string(got), want)
 	}
 }

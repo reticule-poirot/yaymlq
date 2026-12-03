@@ -3,6 +3,7 @@ package cmd
 import (
 	"encoding/json"
 	"io"
+	"maps"
 	"reflect"
 	"strconv"
 	"strings"
@@ -43,7 +44,7 @@ func TestJSONRendersNonStringKeysAsTheirText(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			out, err := execute(t, tc.doc, "-o", "json", ".")
 			if err != nil {
-				t.Fatalf("want a successful render, got %v", err)
+				t.Fatalf("got %v, want a successful render", err)
 			}
 			var got, want any
 			if err := json.Unmarshal([]byte(out), &got); err != nil {
@@ -52,7 +53,7 @@ func TestJSONRendersNonStringKeysAsTheirText(t *testing.T) {
 			if err := json.Unmarshal([]byte(tc.want), &want); err != nil {
 				t.Fatal(err)
 			}
-			if !reflect.DeepEqual(got, want) {
+			if !decodedEqual(got, want) {
 				t.Errorf("got %s, want %s", out, tc.want)
 			}
 		})
@@ -124,7 +125,7 @@ func TestNonStringKeysStillRenderAsYAML(t *testing.T) {
 	// accord, since YAML 1.1 reads a bare n as false.
 	for _, want := range []string{"null:", "true:"} {
 		if !strings.Contains(out, want) {
-			t.Errorf("want the key %q unquoted in the YAML rendering, got:\n%s", want, out)
+			t.Errorf("got:\n%s\nwant the key %q unquoted in the YAML rendering", out, want)
 		}
 	}
 	if strings.Contains(out, `"null":`) {
@@ -142,10 +143,10 @@ func TestYAMLRejectsKeysWithTheSameText(t *testing.T) {
 		// carries only the code, so the assertion is on both.
 		out, err := execute(t, doc, "-o", "json", ".")
 		if code := exitCode(err, io.Discard); code != 2 {
-			t.Errorf("%q: want exit 2 (parse), got %d (%v)", doc, code, err)
+			t.Errorf("%q: got %d (%v), want exit 2 (parse)", doc, code, err)
 		}
 		if !strings.Contains(out, "already defined") {
-			t.Errorf("%q: want yaml.v4's duplicate-key error, got %s", doc, out)
+			t.Errorf("%q: got %s, want yaml.v4's duplicate-key error", doc, out)
 		}
 	}
 }
@@ -201,7 +202,7 @@ func TestJSONStillRendersDistinctNonStringKeys(t *testing.T) {
 	if err := json.Unmarshal([]byte(out), &got); err != nil {
 		t.Fatalf("not a JSON object: %v\n%s", err, out)
 	}
-	if want := map[string]string{"1": "x", "1.5": "y", "true": "z"}; !reflect.DeepEqual(got, want) {
+	if want := map[string]string{"1": "x", "1.5": "y", "true": "z"}; !maps.Equal(got, want) {
 		t.Errorf("got %v, want %v", got, want)
 	}
 }
@@ -287,7 +288,7 @@ func TestJSONNamesTheSameCollisionEveryRun(t *testing.T) {
 			for range 64 {
 				out, err := execute(t, tc.doc, "-o", "json", ".")
 				if err == nil {
-					t.Fatalf("want an error, got %s", out)
+					t.Fatalf("got %s, want an error", out)
 				}
 				var got jsonError
 				if jerr := json.Unmarshal([]byte(out), &got); jerr != nil {
@@ -299,4 +300,13 @@ func TestJSONNamesTheSameCollisionEveryRun(t *testing.T) {
 			}
 		})
 	}
+}
+
+// decodedEqual compares values decoded from JSON or YAML into any: maps and
+// slices that can nest each other. It is reflect.DeepEqual on purpose. The
+// style guide's replacement is cmp, outside the stdlib-only dependency rule,
+// and slices.Equal, maps.Equal or == would panic on a nested map or slice
+// instead of failing the test.
+func decodedEqual(got, want any) bool {
+	return reflect.DeepEqual(got, want)
 }

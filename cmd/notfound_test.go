@@ -161,7 +161,7 @@ func TestNotFoundSaysNothingWhenThereIsNothingToSay(t *testing.T) {
 	for _, expr := range []string{".jobs[0]", ".jobs.test.steps"} {
 		_, err := execute(t, ciDoc, expr)
 		if err == nil {
-			t.Errorf("%s: want an error, got nil", expr)
+			t.Errorf("%s: got nil, want an error", expr)
 			continue
 		}
 		if msg := err.Error(); strings.Contains(msg, "available keys") || strings.Contains(msg, "did you mean") {
@@ -196,7 +196,7 @@ func TestNotFoundSuggestionsOnInspectCommands(t *testing.T) {
 	for _, verb := range []string{"keys", "len", "type"} {
 		_, err := execute(t, ciDoc, verb, ".jobs.tset")
 		if err == nil {
-			t.Errorf("%s: want an error, got nil", verb)
+			t.Errorf("%s: got nil, want an error", verb)
 			continue
 		}
 		if !strings.Contains(err.Error(), `did you mean "test"?`) {
@@ -274,7 +274,7 @@ func TestEditingCommandsSuggestTheNearestKey(t *testing.T) {
 	for _, args := range editMisses {
 		_, err := execute(t, ciDoc, args...)
 		if err == nil {
-			t.Errorf("%v: want an error, got nil", args)
+			t.Errorf("%v: got nil, want an error", args)
 			continue
 		}
 		if !strings.Contains(err.Error(), `did you mean "test"?`) {

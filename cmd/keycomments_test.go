@@ -24,7 +24,7 @@ func TestEditKeepsACommentOnAnAnchoredMappingKey(t *testing.T) {
 		"  x: 1\n" +
 		"z: 10\n"
 	if got != want {
-		t.Fatalf("comment on an anchored mapping key moved:\nwant:\n%q\ngot:\n%q", want, got)
+		t.Fatalf("comment on an anchored mapping key moved:\ngot:\n%q\nwant:\n%q", got, want)
 	}
 }
 
@@ -44,7 +44,7 @@ func TestEditKeepsACommentOnAnAnchoredSequenceKey(t *testing.T) {
 		"  - 1\n" +
 		"z: 10\n"
 	if got != want {
-		t.Fatalf("comment on an anchored sequence key moved:\nwant:\n%q\ngot:\n%q", want, got)
+		t.Fatalf("comment on an anchored sequence key moved:\ngot:\n%q\nwant:\n%q", got, want)
 	}
 }
 
@@ -68,7 +68,7 @@ func TestEditKeepsBothAParentAndAChildComment(t *testing.T) {
 		"  x: 1   # child note\n" +
 		"z: 10\n"
 	if got != want {
-		t.Fatalf("parent and child comments not both kept in place:\nwant:\n%q\ngot:\n%q", want, got)
+		t.Fatalf("parent and child comments not both kept in place:\ngot:\n%q\nwant:\n%q", got, want)
 	}
 	if strings.Contains(got, "z: 10 # parent note") {
 		t.Error("the parent's comment migrated onto an unrelated sibling")
@@ -94,7 +94,7 @@ func TestEditKeepsASequenceParentAndElementComment(t *testing.T) {
 		"  - 1   # elem note\n" +
 		"z: 10\n"
 	if got != want {
-		t.Fatalf("concatenated sequence comments not split back:\nwant:\n%q\ngot:\n%q", want, got)
+		t.Fatalf("concatenated sequence comments not split back:\ngot:\n%q\nwant:\n%q", got, want)
 	}
 }
 
@@ -115,7 +115,7 @@ func TestEditLeavesASequenceElementsOwnCommentAlone(t *testing.T) {
 		"  - 1   # elem note\n" +
 		"z: 10\n"
 	if got != want {
-		t.Fatalf("a sequence element's own comment was disturbed:\nwant:\n%q\ngot:\n%q", want, got)
+		t.Fatalf("a sequence element's own comment was disturbed:\ngot:\n%q\nwant:\n%q", got, want)
 	}
 }
 
@@ -137,7 +137,7 @@ func TestEditLeavesAChildsOwnCommentAlone(t *testing.T) {
 		"  x: 1   # child note\n" +
 		"z: 10\n"
 	if got != want {
-		t.Fatalf("a child's own comment was disturbed:\nwant:\n%q\ngot:\n%q", want, got)
+		t.Fatalf("a child's own comment was disturbed:\ngot:\n%q\nwant:\n%q", got, want)
 	}
 }
 
@@ -159,7 +159,7 @@ func TestEditLeavesASecondChildsCommentAlone(t *testing.T) {
 		"  y: 2   # y note\n" +
 		"z: 10\n"
 	if got != want {
-		t.Fatalf("comments not each kept in place:\nwant:\n%q\ngot:\n%q", want, got)
+		t.Fatalf("comments not each kept in place:\ngot:\n%q\nwant:\n%q", got, want)
 	}
 }
 
@@ -179,7 +179,7 @@ func TestEditLeavesAPlainMappingKeyCommentAlone(t *testing.T) {
 		"  x: 1\n" +
 		"z: 10\n"
 	if got != want {
-		t.Fatalf("plain mapping key comment disturbed:\nwant:\n%q\ngot:\n%q", want, got)
+		t.Fatalf("plain mapping key comment disturbed:\ngot:\n%q\nwant:\n%q", got, want)
 	}
 }
 
@@ -218,7 +218,7 @@ func TestEditKeepsACommentOnAnAnchoredKeyBelowAHeadComment(t *testing.T) {
 		"  x: 1\n" +
 		"z: 10\n"
 	if got != want {
-		t.Fatalf("comment moved below a head comment:\nwant:\n%q\ngot:\n%q", want, got)
+		t.Fatalf("comment moved below a head comment:\ngot:\n%q\nwant:\n%q", got, want)
 	}
 }
 

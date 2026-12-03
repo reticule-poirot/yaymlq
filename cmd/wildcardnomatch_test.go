@@ -29,12 +29,12 @@ func TestWildcardMatchingNothingSaysSo(t *testing.T) {
 				t.Errorf("stdout must stay empty, got %q", stdout)
 			}
 			if !strings.Contains(stderr, "matched nothing") {
-				t.Errorf("want a note on stderr saying nothing matched, got %q", stderr)
+				t.Errorf("got %q, want a note on stderr saying nothing matched", stderr)
 			}
 			// The note has to name the way to turn this into exit 1, since
 			// that is the whole reason a caller couldn't detect it before.
 			if !strings.Contains(stderr, "-e") {
-				t.Errorf("want the note to point at -e, got %q", stderr)
+				t.Errorf("got %q, want the note to point at -e", stderr)
 			}
 		})
 	}
@@ -48,7 +48,7 @@ func TestWildcardThatMatchesStaysSilent(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if n := strings.Count(stdout, "\n"); n != 2 {
-		t.Errorf("want both images, got %q", stdout)
+		t.Errorf("got %q, want both images", stdout)
 	}
 	if stderr != "" {
 		t.Errorf("no note is due when the query matched: %q", stderr)
@@ -66,7 +66,7 @@ func TestPartialWildcardMatchStaysSilent(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if strings.TrimSpace(stdout) != "nginx:1.27" {
-		t.Errorf("want the one service that has an image, got %q", stdout)
+		t.Errorf("got %q, want the one service that has an image", stdout)
 	}
 	if stderr != "" {
 		t.Errorf("a partial match is not a miss: %q", stderr)
@@ -81,10 +81,10 @@ func TestNonWildcardMissIsStillAnError(t *testing.T) {
 		t.Fatal("a concrete path that misses is still an error")
 	}
 	if code := codeFor(err); code != 1 {
-		t.Errorf("want exit 1, got %d", code)
+		t.Errorf("got %d, want exit 1", code)
 	}
 	if msg := annotateNotFound(err, defaultMaxSuggestions).Error(); !strings.Contains(msg, "image") {
-		t.Errorf("want the available keys still offered, got %q", msg)
+		t.Errorf("got %q, want the available keys still offered", msg)
 	}
 }
 
@@ -101,7 +101,7 @@ func TestNoteSuppressedWhenTheCallerOptedIntoAMiss(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			_, stderr, _ := executeSplit(t, wcDoc, args...)
 			if stderr != "" {
-				t.Errorf("want no note when the caller opted in, got %q", stderr)
+				t.Errorf("got %q, want no note when the caller opted in", stderr)
 			}
 		})
 	}
@@ -114,13 +114,13 @@ func TestInspectVerbsSayItToo(t *testing.T) {
 		t.Run(verb, func(t *testing.T) {
 			stdout, stderr, err := executeSplit(t, wcDoc, verb, ".services.*.nope")
 			if err != nil {
-				t.Fatalf("want exit 0, got %v", err)
+				t.Fatalf("got %v, want exit 0", err)
 			}
 			if stdout != "" {
 				t.Errorf("stdout must stay empty, got %q", stdout)
 			}
 			if !strings.Contains(stderr, "matched nothing") {
-				t.Errorf("want the note, got %q", stderr)
+				t.Errorf("got %q, want the note", stderr)
 			}
 		})
 	}
@@ -132,10 +132,10 @@ func TestWildcardNoteFiresOnceAcrossAStream(t *testing.T) {
 	in := "a: 1\n---\nb: 2\n---\nc: 3\n"
 	_, stderr, err := executeSplit(t, in, "--all-docs", ".*.nope")
 	if err != nil {
-		t.Fatalf("want exit 0, got %v", err)
+		t.Fatalf("got %v, want exit 0", err)
 	}
 	if n := strings.Count(stderr, "matched nothing"); n != 1 {
-		t.Errorf("want exactly one note, got %d:\n%s", n, stderr)
+		t.Errorf("got %d:\n%s\nwant exactly one note", n, stderr)
 	}
 }
 
@@ -145,12 +145,12 @@ func TestWildcardNoteFiresOnceAcrossAStream(t *testing.T) {
 func TestWildcardNoteUnderPaths(t *testing.T) {
 	stdout, stderr, err := executeSplit(t, wcDoc, "--paths", ".services.*.nope")
 	if err != nil {
-		t.Fatalf("want exit 0, got %v", err)
+		t.Fatalf("got %v, want exit 0", err)
 	}
 	if stdout != "" {
 		t.Errorf("stdout must stay empty, got %q", stdout)
 	}
 	if !strings.Contains(stderr, "matched nothing") {
-		t.Errorf("want the note, got %q", stderr)
+		t.Errorf("got %q, want the note", stderr)
 	}
 }

@@ -12,7 +12,7 @@ func assertRefusedAsParse(t *testing.T, src, want string) {
 	for _, args := range [][]string{{"--all-docs", "."}, {"set", "--all-docs", ".z", "1"}} {
 		out, err := execute(t, src, args...)
 		if err == nil {
-			t.Fatalf("%v: want a refusal, got %q", args, out)
+			t.Fatalf("%v: got %q, want a refusal", args, out)
 		}
 		if codeFor(err) != 2 {
 			t.Errorf("%v: codeFor = %d, want 2 (parse); err = %v", args, codeFor(err), err)

@@ -20,10 +20,10 @@ func TestEditPreservesCRLF(t *testing.T) {
 				t.Fatalf("execute: %v", err)
 			}
 			if !strings.Contains(got, "\r\n") {
-				t.Fatalf("want CRLF preserved, got %q", got)
+				t.Fatalf("got %q, want CRLF preserved", got)
 			}
 			if strings.Contains(strings.ReplaceAll(got, "\r\n", ""), "\n") {
-				t.Fatalf("want no bare LF left, got %q", got)
+				t.Fatalf("got %q, want no bare LF left", got)
 			}
 		})
 	}
@@ -35,6 +35,6 @@ func TestEditLFStaysLF(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if strings.Contains(got, "\r\n") {
-		t.Fatalf("want plain LF, got %q", got)
+		t.Fatalf("got %q, want plain LF", got)
 	}
 }

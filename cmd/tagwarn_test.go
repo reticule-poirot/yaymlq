@@ -65,7 +65,7 @@ func TestUnknownTagWarningNamesEachDistinctTagOnce(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if n := strings.Count(errOut, "!Ref"); n != 1 {
-		t.Errorf("want !Ref named once, got %d times: %q", n, errOut)
+		t.Errorf("got %d times: %q, want !Ref named once", n, errOut)
 	}
 	if !strings.Contains(errOut, "!GetAtt") {
 		t.Errorf("want !GetAtt named too: %q", errOut)

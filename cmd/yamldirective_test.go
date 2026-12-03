@@ -156,7 +156,7 @@ func TestNewerYAMLMinorVersionIsReadWithANote(t *testing.T) {
 				t.Fatalf("execute: %v", err)
 			}
 			if !strings.Contains(got, noteText) || !strings.Contains(got, "%YAML "+tc.version) {
-				t.Errorf("want a note naming %%YAML %s, got %q", tc.version, got)
+				t.Errorf("got %q, want a note naming %%YAML %s", got, tc.version)
 			}
 			if !strings.Contains(got, tc.value) {
 				t.Errorf("want %q in %q", tc.value, got)
@@ -169,7 +169,7 @@ func TestNewerYAMLMinorVersionIsReadWithANote(t *testing.T) {
 			t.Fatalf("validate: %v", err)
 		}
 		if !strings.Contains(got, noteText) {
-			t.Errorf("want a note, got %q", got)
+			t.Errorf("got %q, want a note", got)
 		}
 	})
 	t.Run("-q stays silent", func(t *testing.T) {
@@ -211,7 +211,7 @@ func TestUnsupportedYAMLVersionNamesTheRightLine(t *testing.T) {
 			}
 			msg := err.Error()
 			if !strings.Contains(msg, tc.line) || !strings.Contains(msg, "%YAML "+tc.version) {
-				t.Errorf("want %s and %%YAML %s named, got %q", tc.line, tc.version, msg)
+				t.Errorf("got %q, want %s and %%YAML %s named", msg, tc.line, tc.version)
 			}
 		})
 	}
@@ -235,7 +235,7 @@ func TestDirectiveMisuseIsStillRefused(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			got, err := execute(t, src, "--all-docs", ".")
 			if err == nil {
-				t.Fatalf("want a refusal, got %q", got)
+				t.Fatalf("got %q, want a refusal", got)
 			}
 			if codeFor(err) != 2 {
 				t.Errorf("codeFor = %d, want 2 (parse); err = %v", codeFor(err), err)

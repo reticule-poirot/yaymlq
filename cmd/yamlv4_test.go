@@ -2,7 +2,6 @@ package cmd
 
 import (
 	"encoding/json"
-	"reflect"
 	"strings"
 	"testing"
 
@@ -37,7 +36,7 @@ func TestPlainMergeOutsideKeyPositionReadsAsText(t *testing.T) {
 			if err := json.Unmarshal([]byte(out), &got); err != nil {
 				t.Fatalf("output %q: %v", out, err)
 			}
-			if !reflect.DeepEqual(got, tc.want) {
+			if !decodedEqual(got, tc.want) {
 				t.Errorf("got %#v, want %#v", got, tc.want)
 			}
 		})
@@ -111,7 +110,7 @@ func TestRootBlockScalarSwallowingAMarkerIsRefused(t *testing.T) {
 			} {
 				_, err := execute(t, tc.src, args...)
 				if err == nil {
-					t.Fatalf("%v: want a refusal, got nil", args)
+					t.Fatalf("%v: got nil, want a refusal", args)
 				}
 				if codeFor(err) != 2 {
 					t.Errorf("%v: codeFor = %d, want 2 (parse); err = %v", args, codeFor(err), err)
@@ -160,7 +159,7 @@ func TestRootBlockScalarThatSwallowsNothingIsRead(t *testing.T) {
 				}
 				got = append(got, v)
 			}
-			if !reflect.DeepEqual(got, tc.want) {
+			if !decodedEqual(got, tc.want) {
 				t.Errorf("got %#v, want %#v", got, tc.want)
 			}
 		})

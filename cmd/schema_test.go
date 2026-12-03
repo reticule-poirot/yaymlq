@@ -243,7 +243,7 @@ func TestSchemaWithoutFilterListsEveryCommand(t *testing.T) {
 func TestSchemaCommandFilterUnknownNameIsUsageError(t *testing.T) {
 	_, err := execute(t, "", "schema", "--command", "nope")
 	if got := exitCode(err, io.Discard); got != 3 {
-		t.Fatalf("want exit 3 for an unknown --command name, got %d (err %v)", got, err)
+		t.Fatalf("got %d (err %v), want exit 3 for an unknown --command name", got, err)
 	}
 }
 
