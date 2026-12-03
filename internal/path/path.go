@@ -240,97 +240,118 @@ func Parse(expr string) ([]Segment, error) {
 		return nil, nil
 	}
 
-	var (
-		segs   []Segment
-		buf    strings.Builder
-		quoted bool
-		i      int
-	)
-
-	flush := func() {
-		if buf.Len() == 0 && !quoted {
-			return
-		}
-		tok := buf.String()
-		buf.Reset()
-		wasQuoted := quoted
-		quoted = false
-
-		if wasQuoted {
-			segs = append(segs, Segment{Key: tok})
-			return
-		}
-		if tok == "*" {
-			segs = append(segs, Segment{IsWildcard: true})
-			return
-		}
-		if tok == "**" {
-			segs = append(segs, Segment{IsDescend: true})
-			return
-		}
-		if n, err := strconv.Atoi(tok); err == nil {
-			segs = append(segs, Segment{Index: n, IsIndex: true})
-			return
-		}
-		segs = append(segs, Segment{Key: tok})
-	}
-
-	for i < len(expr) {
-		c := expr[i]
-		switch c {
+	p := parser{expr: expr}
+	for p.i < len(expr) {
+		var err error
+		switch c := expr[p.i]; c {
 		case '.':
-			flush()
-			i++
+			p.flush()
+			p.i++
 		case '[':
-			flush()
-			end := strings.IndexByte(expr[i:], ']')
-			if end < 0 {
-				return nil, syntaxErrorf("unterminated '[' in path %q", expr)
-			}
-			inner := strings.TrimSpace(expr[i+1 : i+end])
-			switch inner {
-			case "", "*":
-				segs = append(segs, Segment{IsWildcard: true})
-			default:
-				n, err := strconv.Atoi(inner)
-				if err != nil {
-					return nil, syntaxErrorf("invalid array index %q in path %q", inner, expr)
-				}
-				segs = append(segs, Segment{Index: n, IsIndex: true})
-			}
-			i += end + 1
-			if i < len(expr) && expr[i] == '.' {
-				i++
-			}
+			p.flush()
+			err = p.bracket()
 		case '"', '\'':
-			quote := c
-			quoted = true
-			i++
-			for i < len(expr) && expr[i] != quote {
-				if expr[i] != '\\' {
-					buf.WriteByte(expr[i])
-					i++
-					continue
-				}
-				if i+1 >= len(expr) {
-					return nil, syntaxErrorf("path %q ends with a trailing backslash", expr)
-				}
-				lit, ok := unescape(expr[i+1])
-				if !ok {
-					return nil, syntaxErrorf(`unknown escape "\%c" in path %q (want \\ \" \' \n \t \r)`, expr[i+1], expr)
-				}
-				buf.WriteByte(lit)
-				i += 2
-			}
-			if i >= len(expr) {
-				return nil, syntaxErrorf("unterminated %c-quote in path %q", quote, expr)
-			}
-			i++
+			err = p.quotedRun(c)
 		default:
-			buf.WriteByte(c)
-			i++
+			p.buf.WriteByte(c)
+			p.i++
+		}
+		if err != nil {
+			return nil, err
 		}
 	}
-	flush()
-	return segs, nil
+	p.flush()
+	return p.segs, nil
+}
+
+// parser is Parse's state while scanning expr left to right. A segment's
+// text builds up in buf until a '.' or '[' (or the end) ends it, and quoted
+// marks a token that had a quoted part, which makes it a key whatever it
+// spells: `"*"` is a key named *, and `""` an empty key.
+type parser struct {
+	expr   string
+	i      int
+	segs   []Segment
+	buf    strings.Builder
+	quoted bool
+}
+
+// flush turns the token built up in buf, if any, into a segment.
+func (p *parser) flush() {
+	if p.buf.Len() == 0 && !p.quoted {
+		return
+	}
+	tok := p.buf.String()
+	p.buf.Reset()
+	wasQuoted := p.quoted
+	p.quoted = false
+
+	switch {
+	case wasQuoted:
+		p.segs = append(p.segs, Segment{Key: tok})
+	case tok == "*":
+		p.segs = append(p.segs, Segment{IsWildcard: true})
+	case tok == "**":
+		p.segs = append(p.segs, Segment{IsDescend: true})
+	default:
+		if n, err := strconv.Atoi(tok); err == nil {
+			p.segs = append(p.segs, Segment{Index: n, IsIndex: true})
+			return
+		}
+		p.segs = append(p.segs, Segment{Key: tok})
+	}
+}
+
+// bracket reads a `[...]` starting at p.i: a wildcard or an index. A '.'
+// right after the ']' is consumed too, so `a[0].b` and `a[0]b` read alike.
+func (p *parser) bracket() error {
+	end := strings.IndexByte(p.expr[p.i:], ']')
+	if end < 0 {
+		return syntaxErrorf("unterminated '[' in path %q", p.expr)
+	}
+	inner := strings.TrimSpace(p.expr[p.i+1 : p.i+end])
+	switch inner {
+	case "", "*":
+		p.segs = append(p.segs, Segment{IsWildcard: true})
+	default:
+		n, err := strconv.Atoi(inner)
+		if err != nil {
+			return syntaxErrorf("invalid array index %q in path %q", inner, p.expr)
+		}
+		p.segs = append(p.segs, Segment{Index: n, IsIndex: true})
+	}
+	p.i += end + 1
+	if p.i < len(p.expr) && p.expr[p.i] == '.' {
+		p.i++
+	}
+	return nil
+}
+
+// quotedRun reads a quoted run starting at p.i (the opening quote) into buf,
+// resolving escapes. It does not end the token: text right after the
+// closing quote joins the same segment.
+func (p *parser) quotedRun(quote byte) error {
+	p.quoted = true
+	p.i++
+	for p.i < len(p.expr) && p.expr[p.i] != quote {
+		if p.expr[p.i] != '\\' {
+			p.buf.WriteByte(p.expr[p.i])
+			p.i++
+			continue
+		}
+		if p.i+1 >= len(p.expr) {
+			return syntaxErrorf("path %q ends with a trailing backslash", p.expr)
+		}
+		lit, ok := unescape(p.expr[p.i+1])
+		if !ok {
+			return syntaxErrorf(`unknown escape "\%c" in path %q (want \\ \" \' \n \t \r)`, p.expr[p.i+1], p.expr)
+		}
+		p.buf.WriteByte(lit)
+		p.i += 2
+	}
+	if p.i >= len(p.expr) {
+		return syntaxErrorf("unterminated %c-quote in path %q", quote, p.expr)
+	}
+	p.i++
+	return nil
 }
