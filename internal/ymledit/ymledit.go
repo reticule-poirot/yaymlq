@@ -382,8 +382,9 @@ func set(doc *yaml.Node, segs []path.Segment, value *yaml.Node, ei *EditIndex, m
 			// mustExist a rejected edit has to leave the document exactly
 			// as it was, and creating the mapping and only then failing on
 			// the missing key left an empty one behind (#204). Same shape
-			// as the isNullish check below, one level up. Delete, Append
-			// and Rename report an empty document the same way.
+			// as the isNullish check in setter.mapping, one level up.
+			// Delete, Append and Rename report an empty document the same
+			// way.
 			if mustExist {
 				return notResolved(errors.New("the document is empty"))
 			}
@@ -392,103 +393,177 @@ func set(doc *yaml.Node, segs []path.Segment, value *yaml.Node, ei *EditIndex, m
 		cur = doc.Content[0]
 	}
 
-	for i, seg := range segs {
-		last := i == len(segs)-1
-
-		switch {
-		case seg.Fans():
-			return fmt.Errorf("%w: %s: wildcards cannot be used with set", ErrUnsupported, atSeg(segs, i))
-
-		case seg.IsIndex:
-			if cur.Kind != yaml.SequenceNode {
-				if err := aliasRemedy(segs, i, cur); err != nil {
-					return err
-				}
-				return notResolved(fmt.Errorf("%s: expected a list, got %s", atSeg(segs, i), kindName(cur.Kind)))
-			}
-			idx := seg.Index
-			if idx < 0 {
-				idx += len(cur.Content)
-			}
-			if idx < 0 || idx >= len(cur.Content) {
-				return notResolved(fmt.Errorf("%s: index %d out of range (len %d)", atSeg(segs, i), seg.Index, len(cur.Content)))
-			}
-			if last {
-				old := cur.Content[idx]
-				if anchorAliased(ei, doc, old.Anchor) {
-					return fmt.Errorf("%w: %s: anchor %q", ErrAnchored, atSeg(segs, i), old.Anchor)
-				}
-				ei.noteSubtreeRemoved(old)
-				ei.noteSubtreeInserted(value)
-				cur.Content[idx] = carryComments(old, value)
-				return nil
-			}
-			cur = cur.Content[idx]
-
-		default: // map key
-			if mustExist && isNullish(cur) {
-				// Nil rather than an empty list: a null is not a mapping
-				// with no keys in it, so there is nothing to offer. Checked
-				// ahead of the reset below, which would change the tree and
-				// only then fail.
-				return &KeyError{Path: slices.Clone(segs[:i+1])}
-			}
-			if isNullish(cur) {
-				if anchorAliased(ei, doc, cur.Anchor) {
-					return fmt.Errorf("%w: %s: anchor %q", ErrAnchored, atSeg(segs, i), cur.Anchor)
-				}
-				ei.noteMappingReset(cur)
-				*cur = yaml.Node{Kind: yaml.MappingNode, Tag: "!!map"}
-			}
-			if cur.Kind != yaml.MappingNode {
-				if err := aliasRemedy(segs, i, cur); err != nil {
-					return err
-				}
-				return notResolved(fmt.Errorf("%s: expected a mapping, got %s", atSeg(segs, i), kindName(cur.Kind)))
-			}
-			vi, err := lookupKey(ei, cur, segs, i)
-			if err != nil {
-				return err
-			}
-			if vi < 0 && mustExist {
-				return noSuchKey(segs, i, cur)
-			}
-			if vi < 0 {
-				// A new key overrides a merged one only under the same
-				// spelling: `"1"` beside a merged `1.0` is a second key.
-				if anchor, ok := mergedFrom(cur, answersTo(seg.Key), 0); ok {
-					if _, same := mergedFrom(cur, writtenAs(seg.Key), 0); !same {
-						return mergedKeyError(segs, i, anchor)
-					}
-				}
-				keyNode := &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: seg.Key}
-				valNode := value
-				if !last {
-					valNode = &yaml.Node{Kind: yaml.MappingNode, Tag: "!!map"}
-				}
-				cur.Content = append(cur.Content, keyNode, valNode)
-				ei.noteKeyAdded(cur, seg.Key, len(cur.Content)-1)
-				if last {
-					ei.noteSubtreeInserted(valNode)
-					return nil
-				}
-				cur = valNode
-				continue
-			}
-			if last {
-				old := cur.Content[vi]
-				if anchorAliased(ei, doc, old.Anchor) {
-					return fmt.Errorf("%w: %s: anchor %q", ErrAnchored, atSeg(segs, i), old.Anchor)
-				}
-				ei.noteSubtreeRemoved(old)
-				ei.noteSubtreeInserted(value)
-				cur.Content[vi] = carryComments(old, value)
-				return nil
-			}
-			cur = cur.Content[vi]
+	s := setter{doc: doc, segs: segs, value: value, ei: ei, mustExist: mustExist}
+	last := len(segs) - 1
+	for i := range last {
+		var err error
+		if cur, err = s.descend(cur, i); err != nil {
+			return err
 		}
 	}
+	return s.assign(cur, last)
+}
+
+// setter is one set call's fixed inputs. Its two steps split set's walk by
+// position: descend for every segment before the last, which may create a
+// missing key as an empty mapping on the way down, and assign for the last,
+// which writes value.
+type setter struct {
+	doc       *yaml.Node
+	segs      []path.Segment
+	value     *yaml.Node
+	ei        *EditIndex
+	mustExist bool
+}
+
+// descend returns the child of cur that segs[i] names, creating it as an
+// empty mapping if it is a missing key.
+func (s *setter) descend(cur *yaml.Node, i int) (*yaml.Node, error) {
+	seg := s.segs[i]
+	switch {
+	case seg.Fans():
+		return nil, s.fanErr(i)
+	case seg.IsIndex:
+		idx, err := seqIndex(s.segs, i, cur)
+		if err != nil {
+			return nil, err
+		}
+		return cur.Content[idx], nil
+	}
+	vi, err := s.mapping(cur, i)
+	if err != nil {
+		return nil, err
+	}
+	if vi >= 0 {
+		return cur.Content[vi], nil
+	}
+	child := &yaml.Node{Kind: yaml.MappingNode, Tag: "!!map"}
+	if err := s.addKey(cur, i, child); err != nil {
+		return nil, err
+	}
+	return child, nil
+}
+
+// assign writes s.value at segs[i], the last segment, under cur.
+func (s *setter) assign(cur *yaml.Node, i int) error {
+	seg := s.segs[i]
+	switch {
+	case seg.Fans():
+		return s.fanErr(i)
+	case seg.IsIndex:
+		idx, err := seqIndex(s.segs, i, cur)
+		if err != nil {
+			return err
+		}
+		return s.replace(cur, idx, i)
+	}
+	vi, err := s.mapping(cur, i)
+	if err != nil {
+		return err
+	}
+	if vi >= 0 {
+		return s.replace(cur, vi, i)
+	}
+	if err := s.addKey(cur, i, s.value); err != nil {
+		return err
+	}
+	s.ei.noteSubtreeInserted(s.value)
 	return nil
+}
+
+func (s *setter) fanErr(i int) error {
+	return fmt.Errorf("%w: %s: wildcards cannot be used with set", ErrUnsupported, atSeg(s.segs, i))
+}
+
+// mapping makes cur ready for the key segs[i] and looks the key up: the
+// index of its value in cur.Content, or -1 when cur has no such key and one
+// may be created. A null cur becomes an empty mapping first (as `jq '.a.b =
+// x'` would), unless mustExist.
+func (s *setter) mapping(cur *yaml.Node, i int) (int, error) {
+	if isNullish(cur) {
+		if s.mustExist {
+			// Nil rather than an empty list: a null is not a mapping with no
+			// keys in it, so there is nothing to offer. Checked ahead of the
+			// reset below, which would change the tree and only then fail.
+			return 0, &KeyError{Path: slices.Clone(s.segs[:i+1])}
+		}
+		if anchorAliased(s.ei, s.doc, cur.Anchor) {
+			return 0, fmt.Errorf("%w: %s: anchor %q", ErrAnchored, atSeg(s.segs, i), cur.Anchor)
+		}
+		s.ei.noteMappingReset(cur)
+		*cur = yaml.Node{Kind: yaml.MappingNode, Tag: "!!map"}
+	}
+	if err := expectMapping(s.segs, i, cur); err != nil {
+		return 0, err
+	}
+	vi, err := lookupKey(s.ei, cur, s.segs, i)
+	if err != nil {
+		return 0, err
+	}
+	if vi < 0 && s.mustExist {
+		return 0, noSuchKey(s.segs, i, cur)
+	}
+	return vi, nil
+}
+
+// addKey appends the key segs[i] to the mapping cur with val as its value.
+func (s *setter) addKey(cur *yaml.Node, i int, val *yaml.Node) error {
+	key := s.segs[i].Key
+	// A new key overrides a merged one only under the same spelling: `"1"`
+	// beside a merged `1.0` is a second key.
+	if anchor, ok := mergedFrom(cur, answersTo(key), 0); ok {
+		if _, same := mergedFrom(cur, writtenAs(key), 0); !same {
+			return mergedKeyError(s.segs, i, anchor)
+		}
+	}
+	keyNode := &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: key}
+	cur.Content = append(cur.Content, keyNode, val)
+	s.ei.noteKeyAdded(cur, key, len(cur.Content)-1)
+	return nil
+}
+
+// replace puts s.value in place of cur.Content[vi], the node segs[i] reached.
+func (s *setter) replace(cur *yaml.Node, vi, i int) error {
+	old := cur.Content[vi]
+	if anchorAliased(s.ei, s.doc, old.Anchor) {
+		return fmt.Errorf("%w: %s: anchor %q", ErrAnchored, atSeg(s.segs, i), old.Anchor)
+	}
+	s.ei.noteSubtreeRemoved(old)
+	s.ei.noteSubtreeInserted(s.value)
+	cur.Content[vi] = carryComments(old, s.value)
+	return nil
+}
+
+// seqIndex checks that cur is a sequence and resolves the index segs[i]
+// names in it, counting a negative one from the end. Shared by set and
+// resolve, so a list miss reads the same from every verb.
+func seqIndex(segs []path.Segment, i int, cur *yaml.Node) (int, error) {
+	if cur.Kind != yaml.SequenceNode {
+		if err := aliasRemedy(segs, i, cur); err != nil {
+			return 0, err
+		}
+		return 0, notResolved(fmt.Errorf("%s: expected a list, got %s", atSeg(segs, i), kindName(cur.Kind)))
+	}
+	idx := segs[i].Index
+	if idx < 0 {
+		idx += len(cur.Content)
+	}
+	if idx < 0 || idx >= len(cur.Content) {
+		return 0, notResolved(fmt.Errorf("%s: index %d out of range (len %d)", atSeg(segs, i), segs[i].Index, len(cur.Content)))
+	}
+	return idx, nil
+}
+
+// expectMapping is seqIndex's kind check for a key segment: cur must be a
+// mapping for segs[i] to look a key up in.
+func expectMapping(segs []path.Segment, i int, cur *yaml.Node) error {
+	if cur.Kind == yaml.MappingNode {
+		return nil
+	}
+	if err := aliasRemedy(segs, i, cur); err != nil {
+		return err
+	}
+	return notResolved(fmt.Errorf("%s: expected a mapping, got %s", atSeg(segs, i), kindName(cur.Kind)))
 }
 
 // position is where a path's final segment landed: the mapping or sequence
@@ -550,18 +625,9 @@ func resolve(doc *yaml.Node, segs []path.Segment, ei *EditIndex, verb string) (p
 			return position{}, fmt.Errorf("%w: %s: wildcards cannot be used with %s", ErrUnsupported, atSeg(segs, i), verb)
 
 		case seg.IsIndex:
-			if cur.Kind != yaml.SequenceNode {
-				if err := aliasRemedy(segs, i, cur); err != nil {
-					return position{}, err
-				}
-				return position{}, notResolved(fmt.Errorf("%s: expected a list, got %s", atSeg(segs, i), kindName(cur.Kind)))
-			}
-			idx := seg.Index
-			if idx < 0 {
-				idx += len(cur.Content)
-			}
-			if idx < 0 || idx >= len(cur.Content) {
-				return position{}, notResolved(fmt.Errorf("%s: index %d out of range (len %d)", atSeg(segs, i), seg.Index, len(cur.Content)))
+			idx, err := seqIndex(segs, i, cur)
+			if err != nil {
+				return position{}, err
 			}
 			if last {
 				pos = position{parent: cur, index: idx, isIndex: true}
@@ -570,11 +636,8 @@ func resolve(doc *yaml.Node, segs []path.Segment, ei *EditIndex, verb string) (p
 			}
 
 		default: // map key
-			if cur.Kind != yaml.MappingNode {
-				if err := aliasRemedy(segs, i, cur); err != nil {
-					return position{}, err
-				}
-				return position{}, notResolved(fmt.Errorf("%s: expected a mapping, got %s", atSeg(segs, i), kindName(cur.Kind)))
+			if err := expectMapping(segs, i, cur); err != nil {
+				return position{}, err
 			}
 			vi, err := lookupKey(ei, cur, segs, i)
 			if err != nil {

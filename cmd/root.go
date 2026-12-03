@@ -8,6 +8,7 @@ import (
 	"github.com/reticule-poirot/yaymlq/internal/path"
 	"github.com/reticule-poirot/yaymlq/internal/query"
 	"github.com/spf13/cobra"
+	"go.yaml.in/yaml/v4"
 )
 
 // version is overridden at build time via -ldflags.
@@ -153,8 +154,6 @@ func run(c *cobra.Command, opts *options, args []string) error {
 // since opts.paths is always false where they don't apply (inspectOptions
 // never sets it).
 func runRead(c *cobra.Command, opts *readOpts, args []string, transform func(any) ([]any, error)) error {
-	expr := args[0]
-
 	input, closeInput, err := openReadSource(c, args)
 	if err != nil {
 		return err
@@ -172,12 +171,19 @@ func runRead(c *cobra.Command, opts *readOpts, args []string, transform func(any
 	if err != nil {
 		return err
 	}
-	misses := readMisses(policy, *opts)
-
+	r := &readRun{
+		c:         c,
+		opts:      opts,
+		expr:      args[0],
+		transform: transform,
+		policy:    policy,
+		misses:    readMisses(policy, *opts),
+	}
 	docs, roots, targets, err := readDocs(input, c.ErrOrStderr(), *opts)
 	if err != nil {
 		return err
 	}
+	r.docs, r.roots = docs, roots
 
 	// A path is per-document, and text mode has nowhere to say which one, so
 	// a multi-document listing is ambiguous — identical paths from different
@@ -189,95 +195,144 @@ func runRead(c *cobra.Command, opts *readOpts, args []string, transform func(any
 			`note: --paths with --all-docs cannot say which document each path is in; use -o json for {"doc","path"} objects`)
 	}
 
-	out := c.OutOrStdout()
-	var rw *resultWriter
 	if !opts.quiet {
-		rw = &resultWriter{out: out, format: opts.output, print0: opts.print0}
+		r.rw = &resultWriter{out: c.OutOrStdout(), format: opts.output, print0: opts.print0}
 	}
-	var warn tagWarnings
 	for _, i := range targets {
-		results, err := queryResults(docs[i], expr, opts.paths)
-		if err != nil {
-			if err := misses.miss(err); err != nil {
-				return pathErr(err)
-			}
-			// Skipped, and reported after the loop if no document matched at
-			// all. The transform below has nothing to run on, so --default
-			// is what fills the gap, exactly as it does on get.
-			results = nil
-		} else if !opts.quiet {
-			// Best-effort: matches is the same query run again, just kept
-			// in matched-path form, which queryResults only produces under
-			// --paths. It cannot fail here since queryResults just
-			// succeeded on the same doc and expr.
-			if matches, err := query.RunMatches(docs[i], expr); err == nil {
-				for _, m := range matches {
-					warn.collect(roots[i], m.Path)
-				}
-			}
-		}
-		// Transformed even under -q, which suppresses output and not the
-		// question: a path that resolved and then turned out to be the wrong
-		// kind of thing is a failure this verb can't answer its way out of,
-		// not a missing path, so it is reported rather than counted as a
-		// miss.
-		var vals []any
-		for _, r := range results {
-			got, err := transform(r)
-			if err != nil {
-				return err
-			}
-			vals = append(vals, got...)
-		}
-		switch {
-		case len(results) > 0:
-			// The path, not the transform's output: keys of an empty mapping
-			// emits nothing, and that is a path that resolved.
-			misses.hit()
-		case policy.hasDefault:
-			// The default stands in for the answer, not for the value this
-			// verb would have been handed — `len --default 0` answers 0 for
-			// a path that isn't there rather than measuring the 0 — and it
-			// counts as a match for the same reason it does on get (#208).
-			vals = []any{policy.value}
-			misses.hit()
-		}
-		if rw == nil {
-			continue
-		}
-		if opts.paths && opts.output == "json" {
-			if err := emitPathsJSON(out, i, results); err != nil {
-				return ioErr(err)
-			}
-			continue
-		}
-		for _, v := range vals {
-			if err := rw.emit(v); err != nil {
-				return err
-			}
-		}
-	}
-	if rw != nil {
-		if err := rw.flush(); err != nil {
+		if err := r.doc(i); err != nil {
 			return err
 		}
 	}
-	warn.emit(c.ErrOrStderr())
+	return r.finish()
+}
 
-	if (opts.exitStatus || opts.quiet) && !misses.matched {
+// readRun is one runRead call's state once its flags are checked and its
+// input decoded: what to query and how, the decoded stream, and what has
+// been found so far. rw is nil under -q, which prints nothing.
+type readRun struct {
+	c         *cobra.Command
+	opts      *readOpts
+	expr      string
+	transform func(any) ([]any, error)
+	policy    missPolicy
+	misses    docMisses
+	docs      []any
+	roots     []*yaml.Node
+	rw        *resultWriter
+	warn      tagWarnings
+}
+
+// doc queries target document i, works out what to print for it, and prints
+// it.
+func (r *readRun) doc(i int) error {
+	results, err := r.resolve(i)
+	if err != nil {
+		return err
+	}
+	vals, err := r.answer(results)
+	if err != nil {
+		return err
+	}
+	if r.rw == nil {
+		return nil
+	}
+	if r.opts.paths && r.opts.output == "json" {
+		if err := emitPathsJSON(r.c.OutOrStdout(), i, results); err != nil {
+			return ioErr(err)
+		}
+		return nil
+	}
+	for _, v := range vals {
+		if err := r.rw.emit(v); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// resolve runs the query against document i. A miss the policy lets slide
+// is no results and no error.
+func (r *readRun) resolve(i int) ([]any, error) {
+	results, err := queryResults(r.docs[i], r.expr, r.opts.paths)
+	if err != nil {
+		if err := r.misses.miss(err); err != nil {
+			return nil, pathErr(err)
+		}
+		// Skipped, and reported by finish if no document matched at all.
+		// answer has nothing to transform, so --default is what fills the
+		// gap, exactly as it does on get.
+		return nil, nil
+	}
+	if !r.opts.quiet {
+		// Best-effort: matches is the same query run again, just kept in
+		// matched-path form, which queryResults only produces under
+		// --paths. It cannot fail here since queryResults just succeeded
+		// on the same doc and expr.
+		if matches, err := query.RunMatches(r.docs[i], r.expr); err == nil {
+			for _, m := range matches {
+				r.warn.collect(r.roots[i], m.Path)
+			}
+		}
+	}
+	return results, nil
+}
+
+// answer turns one document's results into the values to print, and counts
+// the document as a match or not.
+func (r *readRun) answer(results []any) ([]any, error) {
+	// Transformed even under -q, which suppresses output and not the
+	// question: a path that resolved and then turned out to be the wrong
+	// kind of thing is a failure this verb can't answer its way out of,
+	// not a missing path, so it is reported rather than counted as a
+	// miss.
+	var vals []any
+	for _, res := range results {
+		got, err := r.transform(res)
+		if err != nil {
+			return nil, err
+		}
+		vals = append(vals, got...)
+	}
+	switch {
+	case len(results) > 0:
+		// The path, not the transform's output: keys of an empty mapping
+		// emits nothing, and that is a path that resolved.
+		r.misses.hit()
+	case r.policy.hasDefault:
+		// The default stands in for the answer, not for the value this
+		// verb would have been handed — `len --default 0` answers 0 for
+		// a path that isn't there rather than measuring the 0 — and it
+		// counts as a match for the same reason it does on get (#208).
+		vals = []any{r.policy.value}
+		r.misses.hit()
+	}
+	return vals, nil
+}
+
+// finish flushes the output and decides the exit once every target
+// document has been read.
+func (r *readRun) finish() error {
+	if r.rw != nil {
+		if err := r.rw.flush(); err != nil {
+			return err
+		}
+	}
+	r.warn.emit(r.c.ErrOrStderr())
+
+	if (r.opts.exitStatus || r.opts.quiet) && !r.misses.matched {
 		return silentExit{code: 1}
 	}
 	// Both of these are suppressed under -e/-q/--default (all of them soft),
 	// which already report a miss their own way (#173).
-	if !policy.soft {
+	if !r.policy.soft {
 		// Nothing in the stream had the path. Still a failure — --all-docs
 		// is lenient about which documents match, not about matching
 		// nothing.
-		if err := misses.unresolved(); err != nil {
+		if err := r.misses.unresolved(); err != nil {
 			return pathErr(err)
 		}
-		if !misses.matched {
-			noteWildcardNoMatch(c, expr)
+		if !r.misses.matched {
+			noteWildcardNoMatch(r.c, r.expr)
 		}
 	}
 	return nil

@@ -97,140 +97,174 @@ func run(doc any, expr string, keepPath bool) ([]Match, error) {
 	if err != nil {
 		return nil, err
 	}
-	var out []Match
-	if err := walk(doc, segs, nil, false, keepPath, &out); err != nil {
+	w := walker{keepPath: keepPath}
+	if err := w.walk(doc, segs, nil, false); err != nil {
 		return nil, err
 	}
-	return out, nil
+	return w.out, nil
 }
 
-func walk(cur any, segs, trail []path.Segment, lenient, keepPath bool, out *[]Match) error {
+// walker holds what stays fixed for one Run: whether matches keep their
+// paths, and the matches found so far. What changes per step — the node, the
+// segments left, the trail and leniency — travels as arguments.
+//
+// lenient is per-step rather than a walker field because it flips partway
+// down: once a fan-out segment (`*`, `**`) has been crossed, a branch that
+// doesn't resolve is skipped instead of failing the whole query.
+type walker struct {
+	keepPath bool
+	out      []Match
+}
+
+func (w *walker) walk(cur any, segs, trail []path.Segment, lenient bool) error {
 	if len(segs) == 0 {
 		m := Match{Value: cur}
-		if keepPath {
+		if w.keepPath {
 			// Copied, not referenced: trail's backing array is reused by
 			// the siblings walked after this one (see extend).
 			m.Path = slices.Clone(trail)
 		}
-		*out = append(*out, m)
+		w.out = append(w.out, m)
 		return nil
 	}
 
-	seg, rest := segs[0], segs[1:]
-
+	seg := segs[0]
 	switch {
 	case seg.IsDescend:
-		// `**` matches at the current node as well as beneath it, so `**.x`
-		// is a strict superset of `.x` — the reading a caller expects, and
-		// the one that states as a property a test can assert (#174).
-		if err := walk(cur, rest, trail, true, keepPath, out); err != nil {
+		return w.descend(cur, segs, trail)
+	case seg.IsWildcard:
+		return w.wildcard(cur, segs[1:], trail, lenient)
+	case seg.IsIndex:
+		return w.index(cur, segs, trail, lenient)
+	default:
+		return w.key(cur, segs, trail, lenient)
+	}
+}
+
+// descend handles a `**` at segs[0].
+func (w *walker) descend(cur any, segs, trail []path.Segment) error {
+	// `**` matches at the current node as well as beneath it, so `**.x`
+	// is a strict superset of `.x` — the reading a caller expects, and
+	// the one that states as a property a test can assert (#174).
+	if err := w.walk(cur, segs[1:], trail, true); err != nil {
+		return err
+	}
+	// Then the same descent at every child, in the order a single-level
+	// wildcard already uses: document order, mappings sorted by key. The
+	// current node is handled before its children, so a shallower match
+	// is reported before a deeper one.
+	//
+	// Children are walked with segs rather than segs[1:] — that is what
+	// makes this recursive — and a node that just matched is descended
+	// into anyway, since an `x` nested inside a matched `x` is a
+	// distinct result at a different depth, not a duplicate.
+	//
+	// The recursion is unbounded by design and still terminates: yaml.v4
+	// refuses a self-referential anchor while parsing ("anchor 'x' value
+	// contains itself"), so a decoded document is always a finite tree
+	// and never a cyclic graph. TestDescendCannotHangOnACyclicAlias in
+	// cmd pins that, since this walk's safety rests on it.
+	//
+	// A scalar has nothing beneath it (children returns ok == false),
+	// which is zero matches rather than an error — descent fans out, so
+	// it follows the wildcard contract.
+	childSegs, childVals, _ := children(cur)
+	for i, cseg := range childSegs {
+		if err := w.walk(childVals[i], segs, extend(trail, cseg), true); err != nil {
 			return err
 		}
-		// Then the same descent at every child, in the order a single-level
-		// wildcard already uses: document order, mappings sorted by key. The
-		// current node is handled before its children, so a shallower match
-		// is reported before a deeper one.
-		//
-		// Children are walked with segs rather than rest — that is what
-		// makes this recursive — and a node that just matched is descended
-		// into anyway, since an `x` nested inside a matched `x` is a
-		// distinct result at a different depth, not a duplicate.
-		//
-		// The recursion is unbounded by design and still terminates: yaml.v4
-		// refuses a self-referential anchor while parsing ("anchor 'x' value
-		// contains itself"), so a decoded document is always a finite tree
-		// and never a cyclic graph. TestDescendCannotHangOnACyclicAlias in
-		// cmd pins that, since this walk's safety rests on it.
-		//
-		// A scalar has nothing beneath it (children returns ok == false),
-		// which is zero matches rather than an error — descent fans out, so
-		// it follows the wildcard contract.
-		childSegs, childVals, _ := children(cur)
-		for i, cseg := range childSegs {
-			if err := walk(childVals[i], segs, extend(trail, cseg), true, keepPath, out); err != nil {
-				return err
-			}
-		}
-		return nil
+	}
+	return nil
+}
 
-	case seg.IsWildcard:
-		childSegs, childVals, ok := children(cur)
-		if !ok {
-			if lenient {
-				return nil
-			}
-			return notFoundf(trail, "%w: %s: cannot wildcard over %s", ErrNotFound, path.Format(trail), kindName(cur))
+// wildcard handles a `*` (or `[]`, `[*]`); rest is the path after it.
+func (w *walker) wildcard(cur any, rest, trail []path.Segment, lenient bool) error {
+	childSegs, childVals, ok := children(cur)
+	if !ok {
+		if lenient {
+			return nil
 		}
-		for i, cseg := range childSegs {
-			if err := walk(childVals[i], rest, extend(trail, cseg), true, keepPath, out); err != nil {
-				return err
-			}
-		}
-		return nil
-
-	case seg.IsIndex:
-		here := extend(trail, seg)
-		list, ok := cur.([]any)
-		if !ok {
-			if lenient {
-				return nil
-			}
-			return notFoundf(here, "%w: %s: expected a list, got %s", ErrNotFound, path.Format(here), kindName(cur))
-		}
-		idx := seg.Index
-		if idx < 0 {
-			idx += len(list)
-		}
-		if idx < 0 || idx >= len(list) {
-			if lenient {
-				return nil
-			}
-			return notFoundf(here, "%w: %s: index %d out of range (len %d)", ErrNotFound, path.Format(here), seg.Index, len(list))
-		}
-		return walk(list[idx], rest, here, lenient, keepPath, out)
-
-	default:
-		here := extend(trail, seg)
-		switch m := cur.(type) {
-		case map[string]any:
-			v, ok := m[seg.Key]
-			if !ok {
-				if lenient {
-					return nil
-				}
-				return notFoundKeyf(here, sortedKeys(m), "%w: %s", ErrNotFound, path.Format(here))
-			}
-			return walk(v, rest, here, lenient, keepPath, out)
-		case map[any]any:
-			// Same non-string-key case as the wildcard branch above: match
-			// by the key's string form, since seg.Key is always a string
-			// (path expressions have no syntax for a typed key). Two keys can
-			// share that form, and neither is the one the path meant.
-			var hit any
-			hits := 0
-			for k, v := range m {
-				if KeyText(k) == seg.Key {
-					hit = v
-					hits++
-				}
-			}
-			if hits > 1 {
-				return fmt.Errorf("%w: %s", ErrAmbiguousKey, path.Format(here))
-			}
-			if hits == 1 {
-				return walk(hit, rest, here, lenient, keepPath, out)
-			}
-			if lenient {
-				return nil
-			}
-			return notFoundKeyf(here, stringFormKeys(m), "%w: %s", ErrNotFound, path.Format(here))
-		default:
-			if lenient {
-				return nil
-			}
-			return notFoundf(here, "%w: %s: expected a mapping, got %s", ErrNotFound, path.Format(here), kindName(cur))
+		return notFoundf(trail, "%w: %s: cannot wildcard over %s", ErrNotFound, path.Format(trail), kindName(cur))
+	}
+	for i, cseg := range childSegs {
+		if err := w.walk(childVals[i], rest, extend(trail, cseg), true); err != nil {
+			return err
 		}
 	}
+	return nil
+}
+
+// index handles a list index at segs[0].
+func (w *walker) index(cur any, segs, trail []path.Segment, lenient bool) error {
+	seg := segs[0]
+	here := extend(trail, seg)
+	list, ok := cur.([]any)
+	if !ok {
+		if lenient {
+			return nil
+		}
+		return notFoundf(here, "%w: %s: expected a list, got %s", ErrNotFound, path.Format(here), kindName(cur))
+	}
+	idx := seg.Index
+	if idx < 0 {
+		idx += len(list)
+	}
+	if idx < 0 || idx >= len(list) {
+		if lenient {
+			return nil
+		}
+		return notFoundf(here, "%w: %s: index %d out of range (len %d)", ErrNotFound, path.Format(here), seg.Index, len(list))
+	}
+	return w.walk(list[idx], segs[1:], here, lenient)
+}
+
+// key handles a mapping key at segs[0].
+func (w *walker) key(cur any, segs, trail []path.Segment, lenient bool) error {
+	seg := segs[0]
+	here := extend(trail, seg)
+	switch m := cur.(type) {
+	case map[string]any:
+		v, ok := m[seg.Key]
+		if !ok {
+			if lenient {
+				return nil
+			}
+			return notFoundKeyf(here, sortedKeys(m), "%w: %s", ErrNotFound, path.Format(here))
+		}
+		return w.walk(v, segs[1:], here, lenient)
+	case map[any]any:
+		v, hits := lookupStringForm(m, seg.Key)
+		if hits > 1 {
+			return fmt.Errorf("%w: %s", ErrAmbiguousKey, path.Format(here))
+		}
+		if hits == 1 {
+			return w.walk(v, segs[1:], here, lenient)
+		}
+		if lenient {
+			return nil
+		}
+		return notFoundKeyf(here, stringFormKeys(m), "%w: %s", ErrNotFound, path.Format(here))
+	default:
+		if lenient {
+			return nil
+		}
+		return notFoundf(here, "%w: %s: expected a mapping, got %s", ErrNotFound, path.Format(here), kindName(cur))
+	}
+}
+
+// lookupStringForm finds key in a mapping with non-string keys by each key's
+// string form, since a path segment's key is always a string (path
+// expressions have no syntax for a typed key). Two keys can share that form,
+// and then neither is the one the path meant: hits reports how many matched,
+// and v is meaningful only when hits == 1.
+func lookupStringForm(m map[any]any, key string) (v any, hits int) {
+	for k, val := range m {
+		if KeyText(k) == key {
+			v = val
+			hits++
+		}
+	}
+	return v, hits
 }
 
 // kindName names a decoded value the way the editing half names a node, so
@@ -351,10 +385,10 @@ func SortedAnyEntries(m map[any]any) []AnyEntry {
 // extend returns trail with s appended, reusing trail's spare capacity via a
 // plain append instead of always copying to a fresh array.
 //
-// That's safe specifically because walk is single-threaded and, on the
-// first error any subtree produces, returns immediately without visiting
+// That's safe specifically because walker.walk is single-threaded and, on
+// the first error any subtree produces, returns immediately without visiting
 // any further siblings (every wildcard/map/list loop above is `if err :=
-// walk(...); err != nil { return err }` — no continue past a failure). So a
+// w.walk(...); err != nil { return err }` — no continue past a failure). So a
 // *NotFoundError's Path, once constructed, is never appended to afterward:
 // nothing is still running that could grow into (and so overwrite) the
 // same backing array. Below that error, deeper recursion is depth-first —
