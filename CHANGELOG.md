@@ -6,6 +6,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- A mistyped command is named: `yaymlq sett .a 1` says `unknown command "sett";
+  did you mean "set"?` instead of an argument count, and a path that misses and
+  is close to a command, such as `vaildate`, ends with `did you mean the
+  "validate" command?`. Closes #445.
+
 ### Fixed
 
 - Help shows bool flags without `[=true|false]`, as before v0.27.2, and the
