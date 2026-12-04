@@ -6,6 +6,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Help shows bool flags without `[=true|false]`, as before v0.27.2, and the
+  `--max-bytes` default as `64 MiB`. Closes #444.
+
 ## [0.27.2] - 2026-12-04
 
 ### Changed
