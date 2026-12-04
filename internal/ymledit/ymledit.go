@@ -322,8 +322,9 @@ func (ei *EditIndex) noteSubtreeInserted(n *yaml.Node) {
 // the value there with value. Missing intermediate mapping keys are created,
 // as `jq '.a.b = x'` would; a missing list index is an error, and wildcards
 // are rejected. A replaced node's comments carry over unless value has its
-// own. Replacing a node whose anchor (`&name`) an alias or merge key uses is
-// ErrAnchored rather than a dangling alias.
+// own, and a quoted scalar's quotes carry over to a plain string. Replacing a
+// node whose anchor (`&name`) an alias or merge key uses is ErrAnchored
+// rather than a dangling alias.
 //
 // ei caches state across a batch of calls against the same doc (see
 // EditIndex); pass nil for a single, one-off edit.
@@ -504,8 +505,21 @@ func (s *setter) replace(cur *yaml.Node, vi, i int) error {
 	}
 	s.ei.noteSubtreeRemoved(old)
 	s.ei.noteSubtreeInserted(s.value)
-	cur.Content[vi] = carryComments(old, s.value)
+	cur.Content[vi] = carryComments(old, carryQuotes(old, s.value))
 	return nil
+}
+
+// carryQuotes gives next the quotes old was written with when next is a plain
+// string, so replacing 'postgres:16' with postgres:17 keeps the quotes
+// (#446). Anything else keeps its own style: quoting a number or a bool would
+// make it a string, and quotes the user wrote are theirs.
+func carryQuotes(old, next *yaml.Node) *yaml.Node {
+	quotes := old.Style & (yaml.SingleQuotedStyle | yaml.DoubleQuotedStyle)
+	if old.Kind == yaml.ScalarNode && quotes != 0 &&
+		next.Kind == yaml.ScalarNode && next.Tag == "!!str" && next.Style == 0 {
+		next.Style = quotes
+	}
+	return next
 }
 
 // seqIndex checks that cur is a sequence and resolves the index segs[i]

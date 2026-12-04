@@ -93,13 +93,14 @@ func TestEditLeavesAnAlreadyCanonicalScalarAlone(t *testing.T) {
 
 // TestEditingAQuotedScalarItselfRewritesIt is the rule the rest of the layer
 // follows: the scalar the edit replaced is the caller's, spelled the way the
-// encoder spells the caller's value.
+// encoder spells the caller's value. Only the quotes carry over (#446), not
+// the escapes the old text was written with.
 func TestEditingAQuotedScalarItselfRewritesIt(t *testing.T) {
 	got, err := execute(t, `a: "caf\u00e9"`+"\nb: 1\n", "set", "--string", ".a", "x")
 	if err != nil {
 		t.Fatalf("execute: %v", err)
 	}
-	if want := "a: x\nb: 1\n"; got != want {
+	if want := "a: \"x\"\nb: 1\n"; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }

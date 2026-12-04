@@ -505,6 +505,8 @@ white space at the end of a line, the `---` and `...` document markers, flow
 collections as they were spelled — `[ 1, 2 ]`, a trailing comma, or broken over
 several lines — and block scalars: the `|`/`>` style, the chomping and
 indentation indicators, and the author's own line breaks inside the block.
+A plain string that replaces a quoted scalar keeps its quotes: `'postgres:16'`
+becomes `'postgres:17'`. A number or bool is written plain, so it keeps its type.
 Missing intermediate mapping keys are created — `--must-exist` refuses instead.
 Wildcards are not allowed.
 

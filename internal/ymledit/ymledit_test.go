@@ -1312,3 +1312,58 @@ func TestResolutionFailsIdenticallyAcrossVerbs(t *testing.T) {
 		})
 	}
 }
+
+// TestSetKeepsQuoteStyle is #446: a plain string put in place of a quoted
+// scalar takes the old quotes, so the file keeps its style. A value that
+// isn't a plain string keeps its own: quoting a number would make it a
+// string, and quotes the user wrote are theirs.
+func TestSetKeepsQuoteStyle(t *testing.T) {
+	for _, tc := range []struct {
+		name, src, value string
+		asString         bool
+		want             yaml.Style
+	}{
+		{"single-quoted, plain string", "a: 'x:1'\n", "x:2", false, yaml.SingleQuotedStyle},
+		{"double-quoted, plain string", "a: \"x\"\n", "y", false, yaml.DoubleQuotedStyle},
+		{"single-quoted, --string", "a: 'x'\n", "8080", true, yaml.SingleQuotedStyle},
+		{"plain stays plain", "a: x\n", "y", false, 0},
+		{"number stays a number", "a: '8080'\n", "9090", false, 0},
+		{"user's quotes win", "a: 'x'\n", `"y"`, false, yaml.DoubleQuotedStyle},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var doc yaml.Node
+			if err := yaml.Unmarshal([]byte(tc.src), &doc); err != nil {
+				t.Fatal(err)
+			}
+			next, err := ymledit.ParseValue(tc.value, tc.asString)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := ymledit.Set(&doc, []pathexpr.Segment{{Key: "a"}}, next, nil); err != nil {
+				t.Fatal(err)
+			}
+			if got := doc.Content[0].Content[1].Style; got != tc.want {
+				t.Errorf("set .a %q over %q: got style %v, want %v", tc.value, tc.src, got, tc.want)
+			}
+		})
+	}
+}
+
+// TestSetQuoteStyleSkipsCollections: a mapping put in place of a quoted
+// scalar is written as a mapping, with no scalar style carried onto it.
+func TestSetQuoteStyleSkipsCollections(t *testing.T) {
+	var doc yaml.Node
+	if err := yaml.Unmarshal([]byte("a: 'x'\n"), &doc); err != nil {
+		t.Fatal(err)
+	}
+	next, err := ymledit.ParseValue("b: 1", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ymledit.Set(&doc, []pathexpr.Segment{{Key: "a"}}, next, nil); err != nil {
+		t.Fatal(err)
+	}
+	if got := doc.Content[0].Content[1]; got.Kind != yaml.MappingNode || got.Style != 0 {
+		t.Errorf("got kind %v style %v, want a block mapping", got.Kind, got.Style)
+	}
+}
