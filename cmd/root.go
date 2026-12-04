@@ -143,16 +143,11 @@ func run(c *cobra.Command, opts *options, args []string) error {
 }
 
 // runRead is the pipeline every read verb (get, keys, len, type) shares:
-// open input, validate flags, decide the miss policy, decode the stream,
-// then for each target document resolve expr and hand every match to
-// transform, which says what to print for it. get's transform is identity
-// (one match, one value); keys/len/type's is their own one-to-many rule
-// (newInspectCommand).
-//
-// get's own features — --paths, and the --paths+-o json and
-// --paths+--all-docs cases below — are harmless no-ops for the other three,
-// since opts.paths is always false where they don't apply (inspectOptions
-// never sets it).
+// open input, validate flags, decide the miss policy, decode the stream, then
+// resolve expr in each target document and hand each match to transform,
+// which says what to print. get's transform is identity; keys/len/type's is
+// one-to-many (newInspectCommand). get's --paths cases below are no-ops for
+// the others, whose opts.paths is always false.
 func runRead(c *cobra.Command, opts *readOpts, args []string, transform func(any) ([]any, error)) error {
 	input, closeInput, err := openReadSource(c, args)
 	if err != nil {

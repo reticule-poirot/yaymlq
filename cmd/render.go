@@ -198,28 +198,16 @@ type rankedNaN string
 
 func (rankedNaN) MarshalYAML() (any, error) { return math.NaN(), nil }
 
-// jsonKeyed rewrites value so every mapping has string keys, which is what a
-// JSON object requires: a member name must be a string, and a YAML key need
-// not be. yaml.v4 decodes a mapping with any non-string key as map[any]any
-// rather than map[string]any, and the encoder refused it outright — a bool,
-// null or float key failed the whole render with the encoder's own wording and
-// the exit code for a path that didn't resolve, though the path had resolved
-// and only the rendering could not be done (#239).
+// jsonKeyed rewrites value so every mapping has string keys, as a JSON object
+// requires. yaml.v4 decodes a mapping with any non-string key (a bool, null or
+// float) as map[any]any, which the encoder can't write as JSON (#239).
 //
-// The key's text is query.KeyText, the spelling a path expression addresses it
-// by, so a member name read back out of the JSON still names the key it came
-// from — `null`, not `<nil>` and not an empty string. An integer key already
-// came out this way; the other scalar kinds simply never reached it.
-//
-// Two distinct keys can share that text: yaml.v4 rejects `1:` beside `"1":`
-// as a duplicate, but not the int 1 beside the float 1.0, which decode as
-// distinct keys that KeyText spells alike. One JSON object cannot hold both,
-// and writing them into one map kept whichever map iteration reached last,
-// so the answer changed from run to run (#300). jsonKeyed reports the first
-// such collision it meets in sorted key order instead, in the same pass that
-// builds the result
-// — collided is true exactly when the returned value must be discarded and
-// render refused.
+// A key's text is query.KeyText, the spelling a path addresses it by, so a
+// member name still names its key: `null`, not `<nil>` or "". The int 1 and
+// the float 1.0 share that text, and one JSON object can't hold both (#300).
+// So jsonKeyed reports the first such collision in sorted key order, in the
+// same pass: collided means the result must be discarded and the render
+// refused, and name is the shared spelling.
 func jsonKeyed(value any) (out any, name string, collided bool) {
 	switch v := value.(type) {
 	case map[any]any:

@@ -6,18 +6,13 @@ import (
 	"io"
 )
 
-// pathJSON is one line of `--paths -o json`: a resolved path together with
-// the document it is in.
-//
-// The document index is what makes this form worth having. A path alone is
-// per-document, so a listing over a stream repeats the same path for each
-// document that matches and nothing says which is which — a script built
-// from it edits the first document over and over (#159). Doc is exactly the
+// pathJSON is one line of `--paths -o json`: a resolved path and the document
+// it is in. A bare path repeats for each document that matches, so a script
+// built from it edits the first document over and over (#159); Doc is the
 // value to pass to --doc.
 //
-// One compact object per line, like jsonerr.go's error object rather than
-// render.go's indented value: this is a stream of events to read a line at a
-// time, not a document to look at.
+// One compact object per line, like jsonerr.go's error object and unlike
+// render.go's indented value: a stream to read a line at a time.
 type pathJSON struct {
 	Doc  int    `json:"doc"`
 	Path string `json:"path"`

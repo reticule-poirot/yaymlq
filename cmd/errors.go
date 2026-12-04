@@ -7,16 +7,13 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// classifiedError tags an error with the process exit code its class maps
-// to, without changing what it prints: Error() delegates straight to the
-// wrapped error, so classifying an error is invisible except to exitCode.
+// classifiedError tags an error with the exit code its class maps to without
+// changing what it prints: Error() delegates to the wrapped error.
 //
-// An error left unclassified (including everything internal/query and
-// internal/ymledit return for a path that doesn't resolve the way the
-// caller expected) keeps the default exit 1 — the same code -e/-q's
-// deliberate "no match" already uses, since both describe "the path/value
-// didn't give you what you asked for" rather than a malformed
-// invocation, a broken document, or a failed read/write.
+// An unclassified error, including a path that doesn't resolve in
+// internal/query or internal/ymledit, keeps exit 1, the code -e/-q use for
+// "no match": the path didn't give what was asked, rather than a bad
+// invocation, a broken document or failed I/O.
 type classifiedError struct {
 	code int
 	err  error

@@ -25,17 +25,14 @@ var ErrNotFound = errors.New("path not found")
 // are separate.
 var ErrAmbiguousKey = errors.New("path names more than one key")
 
-// NotFoundError carries the segment trail Run had resolved so far alongside
-// ErrNotFound, for a caller that wants it structured instead of re-parsing
-// Error()'s text — e.g. cmd's -o json error output. Path is the trail up to
-// (and including) the segment that failed to resolve.
+// NotFoundError carries ErrNotFound with the segment trail Run had resolved,
+// up to and including the segment that failed, for a caller that wants it
+// structured, such as cmd's -o json errors.
 //
-// Available lists the keys of the mapping the lookup missed, sorted, so a
-// caller can tell the user what was there instead of making them run a
-// second query to find out. It is set only when a key lookup against a
-// mapping failed: an out-of-range index, a key into a list, or a scalar in
-// the way all already say so in the message, and a key list there would be
-// noise. It is never truncated — the caller decides what fits its output.
+// Available lists the missed mapping's keys, sorted and never truncated, so a
+// caller can say what was there. It is set only for a key lookup against a
+// mapping; an out-of-range index, a key into a list or a scalar in the way
+// already say so in the message.
 type NotFoundError struct {
 	Path      []pathexpr.Segment
 	Available []string
@@ -55,21 +52,15 @@ func notFoundKeyf(trail []pathexpr.Segment, available []string, format string, a
 	return &NotFoundError{Path: trail, Available: available, err: fmt.Errorf(format, args...)}
 }
 
-// Run walks doc following the given path expression and returns every value it
-// resolves to.
+// Run walks doc, a YAML document unmarshalled into an `any`, along the path
+// expression and returns every value it resolves to.
 //
-// doc is expected to be the result of unmarshalling YAML into an `any`
-// (map[string]any, []any, and scalars).
-//
-// A path without wildcards yields exactly one value, or ErrNotFound. A path
-// containing a wildcard (`*`, `[]`, `[*]`) or a recursive descent (`**`)
-// yields zero or more values in document order (map keys sorted); once one
-// has matched, missing keys or out-of-range indices on individual branches
-// are skipped rather than reported as errors.
-//
-// `**` matches at the node it is applied to as well as every node beneath it,
-// so `**.x` finds everything `.x` finds and more, and a match nested inside
-// another match is reported in its own right.
+// A path without wildcards yields exactly one value, or ErrNotFound. One with
+// a wildcard (`*`, `[]`, `[*]`) or a recursive descent (`**`) yields zero or
+// more values in document order (map keys sorted); once it has matched, a
+// branch missing a key or index is skipped. `**` matches the node it is
+// applied to and every node beneath it, so `**.x` finds all that `.x` does,
+// and a match nested in another is reported too.
 func Run(doc any, expr string) ([]any, error) {
 	matches, err := run(doc, expr, false)
 	if err != nil || matches == nil {
@@ -296,7 +287,8 @@ func kindName(v any) string {
 	}
 }
 
-// KeyText is pathexpr.KeyText, for callers rendering what this package returned.
+// KeyText is pathexpr.KeyText, for callers rendering what this package
+// returned.
 func KeyText(k any) string { return pathexpr.KeyText(k) }
 
 // children returns cur's immediate children in the deterministic order a
@@ -389,26 +381,16 @@ func SortedAnyEntries(m map[any]any) []AnyEntry {
 	return entries
 }
 
-// extend returns trail with s appended, reusing trail's spare capacity via a
-// plain append instead of always copying to a fresh array.
+// extend returns trail with s appended, reusing trail's spare capacity
+// instead of copying: amortized O(1), where a copy costs O(depth) per call,
+// O(depth²) over a deep walk, amplified by wildcard fan-out.
 //
-// That's safe specifically because walker.walk is single-threaded and, on
-// the first error any subtree produces, returns immediately without visiting
-// any further siblings (every wildcard/map/list loop above is `if err :=
-// w.walk(...); err != nil { return err }` — no continue past a failure). So a
-// *NotFoundError's Path, once constructed, is never appended to afterward:
-// nothing is still running that could grow into (and so overwrite) the
-// same backing array. Below that error, deeper recursion is depth-first —
-// one sibling's whole subtree completes (or errors, which unwinds
-// everything above it) before the next sibling's extend runs — so a later
-// sibling only ever overwrites positions an earlier, already-finished
-// sibling no longer needs.
-//
-// RunMatches, which does keep a path past the walk, copies it out at the
-// moment of the match rather than relying on the trail staying put.
-//
-// Cuts extend from O(depth) per call — O(depth²) total over a deep walk,
-// amplified further by wildcard fan-out — down to amortized O(1).
+// Sharing the backing array is safe because walker.walk is single-threaded,
+// depth-first, and returns on the first error without visiting further
+// siblings. So a later sibling only overwrites positions an earlier, finished
+// sibling no longer needs, and a *NotFoundError's Path is never appended to
+// after it is built. RunMatches keeps paths past the walk, so it copies each
+// one out at the match.
 func extend(trail []pathexpr.Segment, s pathexpr.Segment) []pathexpr.Segment {
 	return append(trail, s)
 }

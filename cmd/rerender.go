@@ -546,22 +546,20 @@ func (s *splicer) entryLines(k, v *yaml.Node) ([]string, error) {
 	return s.encode(wrap)
 }
 
-// normalizeFlowNulls gives the value "null" to every empty !!null scalar inside
-// a flow collection, so the encoder writes "null" where it would otherwise write
-// an empty single-quoted string — a changed value, which is the one thing a re-render must not do
-// (#263): say the thing explicitly in the tree, rather than argue with the
-// encoder about it.
+// normalizeFlowNulls gives the value "null" to every empty !!null scalar
+// inside a flow collection, so the encoder writes "null" where it would
+// otherwise write an empty single-quoted string: a changed value, the one
+// thing a re-render must not produce (#263).
 //
 // Scoped to flow because block context is already right: the encoder writes an
 // empty null as nothing there, and "key:" with no value is one of the most
 // common lines in a YAML file, so normalising everywhere would put "null" all
-// over documents that round-trip exactly today.
+// over documents that round-trip exactly.
 //
-// One block-context case is not right, and it is a key: an empty null on the
-// left of a colon — "? " with nothing after it, or an anchor with nothing after
-// it — has no empty spelling the encoder can write there, so it wrote an empty
-// quoted string and the mapping came back holding a different key (#273). Keys
-// are normalised wherever they sit; values only in flow.
+// Keys are the exception: an empty null on the left of a colon ("? " or an
+// anchor with nothing after it) has no empty spelling the encoder can write
+// there, and an empty quoted string would read back as a different key
+// (#273). So keys are normalised wherever they sit, values only in flow.
 //
 // It runs on the copy a re-render hands the encoder (prepare), never on the
 // edited tree.

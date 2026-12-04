@@ -29,17 +29,14 @@ func validateMaxSuggestions(n int) error {
 	return nil
 }
 
-// annotateNotFound adds the recovery information a *query.NotFoundError is
-// already carrying to its message: the nearest key when the miss looks like
-// a typo, and otherwise the keys that were there.
+// annotateNotFound adds to a *query.NotFoundError's message the recovery
+// facts it carries: the nearest key when the miss looks like a typo,
+// otherwise the keys that were there. Text mode only; -o json puts them in
+// the object as data (writeJSONError).
 //
-// Text mode only. Under -o json the same facts go into the object as data
-// (see writeJSONError), where repeating them in the message would make a
-// consumer parse prose it already has structurally.
-//
-// Anything that isn't a key miss against a mapping is returned unchanged:
-// an out-of-range index, a key into a list and a scalar in the way all
-// already say so in their own message.
+// Anything but a key miss against a mapping is returned unchanged: an
+// out-of-range index, a key into a list and a scalar in the way already say
+// so.
 func annotateNotFound(err error, maxKeys int) error {
 	shown, all, target, ok := notFoundKeys(err, maxKeys)
 	if !ok {
@@ -58,21 +55,15 @@ func annotateNotFound(err error, maxKeys int) error {
 	return fmt.Errorf("%w (available keys: %s)", err, detail)
 }
 
-// keySpelling renders a key the way a path expression names it, which is what
-// a recovery message is for: the list and the suggestion are advice a caller
-// pastes, so an offered key has to resolve when they do (#241).
+// keySpelling renders a key the way a path expression names it, so a key a
+// recovery message offers resolves when pasted (#241). It uses
+// pathexpr.Format, so these messages, --paths and apply agree on what a key
+// is called (#157, #158). Printed bare, a key named "" would vanish, `08`
+// read as index 8, `a.b` as two segments and `my key` as two keys; %q emits
+// escapes (\x01) a path rejects.
 //
-// pathexpr.Format is the renderer rather than a rule of its own, so these
-// messages, --paths and apply can't drift about what a key is called —
-// quoteKey's list is the one place that decides, and #157/#158 are what
-// happens when two spellings exist. Printed bare, a key named "" vanished
-// from the list, `08` read as index 8, `a.b` as two segments, and `my key`
-// could not be told from two keys; the suggestion used %q, Go's quoting,
-// which looks right and emits escapes (\x01) a path rejects outright.
-//
-// Only text mode. Under -o json the keys stay raw names, since there they are
-// data in a field rather than prose — a consumer must not have to strip
-// quoting this added (see writeJSONError).
+// Text mode only. Under -o json keys stay raw names, data a consumer must not
+// have to unquote (writeJSONError).
 func keySpelling(key string) string {
 	return pathexpr.Format([]pathexpr.Segment{{Key: key}})
 }
@@ -102,18 +93,16 @@ func spellKeys(keys []string) []string {
 	return out
 }
 
-// notFoundKeys pulls the recovery facts out of a not-found error: the keys
-// to display (capped at maxKeys, 0 for all of them), every key there was,
-// and the key that missed — the one a suggestion is measured against.
+// notFoundKeys pulls the recovery facts out of a not-found error: the keys to
+// display (at most maxKeys, 0 for all), every key, and the key that missed,
+// which a suggestion is measured against.
 //
-// shown and all are returned separately because the cap bounds how much an
-// error prints, not how hard it looks: searching only the displayed keys
-// doesn't merely miss a suggestion for the 29th key of 30, it confidently
-// offers the closest of the first ten instead.
+// shown and all are separate because the cap limits what is printed, not what
+// is searched: searching only the shown keys would offer the closest of the
+// first ten instead of the 29th key of 30.
 //
-// ok is false unless the error is a key miss against a mapping, which is
-// the only case that has keys to offer. NotFoundError.Available is non-nil
-// exactly then, empty mapping included.
+// ok is true only for a key miss against a mapping, exactly when
+// NotFoundError.Available is non-nil (an empty mapping included).
 func notFoundKeys(err error, maxKeys int) (shown, all []string, target string, ok bool) {
 	var trail []pathexpr.Segment
 	// Two error types, one for each half of the CLI: query resolves a path
@@ -140,25 +129,17 @@ func notFoundKeys(err error, maxKeys int) (shown, all []string, target string, o
 	return shown, all, trail[len(trail)-1].Key, true
 }
 
-// noteWildcardNoMatch tells the caller a wildcard query found nothing.
+// noteWildcardNoMatch tells the caller on stderr that a wildcard query found
+// nothing.
 //
-// Zero matches is deliberately not an error, and that part doesn't change:
-// once a wildcard has matched, a missing key or out-of-range index on an
-// individual branch is skipped rather than reported, which is what makes
-// `.services.*.image` usefully return only the services that set one. The
-// cost is that zero matches in *total* — a typo'd leaf, or a wildcard at the
-// wrong depth — has until now read exactly like a document that genuinely has
-// none of those, since a concrete path's miss is an error carrying the keys
-// that were there while a wildcard's is silence and exit 0 (#173).
+// Zero matches is not an error: once a wildcard has matched, a branch missing
+// the key is skipped, which is what makes `.services.*.image` return only the
+// services that set one. But then zero matches in total, from a typo'd leaf
+// or a wildcard at the wrong depth, would look like a document with none
+// (#173). A note keeps stdout and the exit code as they are, like the --paths
+// --all-docs note and warnIfSymlink; -e gives a machine-readable miss.
 //
-// A note on stderr rather than a nonzero exit: stdout and the exit code stay
-// as they are, so a pipeline that works today keeps working, and this stays
-// additive. The same shape as the --paths --all-docs note and warnIfSymlink.
-// A caller that wants the miss machine-readable already has -e.
-//
-// Lives here because this file is where both halves of the read side — run in
-// root.go and runInspect in inspect.go — get their miss reporting, which is
-// what keeps the two from wording the same situation differently.
+// Its one caller is readRun.finish, so every read verb words this the same.
 func noteWildcardNoMatch(c *cobra.Command, expr string) {
 	_, _ = fmt.Fprintf(c.ErrOrStderr(),
 		"note: %s matched nothing; a wildcard that matches no branch is not an error (-e exits 1 instead)\n",

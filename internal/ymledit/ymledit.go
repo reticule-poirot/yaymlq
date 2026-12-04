@@ -24,20 +24,15 @@ var ErrUnsupported = errors.New("unsupported path")
 // silently writing a document that fails to parse back.
 var ErrAnchored = errors.New("node has an anchor referenced elsewhere in the document")
 
-// ErrMergedKey is returned when a path's last key is not in the mapping that
-// answers for it but arrives there through a merge key (`<<: *anchor`). The
-// edit is impossible — there is no key in this mapping to delete, rename or
-// append to — while the document plainly has the path, since a read resolves
-// it through the merge.
+// ErrMergedKey is returned when a path's last key arrives in its mapping
+// through a merge key (`<<: *anchor`): there is no key there to delete,
+// rename or append to, though a read resolves the path.
 //
-// It carries no ErrNotResolved for the same reason ErrUnsupported and
-// ErrAnchored don't: it is wrong about the edit rather than about the
-// document. Skipping such a document under --all-docs and then reporting that
-// nothing matched would name the wrong problem, and the key is there to read.
-//
-// Before #240 this case borrowed KeyError, so an edit answered "no such key"
-// — with a "did you mean" suggesting a different key — for a key the same
-// tool had just returned a value for.
+// Like ErrUnsupported and ErrAnchored it carries no ErrNotResolved, being
+// wrong about the edit rather than the document: --all-docs skipping it and
+// then reporting nothing matched would name the wrong problem. Nor is it a
+// KeyError: "no such key" would contradict a read that just returned the
+// value (#240).
 var ErrMergedKey = errors.New("key is inherited through a merge key")
 
 // ErrAliased is returned when a path descends into a plain alias node
@@ -51,17 +46,14 @@ var ErrMergedKey = errors.New("key is inherited through a merge key")
 // document has the path, the edit alone is impossible.
 var ErrAliased = errors.New("key is reached through an alias, not a merge key")
 
-// ErrNotResolved marks an error as "this document doesn't have that path" —
-// a missing key, a scalar or list where a mapping was expected, an index out
-// of range, an empty document. It is what lets a caller editing a whole
-// stream skip a document the path isn't in, and is deliberately *not* carried
-// by ErrUnsupported or ErrAnchored: those are wrong about the edit rather
-// than about the document, so they are true of every document and must be
-// reported rather than skipped (#170).
+// ErrNotResolved marks "this document doesn't have that path": a missing key,
+// a scalar or list where a mapping was expected, an index out of range, an
+// empty document. A caller editing a stream skips such documents.
+// ErrUnsupported and ErrAnchored don't carry it: they are true of every
+// document, so they are reported, not skipped (#170).
 //
-// The read side's equivalent is query.ErrNotFound. Separate sentinels for the
-// same reason KeyError and query.NotFoundError are separate types: one walks
-// decoded values, the other a node tree, and they share no resolution code.
+// The read side's query.ErrNotFound is separate because the two halves share
+// no resolution code.
 var ErrNotResolved = errors.New("path did not resolve")
 
 // ErrAmbiguousKey is returned when a segment answers to two keys of one
@@ -87,23 +79,16 @@ func (e *notResolvedError) Unwrap() []error { return []error{e.err, ErrNotResolv
 // notResolved tags err, which must be non-nil.
 func notResolved(err error) error { return &notResolvedError{err} }
 
-// KeyError reports a path segment naming a key that the mapping it reached
-// doesn't have — what Delete, Rename and Append return instead of editing
-// something the caller didn't ask for. (Set creates a missing key rather
-// than failing, so it never produces one; see #164.)
+// KeyError reports a path segment naming a key the mapping it reached doesn't
+// have. Delete, Rename, Append and SetMustExist return it; Set creates the
+// key instead (#164).
 //
-// Available lists that mapping's keys, sorted and deduplicated, so a caller
-// can say what *was* there instead of sending the user back for a second
-// command to find out. It is non-nil whenever a key lookup is what failed,
-// an empty mapping included, which is how a caller tells that apart from an
-// error with nothing to offer. Sorted rather than left in document order to
-// match what `keys` prints and what a read miss offers, so the two halves of
-// the CLI don't disagree about how keys are listed.
+// Available lists that mapping's keys, sorted and deduplicated to match
+// `keys` and a read miss, so a caller can say what was there. It is non-nil
+// whenever a key lookup failed, an empty mapping included.
 //
-// Deliberately a separate type from query.NotFoundError rather than a shared
-// one: query walks decoded `any` values and this walks a *yaml.Node tree,
-// and the two have never shared resolution code. cmd handles both, which is
-// cheaper than a dependency between them.
+// It is separate from query.NotFoundError because query walks decoded values
+// and this a *yaml.Node tree, sharing no resolution code; cmd handles both.
 type KeyError struct {
 	Path      []pathexpr.Segment
 	Available []string
@@ -181,9 +166,9 @@ func mergedFrom(m *yaml.Node, match func(*yaml.Node) bool, depth int) (string, b
 }
 
 // holdsKey reports whether the mapping an alias points at has a key match
-// accepts, directly or through a merge key of its own, and names the anchor this path went
-// through rather than the innermost one: that is the name written at the
-// merge the caller is looking at.
+// accepts, directly or through a merge key of its own, and names the anchor
+// this path went through rather than the innermost one: that is the name
+// written at the merge the caller is looking at.
 func holdsKey(n *yaml.Node, match func(*yaml.Node) bool, depth int) (string, bool) {
 	anchor, target := n.Anchor, n
 	if n.Kind == yaml.AliasNode && n.Alias != nil {
@@ -204,11 +189,11 @@ func holdsKey(n *yaml.Node, match func(*yaml.Node) bool, depth int) (string, boo
 }
 
 // keyNames is the two spellings a key answers to: as written, and as a read
-// spells it (pathexpr.KeyText of the decoded value), so a path a read prints for
-// `1.0` or `~` reaches that key instead of creating a new one (#381). An alias
-// key is the key it names; its anchor's name is no spelling of it. A timestamp
-// has only the written spelling, because reads keep timestamps as their source
-// text (#321).
+// spells it (pathexpr.KeyText of the decoded value), so a path a read prints
+// for `1.0` or `~` reaches that key instead of creating a new one (#381). An
+// alias key is the key it names; its anchor's name is no spelling of it. A
+// timestamp has only the written spelling, because reads keep timestamps as
+// their source text (#321).
 func keyNames(k *yaml.Node) (written, decoded string) {
 	if k.Kind == yaml.AliasNode && k.Alias != nil {
 		k = k.Alias
@@ -255,28 +240,18 @@ func mappingKeys(m *yaml.Node) []string {
 	return slices.Compact(keys)
 }
 
-// EditIndex caches, for one document, state that Set/Delete/Append/Rename
-// would otherwise recompute by walking the document from scratch on every
-// call: a mapping's key -> value-position lookup, and which anchor names are
-// currently referenced by an alias or merge key anywhere in the document.
-// Passing the same *EditIndex to a run of calls against the same doc (a
-// batch of edits from the same script — see cmd/apply.go) keeps each call's
-// cost proportional to what it actually touches instead of the whole
-// document; passing nil (every single-op command) disables the cache
-// entirely, and every call falls back to exactly the fresh, from-scratch
-// walk this package has always done.
+// EditIndex caches per-document state that Set/Delete/Append/Rename would
+// otherwise recompute with a full walk on every call: each mapping's key ->
+// value-position lookup, and which anchors an alias or merge key references.
+// Sharing one *EditIndex across calls on the same document (an apply script,
+// cmd/apply.go) keeps each call's cost proportional to what it touches; nil
+// disables the cache, and every call walks from scratch.
 //
-// The cache stays correct across mutations by being updated at each point
-// where a call actually adds, removes, or renames a mapping entry, or
-// discards/inserts a subtree that might carry anchor references — not by
-// invalidating and rebuilding it, which would give back the cost this
-// exists to avoid. The one case that's cheaper to give up on than to track
-// precisely is a key removal, which shifts every later key in that
-// mapping's Content down by two slots: rather than re-index all of them,
-// that one mapping's key cache is dropped and lazily rebuilt (one full
-// scan) the next time it's looked up — still strictly better than today's
-// every-call-pays-a-scan baseline for any mapping that isn't itself
-// repeatedly deleted from.
+// Each call updates the cache where it adds, removes or renames an entry or
+// replaces a subtree, rather than invalidating it, which would give back the
+// cost it saves. The exception is a key removal: it shifts every later key in
+// that mapping down two slots, so that mapping's lookup is dropped and
+// rebuilt on its next use.
 //
 // The zero value is ready to use.
 type EditIndex struct {
@@ -343,15 +318,12 @@ func (ei *EditIndex) noteSubtreeInserted(n *yaml.Node) {
 	countAnchorRefs(n, 1, ei.anchorRefs)
 }
 
-// Set walks doc along segs and replaces the value found there with value.
-//
-// doc may be a DocumentNode or a bare value node. Missing intermediate mapping
-// keys are created (as `jq '.a.b = x'` would); a missing list index is an
-// error. Wildcards are rejected. Comments attached to a replaced value node are
-// carried over to value when value does not set its own. Replacing a node
-// whose YAML anchor (`&name`) is referenced elsewhere in the document (an
-// alias or merge key) is an ErrAnchored error instead of silently leaving
-// that alias dangling.
+// Set walks doc, a DocumentNode or bare value node, along segs and replaces
+// the value there with value. Missing intermediate mapping keys are created,
+// as `jq '.a.b = x'` would; a missing list index is an error, and wildcards
+// are rejected. A replaced node's comments carry over unless value has its
+// own. Replacing a node whose anchor (`&name`) an alias or merge key uses is
+// ErrAnchored rather than a dangling alias.
 //
 // ei caches state across a batch of calls against the same doc (see
 // EditIndex); pass nil for a single, one-off edit.
@@ -360,15 +332,12 @@ func Set(doc *yaml.Node, segs []pathexpr.Segment, value *yaml.Node, ei *EditInde
 }
 
 // SetMustExist is Set with creation refused: a segment the document doesn't
-// already have is a *KeyError instead of a key to create, which is what the
-// other verbs have always done. Set's creating default is correct and matches
-// `jq '.a.b = x'`, but it makes a typo'd path indistinguishable from an
-// intentional new key — exit 0, no output, nothing to notice (#164). The
-// error is the same type Delete/Rename/Append produce, so #163's available
-// keys and "did you mean" come along without a second message.
+// have is a *KeyError, as for Delete/Rename/Append, so a typo'd path fails
+// with available keys and "did you mean" instead of exiting 0 with a new key
+// (#163, #164).
 //
-// A separate function rather than an option, because the signature is what
-// cmd passes to runValueEdit as a value.
+// A separate function rather than an option, because cmd passes the
+// function itself to runValueEdit.
 func SetMustExist(doc *yaml.Node, segs []pathexpr.Segment, value *yaml.Node, ei *EditIndex) error {
 	return set(doc, segs, value, ei, true)
 }
@@ -586,23 +555,14 @@ type position struct {
 func (p position) node() *yaml.Node { return p.parent.Content[p.index] }
 
 // resolve walks doc along segs and reports where the final segment landed.
+// Delete, Append and Rename share it, so their kind checks, negative indexes
+// and bounds messages stay identical (#210);
+// TestResolutionFailsIdenticallyAcrossVerbs checks that. verb appears in the
+// wildcard refusal, the one message that names the caller.
 //
-// Delete, Append and Rename share it. They differ in what they do once a
-// path resolves, not in how it resolves, and three copies of this walk meant
-// the sequence and mapping kind checks, the negative-index normalization and
-// the bounds message existed in triplicate, where a fix could land in one
-// and miss the other two — Append's copy of the bounds check was the one no
-// unit test reached (#210). TestResolutionFailsIdenticallyAcrossVerbs is the
-// property this enforces.
-//
-// verb appears in the wildcard refusal, the one message here that names its
-// caller.
-//
-// set is deliberately not a caller. It creates missing keys and vivifies
-// nulls as it descends, so it resolves *and* mutates at every level rather
-// than only at the last; sharing this would mean threading a create flag
-// through every branch, which is the version of this change that reads worse
-// than the duplication it removes.
+// Set is not a caller: it creates missing keys and vivifies nulls as it
+// descends, mutating at every level rather than the last. It shares the
+// per-segment checks instead (seqIndex, expectMapping).
 func resolve(doc *yaml.Node, segs []pathexpr.Segment, ei *EditIndex, verb string) (position, error) {
 	if len(segs) == 0 {
 		// Unreachable from the three callers: each refuses the empty path
@@ -661,16 +621,12 @@ func resolve(doc *yaml.Node, segs []pathexpr.Segment, ei *EditIndex, verb string
 	return pos, nil
 }
 
-// Delete walks doc along segs and removes the mapping key or list element found
-// at the final segment.
-//
-// doc may be a DocumentNode or a bare value node. Wildcards are rejected, as is
-// the empty path. A segment that does not resolve (missing key, out-of-range
-// index) is an error — Delete does not silently no-op. Comments attached to the
-// removed node go away with it; comments on its siblings are untouched.
-// Removing a node whose YAML anchor (`&name`) is referenced elsewhere in the
-// document (an alias or merge key) is an ErrAnchored error instead of
-// silently leaving that alias dangling.
+// Delete walks doc, a DocumentNode or bare value node, along segs and removes
+// the mapping key or list element at the final segment. Wildcards and the
+// empty path are rejected, and a segment that doesn't resolve is an error,
+// never a silent no-op. The removed node's comments go with it; siblings'
+// stay. Removing a node whose anchor an alias or merge key uses is
+// ErrAnchored rather than a dangling alias.
 //
 // ei caches state across a batch of calls against the same doc (see
 // EditIndex); pass nil for a single, one-off edit.
@@ -699,17 +655,12 @@ func Delete(doc *yaml.Node, segs []pathexpr.Segment, ei *EditIndex) error {
 	return nil
 }
 
-// Append walks doc along segs to the node the path resolves to and adds value
-// as its last element.
-//
-// The target must already exist and be a sequence — appending into a mapping or
-// scalar, or through a missing key, is an error. Wildcards are rejected. The
-// empty path names the document itself, the only way to append to a
-// document whose root is already a sequence (an Ansible playbook, say) —
-// unlike Set, Delete and Rename, which still refuse it: appending extends a
-// sequence rather than replacing or removing anything, so it isn't the
-// destructive or ambiguous operation an empty path is for those. Comments on
-// the existing elements are untouched.
+// Append walks doc along segs and adds value as the last element of the
+// sequence found there. Appending into a mapping or scalar, or through a
+// missing key, is an error, and wildcards are rejected. Unlike Set, Delete
+// and Rename it accepts the empty path, the only way to append to a root
+// sequence (an Ansible playbook, say): extending a sequence replaces or
+// removes nothing. Existing elements' comments are untouched.
 //
 // ei caches state across a batch of calls against the same doc (see
 // EditIndex); pass nil for a single, one-off edit.
@@ -802,17 +753,14 @@ func Rename(doc *yaml.Node, segs []pathexpr.Segment, newKey string, ei *EditInde
 	return nil
 }
 
-// ParseValue decodes a value string into a node suitable for Set. The string is
-// parsed as YAML, so it may be a scalar ("8080", "true", "nginx:1.27"), a flow
-// or block collection ("{a: 1}", "[1, 2]", "k:\n  v: 1"), or empty (-> null).
-// When asString is true the value is taken verbatim as a !!str scalar.
+// ParseValue decodes a value string into a node for Set. The string is parsed
+// as YAML: a scalar ("8080", "true", "nginx:1.27"), a flow or block
+// collection ("{a: 1}", "k:\n  v: 1"), or empty (null). With asString it is
+// taken verbatim as a !!str scalar.
 //
-// A value whose first non-space character is '#' is rejected rather than
-// parsed: in YAML a '#' there always starts a comment, no matter what
-// follows it, so there is no unquoted spelling of a literal string like
-// "#ffffff" — silently parsing it as YAML would decode it to null instead
-// of erroring, discarding the value entirely. asString, or quoting the
-// value ("#ffffff"), says the '#' is meant literally.
+// A value starting with '#' (after spaces) is rejected: YAML reads it as a
+// comment, so "#ffffff" would silently decode to null. asString, or quoting
+// the value, says the '#' is literal.
 func ParseValue(s string, asString bool) (*yaml.Node, error) {
 	if asString {
 		return &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: s}, nil
@@ -845,16 +793,13 @@ func atSeg(segs []pathexpr.Segment, i int) string {
 const ambiguousKey = -2
 
 // findValueIndex returns the content index of the value of the key answering
-// to key in mapping m (see keyNames), -1 if there is none, or ambiguousKey if
-// two differently written keys do. Two keys written alike are not ambiguous,
-// and the *last* occurrence wins — matching how yaml.v4 decodes into a Go map,
-// and so how query.Run (and thus `get`) sees the mapping. A mapping should not
-// have them, but editing the first occurrence would silently target a key that
-// every reader treats as already shadowed.
+// to key in mapping m (see keyNames), -1 if none, or ambiguousKey if two
+// differently written keys do. Of keys written alike the last wins, as when
+// yaml.v4 decodes into a Go map and so as `get` sees it; editing the first
+// would target a key every reader treats as shadowed.
 //
-// With ei non-nil, m's key->index mapping is built once and cached, so repeated
-// lookups against the same mapping (a batch of ops from the same script, each
-// touching a different sibling key) don't each pay a fresh scan.
+// With ei non-nil, m's key->index lookup is built once and cached, so a
+// script's ops on sibling keys don't each scan m.
 func findValueIndex(ei *EditIndex, m *yaml.Node, key string) int {
 	var km map[string]int
 	if ei == nil {
@@ -930,16 +875,13 @@ func carryComments(old, next *yaml.Node) *yaml.Node {
 	return next
 }
 
-// anchorAliased reports whether doc contains an alias or merge key node
-// (Kind == yaml.AliasNode; a merge key's value is an alias too) whose Value
-// names the given anchor. Called before Set/Delete would discard a node that
-// carries that anchor, so an edit never leaves a dangling *alias behind.
+// anchorAliased reports whether an alias or merge key in doc names anchor (a
+// merge key's value is an AliasNode too). Set and Delete check it before
+// discarding a node with that anchor, so no edit leaves a dangling alias.
 //
-// With ei non-nil, doc's full set of live anchor references is walked once
-// (lazily, on first use) and kept as a reference count that Set/Delete/
-// Append update incrementally as they insert or discard subtrees — see
-// EditIndex's doc comment — instead of every call re-walking the whole
-// document.
+// With ei non-nil, doc's anchor references are counted once, on first use,
+// and Set/Delete/Append update the counts as they insert or discard subtrees
+// (see EditIndex).
 func anchorAliased(ei *EditIndex, doc *yaml.Node, anchor string) bool {
 	if anchor == "" || doc == nil {
 		return false

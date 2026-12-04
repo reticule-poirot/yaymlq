@@ -31,18 +31,15 @@ type diffLine struct {
 // bytes an uncapped search took a 200 KB file to 10 GB (#362).
 const maxDiffD = 4096
 
-// myersDiff computes an edit script turning a into b — add/delete only, no
-// substitutions — using Myers' O(ND) algorithm (D = the edit distance, not
-// len(a)*len(b)). That matters here: set/append/delete/rename usually change a
-// handful of lines in a document that itself might be large, and a naive O(N*M)
-// LCS table would be quadratic in the *document* size regardless of how small
-// the actual edit is.
+// myersDiff computes an add/delete edit script turning a into b with Myers'
+// O(ND) algorithm, D being the edit distance. An edit usually changes a few
+// lines of a possibly large document, and an O(N*M) LCS table would be
+// quadratic in the document size however small the edit.
 //
-// The script is the shortest one when D is within maxDiffD. Past that, the
-// lines between the common prefix and suffix are all deleted and then all
-// added: still a correct diff, just not a minimal one. Trimming the two ends
-// first keeps them out of the search and out of that rewritten block, and
-// doesn't change the length of the shortest script.
+// The script is shortest when D is within maxDiffD. Past that, the lines
+// between the common prefix and suffix are deleted and then added: correct,
+// just not minimal. Trimming both ends first keeps them out of the search and
+// out of that block, and doesn't change the shortest script's length.
 func myersDiff(a, b []string) []diffLine {
 	if len(a) == 0 && len(b) == 0 {
 		return nil
@@ -91,20 +88,16 @@ func diffMiddle(a, b []string) []diffLine {
 // 2 — d+1 values in all) to its position within round d's snapshot slice.
 func diagIdx(d, k int) int { return (k + d) / 2 }
 
-// myersTrace runs the forward greedy search over one working array v (sized by
-// maxDiffD, since no round reaches further, and mutated in place), and records,
-// once per round d, only the
-// d+1 diagonal endpoints v[k] for k in -d..d step 2 that round actually
-// touched — not a copy of the whole working array. myersBacktrack walks
-// this from the end to recover the actual edit script.
+// myersTrace runs the forward greedy search over one working array v, sized
+// by maxDiffD and mutated in place, and records per round d only the d+1
+// endpoints v[k], k in -d..d step 2, that the round touched. myersBacktrack
+// walks that record from the end to recover the edit script.
 //
-// That distinction is the whole memory story: snapshotting the full O(N+M)
-// array on every one of the up to D rounds costs O(D*(N+M)) — quadratic in
-// document size whenever a reformat (a different --indent, say) pushes D
-// close to N+M, gigabytes on an ordinary-sized file. Recording only each
-// round's own d+1 values costs sum(d+1 for d in 0..D) = O(D²) instead,
-// matching the package doc's O(N+D²) complexity claim. maxDiffD is what keeps
-// that D² affordable: ok is false when the search reached it without finishing.
+// Snapshotting all of v each round would cost O(D*(N+M)), quadratic in the
+// document when a reformat (a different --indent) pushes D near N+M:
+// gigabytes on an ordinary file. Recording d+1 values per round costs O(D²),
+// matching the package's O(N+D²) claim, and maxDiffD keeps D² affordable: ok
+// is false when the search reached it without finishing.
 func myersTrace(a, b []string) (trace [][]int, ok bool) {
 	n, m := len(a), len(b)
 	var v [2*maxDiffD + 1]int
@@ -192,21 +185,14 @@ func myersBacktrack(a, b []string, trace [][]int) []diffLine {
 	return out
 }
 
-// splitTrailingNewlineChange makes a change to only the trailing-newline
-// status visible in the edit script, even when it's otherwise a no-op.
+// splitTrailingNewlineChange makes a change only to the trailing newline
+// visible in the edit script. myersDiff compares line text, so when the last
+// lines match its last op is opSame whatever aNL and bNL say, and adding a
+// missing final newline would diff as no change while the write changes the
+// file. Splitting that opSame into an opDel+opAdd pair of the same text shows
+// it the way `diff -u` does.
 //
-// myersDiff compares line *text* only, so when a's and b's last lines are
-// textually equal, its last op is opSame regardless of aNL/bNL — a source
-// missing its final newline that gets one added by the encoder (a's and b's
-// lines are otherwise identical) would diff as "no change" even though the
-// write does change the file's bytes. Splitting that trailing opSame into a
-// same-text opDel+opAdd pair makes the two sides' differing newline status
-// visible, the same way `diff -u` itself renders a newline-only change: as
-// a remove-and-reinsert of the one line whose bytes differ.
-//
-// When aNL and bNL already agree, or the last two lines already differ in
-// text (last op isn't opSame — genuinely different content, not just a
-// newline), there's nothing to do.
+// Nothing changes when aNL and bNL agree or the last op isn't opSame.
 func splitTrailingNewlineChange(ops []diffLine, aNL, bNL bool) []diffLine {
 	if aNL == bNL || len(ops) == 0 {
 		return ops
