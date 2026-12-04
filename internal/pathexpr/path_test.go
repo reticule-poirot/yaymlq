@@ -19,6 +19,7 @@ func TestParse(t *testing.T) {
 		{"a.b", []pathexpr.Segment{{Key: "a"}, {Key: "b"}}},
 		{".a.b", []pathexpr.Segment{{Key: "a"}, {Key: "b"}}},
 		{"a[0].b", []pathexpr.Segment{{Key: "a"}, {Index: 0, IsIndex: true}, {Key: "b"}}},
+		{"a[0]b", []pathexpr.Segment{{Key: "a"}, {Index: 0, IsIndex: true}, {Key: "b"}}},
 		{"a.2", []pathexpr.Segment{{Key: "a"}, {Index: 2, IsIndex: true}}},
 		{"a[-1]", []pathexpr.Segment{{Key: "a"}, {Index: -1, IsIndex: true}}},
 		{"a.*.b", []pathexpr.Segment{{Key: "a"}, {IsWildcard: true}, {Key: "b"}}},
@@ -249,6 +250,15 @@ func TestParseUnknownEscapeIsASyntaxError(t *testing.T) {
 		if !errors.As(err, &se) {
 			t.Errorf("Parse(%q): got %v, want a *pathexpr.SyntaxError", expr, err)
 		}
+	}
+}
+
+// TestParseUnknownEscapeNamesIt: the message quotes the escape as written,
+// not a neighbouring character.
+func TestParseUnknownEscapeNamesIt(t *testing.T) {
+	_, err := pathexpr.Parse(`"a\q"`)
+	if err == nil || !strings.Contains(err.Error(), `unknown escape "\q"`) {
+		t.Errorf(`got %v, want the escape "\q" named`, err)
 	}
 }
 

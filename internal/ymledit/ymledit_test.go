@@ -92,6 +92,7 @@ func TestSetErrors(t *testing.T) {
 		"wildcard":        ".a.*",
 		"index into map":  ".a[0]",
 		"index out range": ".list[9]",
+		"index at length": ".list[2]",
 		"whole doc":       "",
 	}
 	for name, expr := range cases {
@@ -254,6 +255,66 @@ func TestSetRefusesToOverwriteAliasedAnchorBySequenceIndex(t *testing.T) {
 	_ = enc.Close()
 	if !strings.Contains(buf.String(), "&d") || !strings.Contains(buf.String(), "*d") {
 		t.Fatalf("anchor/alias lost despite the refused edit:\n%s", buf.String())
+	}
+}
+
+// TestSetCarriesOnlyMissingComments: a replaced value hands its comments to
+// the new one only where the new one has none of its own.
+func TestSetCarriesOnlyMissingComments(t *testing.T) {
+	for _, tc := range []struct {
+		name, head, foot   string
+		wantHead, wantFoot string
+	}{
+		{"new value has none", "", "", "# old head", "# old foot"},
+		{"new value has its own", "# new head", "# new foot", "# new head", "# new foot"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var doc yaml.Node
+			if err := yaml.Unmarshal([]byte("a: 1\n"), &doc); err != nil {
+				t.Fatal(err)
+			}
+			old := doc.Content[0].Content[1]
+			old.HeadComment, old.FootComment = "# old head", "# old foot"
+			next := &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!int", Value: "2", HeadComment: tc.head, FootComment: tc.foot}
+			if err := ymledit.Set(&doc, []pathexpr.Segment{{Key: "a"}}, next, nil); err != nil {
+				t.Fatal(err)
+			}
+			got := doc.Content[0].Content[1]
+			if got.HeadComment != tc.wantHead || got.FootComment != tc.wantFoot {
+				t.Errorf("got head %q, foot %q, want %q, %q", got.HeadComment, got.FootComment, tc.wantHead, tc.wantFoot)
+			}
+		})
+	}
+}
+
+// TestAnchorRefsFollowEdits: with a shared EditIndex, the anchor-reference
+// counts must follow each edit that removes or inserts an alias, so an edit to
+// the anchor is refused exactly while an alias to it is live.
+func TestAnchorRefsFollowEdits(t *testing.T) {
+	for _, shared := range []bool{false, true} {
+		var doc yaml.Node
+		if err := yaml.Unmarshal([]byte("base: &a 1\nref: *a\n"), &doc); err != nil {
+			t.Fatal(err)
+		}
+		var ei *ymledit.EditIndex
+		if shared {
+			ei = &ymledit.EditIndex{}
+		}
+		anchored := doc.Content[0].Content[1]
+		scalar := func() *yaml.Node { return &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!int", Value: "5"} }
+		alias := func() *yaml.Node { return &yaml.Node{Kind: yaml.AliasNode, Value: "a", Alias: anchored} }
+		check := func(what, key string, v *yaml.Node, want error) {
+			t.Helper()
+			if err := ymledit.Set(&doc, []pathexpr.Segment{{Key: key}}, v, ei); !errors.Is(err, want) {
+				t.Errorf("shared=%v: %s: got %v, want %v", shared, what, err, want)
+			}
+		}
+		check("overwrite base while ref aliases it", "base", scalar(), ymledit.ErrAnchored)
+		check("replace the alias ref", "ref", scalar(), nil)
+		check("insert a new alias", "new", alias(), nil)
+		check("overwrite base while new aliases it", "base", scalar(), ymledit.ErrAnchored)
+		check("replace the alias new", "new", scalar(), nil)
+		check("overwrite base with no alias left", "base", scalar(), nil)
 	}
 }
 
@@ -427,6 +488,7 @@ func TestDeleteErrors(t *testing.T) {
 	}{
 		{"missing key", ".a.nope", "no such key"},
 		{"index out of range", ".list[9]", "index 9 out of range"},
+		{"index at the length", ".list[2]", "index 2 out of range"},
 		{"index into map", ".a[0]", "expected a list, got mapping"},
 		{"key into list", ".list.x", "expected a mapping, got list"},
 		{"descend into scalar", ".scalar.child", "expected a mapping, got scalar"},
@@ -549,6 +611,7 @@ func TestAppendErrors(t *testing.T) {
 		{"into scalar", ".scalar", "expected a list to append to, got scalar"},
 		{"missing key", ".nope", "no such key"},
 		{"index out of range", ".list[9]", "index 9 out of range"},
+		{"index at the length", ".list[2]", "index 2 out of range"},
 		{"wildcard", ".list.*", "wildcards cannot be used with append"},
 		{"empty path, mapping root", "", "expected a list to append to, got mapping"},
 	}

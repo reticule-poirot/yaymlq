@@ -102,3 +102,17 @@ func TestMergedFromStopsOnADepthLimit(t *testing.T) {
 	}()
 	<-done
 }
+
+// TestSetOverridesAMergedKeyOnlyUnderItsSpelling: a new key beside a merged
+// one overrides it only when written the same; `1` beside a merged `1.0`
+// would be a second key, so it is refused.
+func TestSetOverridesAMergedKeyOnlyUnderItsSpelling(t *testing.T) {
+	doc := mustNode(t, "base: &base\n  x: 1\n  1.0: a\none:\n  <<: *base\n")
+	val := func() *yaml.Node { return &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!int", Value: "2"} }
+	if err := Set(doc, []pathexpr.Segment{{Key: "one"}, {Key: "x"}}, val(), nil); err != nil {
+		t.Errorf("got %v, want .one.x set beside the merged x", err)
+	}
+	if err := Set(doc, []pathexpr.Segment{{Key: "one"}, {Key: "1"}}, val(), nil); !errors.Is(err, ErrMergedKey) {
+		t.Errorf("got %v, want ErrMergedKey for 1 beside a merged 1.0", err)
+	}
+}
