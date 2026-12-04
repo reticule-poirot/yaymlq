@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -145,7 +146,7 @@ func myersBacktrack(a, b []string, trace [][]int) []diffLine {
 	x, y := n, m
 	var rev []diffLine
 
-	for d := len(trace) - 1; d >= 0; d-- {
+	for d := range slices.Backward(trace) {
 		k := x - y
 
 		var prevX, prevY int

@@ -13,6 +13,7 @@ linters:
     - govet
     - ineffassign
     - misspell
+    - modernize
     - nilerr
     - prealloc
     - revive
@@ -23,6 +24,8 @@ linters:
     - usestdlibvars
     - whitespace
   settings:
+    staticcheck:
+      checks: ["all"]
     forbidigo:
       forbid:
         - pattern: ^yaml\.NewDecoder$

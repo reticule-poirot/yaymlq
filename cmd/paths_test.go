@@ -50,7 +50,7 @@ func TestGetPathsRoundTripsIntoApply(t *testing.T) {
 	}
 
 	var script strings.Builder
-	for _, p := range strings.Fields(listed) {
+	for p := range strings.FieldsSeq(listed) {
 		fmt.Fprintf(&script, "set %s = \"1.27\"\n", p)
 	}
 	f := writeScript(t, t.TempDir(), script.String())
@@ -191,7 +191,7 @@ func TestPathsRoundTripSurvivesASeparatorInAKey(t *testing.T) {
 	}
 
 	var script strings.Builder
-	for _, line := range strings.Split(strings.TrimSpace(listed), "\n") {
+	for line := range strings.SplitSeq(strings.TrimSpace(listed), "\n") {
 		fmt.Fprintf(&script, "set %s = new\n", line)
 	}
 	f := writeScript(t, t.TempDir(), script.String())
@@ -364,7 +364,7 @@ func TestPathsJSONIsOneCompactObjectPerLine(t *testing.T) {
 	if err != nil {
 		t.Fatalf("execute: %v", err)
 	}
-	for _, line := range strings.Split(strings.TrimSpace(got), "\n") {
+	for line := range strings.SplitSeq(strings.TrimSpace(got), "\n") {
 		if !strings.HasPrefix(line, `{"doc":`) || !strings.HasSuffix(line, "}") {
 			t.Errorf("line is not one compact object: %q", line)
 		}

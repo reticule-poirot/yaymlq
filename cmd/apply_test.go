@@ -231,7 +231,7 @@ func TestApplyExitCodeForOversizedLineIsIO(t *testing.T) {
 // op right when the shared EditIndex is involved.
 func TestApplyManySetsOnSameMapping(t *testing.T) {
 	var script strings.Builder
-	for i := 0; i < 500; i++ {
+	for i := range 500 {
 		fmt.Fprintf(&script, "set .k%d = %d\n", i, i+1)
 	}
 	f := writeScript(t, t.TempDir(), script.String())
@@ -240,7 +240,7 @@ func TestApplyManySetsOnSameMapping(t *testing.T) {
 	if err != nil {
 		t.Fatalf("execute: %v", err)
 	}
-	for i := 0; i < 500; i++ {
+	for i := range 500 {
 		want := fmt.Sprintf("k%d: %d", i, i+1)
 		if !strings.Contains(got, want) {
 			t.Fatalf("missing or wrong %q in output", want)
@@ -404,7 +404,7 @@ func TestPathsJSONIntoApplyClosesTheLoop(t *testing.T) {
 	}
 
 	var script strings.Builder
-	for _, line := range strings.Split(strings.TrimSpace(listed), "\n") {
+	for line := range strings.SplitSeq(strings.TrimSpace(listed), "\n") {
 		var p struct {
 			Doc  int    `json:"doc"`
 			Path string `json:"path"`

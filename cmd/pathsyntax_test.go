@@ -40,7 +40,7 @@ func readmePathSyntax(t *testing.T) []string {
 	}
 	var out []string
 	inTable := false
-	for _, line := range strings.Split(string(src), "\n") {
+	for line := range strings.SplitSeq(string(src), "\n") {
 		switch {
 		case strings.HasPrefix(line, "### Path syntax"):
 			inTable = true
@@ -79,13 +79,13 @@ func helpPathSyntax(t *testing.T) []string {
 	}
 	block, _, _ = strings.Cut(block, "\n\n")
 	var out []string
-	for _, line := range strings.Split(block, "\n") {
+	for line := range strings.SplitSeq(block, "\n") {
 		line = strings.TrimSpace(line)
 		if line == "" {
 			continue
 		}
 		spellings := columnBreak.Split(line, 2)[0]
-		for _, s := range strings.Split(spellings, ", ") {
+		for s := range strings.SplitSeq(spellings, ", ") {
 			out = append(out, strings.TrimSpace(s))
 		}
 	}

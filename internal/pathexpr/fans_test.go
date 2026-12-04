@@ -82,7 +82,7 @@ func TestEverySegmentKindIsClassifiedAsFanningOrNot(t *testing.T) {
 		}
 	}
 
-	st := reflect.TypeOf(pathexpr.Segment{})
+	st := reflect.TypeFor[pathexpr.Segment]()
 	for i := range st.NumField() {
 		f := st.Field(i)
 		if f.Type.Kind() != reflect.Bool {

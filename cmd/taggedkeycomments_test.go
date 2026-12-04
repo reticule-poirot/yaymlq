@@ -61,7 +61,7 @@ func TestEditKeepsADocumentParseableWithATokenOnItsOwnLine(t *testing.T) {
 			if _, err := execute(t, got, "-o", "json", "."); err != nil {
 				t.Fatalf("the edited document no longer parses: %v\n%q", err, got)
 			}
-			for _, line := range strings.Split(got, "\n") {
+			for line := range strings.SplitSeq(got, "\n") {
 				trimmed := strings.TrimSpace(line)
 				if trimmed == "" || strings.HasPrefix(trimmed, "#") {
 					continue

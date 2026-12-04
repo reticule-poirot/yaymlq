@@ -76,7 +76,7 @@ func TestEditBlankLinesHaveNoTrailingWhitespace(t *testing.T) {
 	if err != nil {
 		t.Fatalf("execute: %v", err)
 	}
-	for _, line := range strings.Split(got, "\n") {
+	for line := range strings.SplitSeq(got, "\n") {
 		if line != "" && strings.TrimSpace(line) == "" {
 			t.Fatalf("blank line has trailing whitespace %q in:\n%s", line, got)
 		}

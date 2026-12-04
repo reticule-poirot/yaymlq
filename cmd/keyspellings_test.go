@@ -264,7 +264,7 @@ func TestNoPrintedPathAddsAKey(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%q: --paths: %v", in, err)
 		}
-		for _, p := range strings.Fields(before) {
+		for p := range strings.FieldsSeq(before) {
 			if p == "." {
 				continue
 			}

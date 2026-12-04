@@ -55,7 +55,7 @@ func TestDescendPathsFeedApply(t *testing.T) {
 		t.Fatalf("paths = %q, want %q", listing, want)
 	}
 	var script strings.Builder
-	for _, p := range strings.Fields(listing) {
+	for p := range strings.FieldsSeq(listing) {
 		script.WriteString("set " + p + " = pinned\n")
 	}
 	s := writeScript(t, dir, script.String())

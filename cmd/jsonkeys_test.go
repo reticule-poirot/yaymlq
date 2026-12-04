@@ -99,7 +99,7 @@ func TestPathsRoundTripUnderJSONOutput(t *testing.T) {
 		t.Fatal(err)
 	}
 	seen := 0
-	for _, p := range strings.Split(out, "\n") {
+	for p := range strings.SplitSeq(out, "\n") {
 		if p == "" || strings.HasPrefix(p, "note:") {
 			continue
 		}
@@ -169,7 +169,7 @@ func TestJSONRefusesKeysThatStringifyAlike(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			for i := 0; i < 10; i++ {
+			for i := range 10 {
 				out, err := execute(t, tc.doc, "-o", "json", tc.query)
 				if code := exitCode(err, io.Discard); code != 3 {
 					t.Fatalf("run %d: exit %d, want 3 (usage); output %s", i, code, out)

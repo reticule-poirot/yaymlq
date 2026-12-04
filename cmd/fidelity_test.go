@@ -195,7 +195,7 @@ func commentTexts(t *testing.T, src []byte) string {
 	var walk func(n *yaml.Node)
 	walk = func(n *yaml.Node) {
 		for _, c := range []string{n.HeadComment, n.LineComment, n.FootComment} {
-			for _, l := range strings.Split(c, "\n") {
+			for l := range strings.SplitSeq(c, "\n") {
 				if l = strings.TrimSpace(l); l != "" {
 					out = append(out, l)
 				}
