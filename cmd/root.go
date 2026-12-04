@@ -8,7 +8,6 @@ import (
 	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
 	"github.com/reticule-poirot/yaymlq/internal/query"
 	"github.com/spf13/cobra"
-	"go.yaml.in/yaml/v4"
 )
 
 // version is overridden at build time via -ldflags.
@@ -174,11 +173,11 @@ func runRead(c *cobra.Command, opts *readOpts, args []string, transform func(any
 		policy:    policy,
 		misses:    readMisses(policy, *opts),
 	}
-	docs, roots, targets, err := readDocs(input, c.ErrOrStderr(), *opts)
+	in, err := readDocs(input, c.ErrOrStderr(), *opts)
 	if err != nil {
 		return err
 	}
-	r.docs, r.roots = docs, roots
+	r.decodedDocs = in
 
 	// A path is per-document, and text mode has nowhere to say which one, so
 	// a multi-document listing is ambiguous — identical paths from different
@@ -193,7 +192,7 @@ func runRead(c *cobra.Command, opts *readOpts, args []string, transform func(any
 	if !opts.quiet {
 		r.rw = &resultWriter{out: c.OutOrStdout(), format: opts.output, print0: opts.print0}
 	}
-	for _, i := range targets {
+	for _, i := range r.targets {
 		if err := r.doc(i); err != nil {
 			return err
 		}
@@ -205,14 +204,13 @@ func runRead(c *cobra.Command, opts *readOpts, args []string, transform func(any
 // input decoded: what to query and how, the decoded stream, and what has
 // been found so far. rw is nil under -q, which prints nothing.
 type readRun struct {
+	decodedDocs
 	c         *cobra.Command
 	opts      *readOpts
 	expr      string
 	transform func(any) ([]any, error)
 	policy    missPolicy
 	misses    docMisses
-	docs      []any
-	roots     []*yaml.Node
 	rw        *resultWriter
 	warn      tagWarnings
 }
