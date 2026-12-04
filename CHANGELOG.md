@@ -13,6 +13,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   is close to a command, such as `vaildate`, ends with `did you mean the
   "validate" command?`. Closes #445.
 
+### Changed
+
+- `set` keeps a quoted scalar's quotes when the new value is a plain string:
+  `'postgres:16'` becomes `'postgres:17'`, not `postgres:17`. Closes #446.
+
 ### Fixed
 
 - Help shows bool flags without `[=true|false]`, as before v0.27.2, and the

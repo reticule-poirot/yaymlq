@@ -131,10 +131,10 @@ func TestSpliceKeepsEveryOtherByte(t *testing.T) {
 			want: "a: 9 # one\nb: 2\n",
 		},
 		{
-			name: "set replaces a quoted value with the encoder's spelling",
+			name: "set keeps a quoted value's quotes",
 			src:  "a: 'x'\nb: \"y\"\n",
 			args: []string{"set", ".b", "z"},
-			want: "a: 'x'\nb: z\n",
+			want: "a: 'x'\nb: \"z\"\n",
 		},
 		{
 			name: "set keeps a tag and anchor elsewhere",
@@ -281,13 +281,13 @@ func TestSpliceWidenedSpans(t *testing.T) {
 			name: "multi-line double-quoted value",
 			src:  "a: \"one\n  two\" # c\nb: 1\n",
 			verb: "set", expr: ".a", value: "x",
-			want: "a: x # c\nb: 1\n",
+			want: "a: \"x\" # c\nb: 1\n",
 		},
 		{
 			name: "multi-line single-quoted value",
 			src:  "a: 'one\n\n  two'\nb: 1\n",
 			verb: "set", expr: ".a", value: "x",
-			want: "a: x\nb: 1\n",
+			want: "a: 'x'\nb: 1\n",
 		},
 		{
 			name: "delete a lone-dash item mid-sequence",
