@@ -63,6 +63,21 @@ Branch name prefixes: `feat/`, `fix/`, `docs/`, `test/`, `ci/`, `refactor/`,
 - Add an entry to the `[Unreleased]` section of [CHANGELOG.md](CHANGELOG.md),
   with no version number.
 
+## Releasing
+
+1. Open a PR that only cuts the CHANGELOG: rename `[Unreleased]` to
+   `[X.Y.Z] - YYYY-MM-DD`, add a fresh `[Unreleased]`, update the compare
+   links. Pick X.Y.Z by SemVer.
+2. After it merges, on an up-to-date `main`: `git tag -s vX.Y.Z -m vX.Y.Z`,
+   check it with `git tag -v vX.Y.Z`, then `git push origin vX.Y.Z`. Only the
+   repository owner can create, move or delete tags; a tag ruleset refuses
+   anyone else. Signing needs an SSH key in git config (`gpg.format ssh`,
+   `user.signingkey`) whose public key is in `.github/allowed_signers` and is
+   added on GitHub as a signing key.
+3. The Release workflow publishes the GitHub release with the CHANGELOG
+   section as notes. It refuses a tag that isn't signed by a key in
+   `.github/allowed_signers` or isn't on `main`.
+
 ## Dependencies
 
 Standard library plus `spf13/cobra` and `go.yaml.in/yaml/v4` only — plus
