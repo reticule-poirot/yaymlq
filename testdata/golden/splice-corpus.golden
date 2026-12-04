@@ -1,0 +1,1278 @@
+anchors.yaml doc 0: set .spliceNew "x" -> spliced
+anchors.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+anchors.yaml doc 0: delete nop "" -> spliced
+anchors.yaml doc 0: set nop "replaced" -> spliced
+anchors.yaml doc 0: rename nop "renamed" -> spliced
+anchors.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+anchors.yaml doc 0: delete anchored "" -> refused
+anchors.yaml doc 0: set anchored "replaced" -> refused
+anchors.yaml doc 0: rename anchored "renamed" -> spliced
+anchors.yaml doc 0: set anchored.spliceNew "x" -> spliced
+anchors.yaml doc 0: set anchored.spliceNew.deeper "- 1\n- 2" -> spliced
+anchors.yaml doc 0: delete anchored.a "" -> re-rendered at flow
+anchors.yaml doc 0: set anchored.a "replaced" -> re-rendered at flow
+anchors.yaml doc 0: rename anchored.a "renamed" -> re-rendered at flow
+anchors.yaml doc 0: set anchored.a "p: 1\nq: [2]" -> re-rendered at flow
+anchors.yaml doc 0: delete alias "" -> spliced
+anchors.yaml doc 0: set alias "replaced" -> spliced
+anchors.yaml doc 0: rename alias "renamed" -> spliced
+anchors.yaml doc 0: delete tagged "" -> spliced
+anchors.yaml doc 0: set tagged "replaced" -> spliced
+anchors.yaml doc 0: rename tagged "renamed" -> spliced
+anchors.yaml doc 0: append tagged "x" -> spliced
+anchors.yaml doc 0: append tagged "k: v" -> spliced
+anchors.yaml doc 0: delete tagged[0] "" -> re-rendered at flow
+anchors.yaml doc 0: set tagged[0] "replaced" -> re-rendered at flow
+anchors.yaml doc 0: set tagged[0] "p: 1\nq: [2]" -> re-rendered at flow
+anchors.yaml doc 0: delete tagged[1] "" -> re-rendered at flow
+anchors.yaml doc 0: set tagged[1] "replaced" -> re-rendered at flow
+anchors.yaml doc 0: set tagged[1] "p: 1\nq: [2]" -> re-rendered at flow
+blank-runs.yaml doc 0: set .spliceNew "x" -> spliced
+blank-runs.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+blank-runs.yaml doc 0: delete nop "" -> spliced
+blank-runs.yaml doc 0: set nop "replaced" -> spliced
+blank-runs.yaml doc 0: rename nop "renamed" -> spliced
+blank-runs.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+blank-runs.yaml doc 0: delete first "" -> spliced
+blank-runs.yaml doc 0: set first "replaced" -> spliced
+blank-runs.yaml doc 0: rename first "renamed" -> spliced
+blank-runs.yaml doc 0: set first "p: 1\nq: [2]" -> spliced
+blank-runs.yaml doc 0: delete second "" -> spliced
+blank-runs.yaml doc 0: set second "replaced" -> spliced
+blank-runs.yaml doc 0: rename second "renamed" -> spliced
+blank-runs.yaml doc 0: set second "p: 1\nq: [2]" -> spliced
+blank-separated-seq.yaml doc 0: set .spliceNew "x" -> spliced
+blank-separated-seq.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+blank-separated-seq.yaml doc 0: delete nop "" -> spliced
+blank-separated-seq.yaml doc 0: set nop "replaced" -> spliced
+blank-separated-seq.yaml doc 0: rename nop "renamed" -> spliced
+blank-separated-seq.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+blank-separated-seq.yaml doc 0: delete updates "" -> spliced
+blank-separated-seq.yaml doc 0: set updates "replaced" -> spliced
+blank-separated-seq.yaml doc 0: rename updates "renamed" -> spliced
+blank-separated-seq.yaml doc 0: append updates "x" -> spliced
+blank-separated-seq.yaml doc 0: append updates "k: v" -> spliced
+blank-separated-seq.yaml doc 0: delete updates[0] "" -> spliced
+blank-separated-seq.yaml doc 0: set updates[0] "replaced" -> spliced
+blank-separated-seq.yaml doc 0: set updates[0].spliceNew "x" -> spliced
+blank-separated-seq.yaml doc 0: set updates[0].spliceNew.deeper "- 1\n- 2" -> spliced
+blank-separated-seq.yaml doc 0: delete updates[0].package-ecosystem "" -> spliced
+blank-separated-seq.yaml doc 0: set updates[0].package-ecosystem "replaced" -> spliced
+blank-separated-seq.yaml doc 0: rename updates[0].package-ecosystem "renamed" -> spliced
+blank-separated-seq.yaml doc 0: set updates[0].package-ecosystem "p: 1\nq: [2]" -> spliced
+blank-separated-seq.yaml doc 0: delete updates[0].directory "" -> spliced
+blank-separated-seq.yaml doc 0: set updates[0].directory "replaced" -> spliced
+blank-separated-seq.yaml doc 0: rename updates[0].directory "renamed" -> spliced
+blank-separated-seq.yaml doc 0: set updates[0].directory "p: 1\nq: [2]" -> spliced
+blank-separated-seq.yaml doc 0: delete updates[1] "" -> spliced
+blank-separated-seq.yaml doc 0: set updates[1] "replaced" -> spliced
+blank-separated-seq.yaml doc 0: set updates[1].spliceNew "x" -> spliced
+blank-separated-seq.yaml doc 0: set updates[1].spliceNew.deeper "- 1\n- 2" -> spliced
+blank-separated-seq.yaml doc 0: delete updates[1].package-ecosystem "" -> spliced
+blank-separated-seq.yaml doc 0: set updates[1].package-ecosystem "replaced" -> spliced
+blank-separated-seq.yaml doc 0: rename updates[1].package-ecosystem "renamed" -> spliced
+blank-separated-seq.yaml doc 0: set updates[1].package-ecosystem "p: 1\nq: [2]" -> spliced
+blank-separated-seq.yaml doc 0: delete updates[1].directory "" -> spliced
+blank-separated-seq.yaml doc 0: set updates[1].directory "replaced" -> spliced
+blank-separated-seq.yaml doc 0: rename updates[1].directory "renamed" -> spliced
+blank-separated-seq.yaml doc 0: set updates[1].directory "p: 1\nq: [2]" -> spliced
+blank-separated-seq.yaml doc 0: delete jobs "" -> spliced
+blank-separated-seq.yaml doc 0: set jobs "replaced" -> spliced
+blank-separated-seq.yaml doc 0: rename jobs "renamed" -> spliced
+blank-separated-seq.yaml doc 0: set jobs.spliceNew "x" -> spliced
+blank-separated-seq.yaml doc 0: set jobs.spliceNew.deeper "- 1\n- 2" -> spliced
+blank-separated-seq.yaml doc 0: delete jobs.build "" -> spliced
+blank-separated-seq.yaml doc 0: set jobs.build "replaced" -> spliced
+blank-separated-seq.yaml doc 0: rename jobs.build "renamed" -> spliced
+blank-separated-seq.yaml doc 0: set jobs.build.spliceNew "x" -> spliced
+blank-separated-seq.yaml doc 0: set jobs.build.spliceNew.deeper "- 1\n- 2" -> spliced
+blank-separated-seq.yaml doc 0: delete jobs.build.steps "" -> spliced
+blank-separated-seq.yaml doc 0: set jobs.build.steps "replaced" -> spliced
+blank-separated-seq.yaml doc 0: rename jobs.build.steps "renamed" -> spliced
+blank-separated-seq.yaml doc 0: append jobs.build.steps "x" -> spliced
+blank-separated-seq.yaml doc 0: append jobs.build.steps "k: v" -> spliced
+blank-separated-seq.yaml doc 0: delete jobs.build.steps[0] "" -> spliced
+blank-separated-seq.yaml doc 0: set jobs.build.steps[0] "replaced" -> spliced
+blank-separated-seq.yaml doc 0: set jobs.build.steps[0].spliceNew "x" -> spliced
+blank-separated-seq.yaml doc 0: set jobs.build.steps[0].spliceNew.deeper "- 1\n- 2" -> spliced
+blank-separated-seq.yaml doc 0: delete jobs.build.steps[0].uses "" -> re-rendered at block
+blank-separated-seq.yaml doc 0: set jobs.build.steps[0].uses "replaced" -> spliced
+blank-separated-seq.yaml doc 0: rename jobs.build.steps[0].uses "renamed" -> spliced
+blank-separated-seq.yaml doc 0: set jobs.build.steps[0].uses "p: 1\nq: [2]" -> spliced
+blank-separated-seq.yaml doc 0: delete jobs.build.steps[1] "" -> spliced
+blank-separated-seq.yaml doc 0: set jobs.build.steps[1] "replaced" -> spliced
+blank-separated-seq.yaml doc 0: set jobs.build.steps[1].spliceNew "x" -> spliced
+blank-separated-seq.yaml doc 0: set jobs.build.steps[1].spliceNew.deeper "- 1\n- 2" -> spliced
+blank-separated-seq.yaml doc 0: delete jobs.build.steps[1].run "" -> spliced
+blank-separated-seq.yaml doc 0: set jobs.build.steps[1].run "replaced" -> spliced
+blank-separated-seq.yaml doc 0: rename jobs.build.steps[1].run "renamed" -> spliced
+blank-separated-seq.yaml doc 0: set jobs.build.steps[1].run "p: 1\nq: [2]" -> spliced
+blank-separated-seq.yaml doc 0: delete jobs.build.steps[1].env "" -> spliced
+blank-separated-seq.yaml doc 0: set jobs.build.steps[1].env "replaced" -> spliced
+blank-separated-seq.yaml doc 0: rename jobs.build.steps[1].env "renamed" -> spliced
+blank-separated-seq.yaml doc 0: set jobs.build.steps[1].env.spliceNew "x" -> spliced
+blank-separated-seq.yaml doc 0: set jobs.build.steps[1].env.spliceNew.deeper "- 1\n- 2" -> spliced
+blank-separated-seq.yaml doc 0: delete jobs.build.steps[1].env.CGO_ENABLED "" -> spliced
+blank-separated-seq.yaml doc 0: set jobs.build.steps[1].env.CGO_ENABLED "replaced" -> spliced
+blank-separated-seq.yaml doc 0: rename jobs.build.steps[1].env.CGO_ENABLED "renamed" -> spliced
+blank-separated-seq.yaml doc 0: set jobs.build.steps[1].env.CGO_ENABLED "p: 1\nq: [2]" -> spliced
+blank-separated-seq.yaml doc 0: delete matrix "" -> spliced
+blank-separated-seq.yaml doc 0: set matrix "replaced" -> spliced
+blank-separated-seq.yaml doc 0: rename matrix "renamed" -> spliced
+blank-separated-seq.yaml doc 0: append matrix "x" -> spliced
+blank-separated-seq.yaml doc 0: append matrix "k: v" -> spliced
+blank-separated-seq.yaml doc 0: delete matrix[0] "" -> spliced
+blank-separated-seq.yaml doc 0: set matrix[0] "replaced" -> spliced
+blank-separated-seq.yaml doc 0: append matrix[0] "x" -> re-rendered at block
+blank-separated-seq.yaml doc 0: append matrix[0] "k: v" -> re-rendered at block
+blank-separated-seq.yaml doc 0: delete matrix[0][0] "" -> re-rendered at block
+blank-separated-seq.yaml doc 0: set matrix[0][0] "replaced" -> spliced
+blank-separated-seq.yaml doc 0: set matrix[0][0] "p: 1\nq: [2]" -> spliced
+blank-separated-seq.yaml doc 0: delete matrix[1] "" -> spliced
+blank-separated-seq.yaml doc 0: set matrix[1] "replaced" -> spliced
+blank-separated-seq.yaml doc 0: append matrix[1] "x" -> re-rendered at block
+blank-separated-seq.yaml doc 0: append matrix[1] "k: v" -> re-rendered at block
+blank-separated-seq.yaml doc 0: delete matrix[1][0] "" -> re-rendered at block
+blank-separated-seq.yaml doc 0: set matrix[1][0] "replaced" -> spliced
+blank-separated-seq.yaml doc 0: set matrix[1][0] "p: 1\nq: [2]" -> spliced
+block-body-structure.yaml doc 0: set .spliceNew "x" -> spliced
+block-body-structure.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+block-body-structure.yaml doc 0: delete nop "" -> re-rendered at doc
+block-body-structure.yaml doc 0: set nop "replaced" -> spliced
+block-body-structure.yaml doc 0: rename nop "renamed" -> spliced
+block-body-structure.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+block-body-structure.yaml doc 1: set .spliceNew "x" -> spliced
+block-body-structure.yaml doc 1: set .spliceNew.deeper "- 1\n- 2" -> spliced
+block-body-structure.yaml doc 1: delete nop "" -> spliced
+block-body-structure.yaml doc 1: set nop "replaced" -> spliced
+block-body-structure.yaml doc 1: rename nop "renamed" -> spliced
+block-body-structure.yaml doc 1: set nop "p: 1\nq: [2]" -> spliced
+block-body-structure.yaml doc 1: delete outer "" -> spliced
+block-body-structure.yaml doc 1: set outer "replaced" -> spliced
+block-body-structure.yaml doc 1: rename outer "renamed" -> spliced
+block-body-structure.yaml doc 1: set outer.spliceNew "x" -> spliced
+block-body-structure.yaml doc 1: set outer.spliceNew.deeper "- 1\n- 2" -> spliced
+block-body-structure.yaml doc 1: delete outer.script "" -> spliced
+block-body-structure.yaml doc 1: set outer.script "replaced" -> spliced
+block-body-structure.yaml doc 1: rename outer.script "renamed" -> spliced
+block-body-structure.yaml doc 1: set outer.script "p: 1\nq: [2]" -> spliced
+block-body-structure.yaml doc 1: delete outer.after "" -> spliced
+block-body-structure.yaml doc 1: set outer.after "replaced" -> spliced
+block-body-structure.yaml doc 1: rename outer.after "renamed" -> spliced
+block-body-structure.yaml doc 1: set outer.after "p: 1\nq: [2]" -> spliced
+block-body-structure.yaml doc 1: delete items "" -> spliced
+block-body-structure.yaml doc 1: set items "replaced" -> spliced
+block-body-structure.yaml doc 1: rename items "renamed" -> spliced
+block-body-structure.yaml doc 1: append items "x" -> spliced
+block-body-structure.yaml doc 1: append items "k: v" -> spliced
+block-body-structure.yaml doc 1: delete items[0] "" -> spliced
+block-body-structure.yaml doc 1: set items[0] "replaced" -> spliced
+block-body-structure.yaml doc 1: set items[0].spliceNew "x" -> spliced
+block-body-structure.yaml doc 1: set items[0].spliceNew.deeper "- 1\n- 2" -> spliced
+block-body-structure.yaml doc 1: delete items[0].name "" -> spliced
+block-body-structure.yaml doc 1: set items[0].name "replaced" -> spliced
+block-body-structure.yaml doc 1: rename items[0].name "renamed" -> spliced
+block-body-structure.yaml doc 1: set items[0].name "p: 1\nq: [2]" -> spliced
+block-body-structure.yaml doc 1: delete items[0].run "" -> spliced
+block-body-structure.yaml doc 1: set items[0].run "replaced" -> spliced
+block-body-structure.yaml doc 1: rename items[0].run "renamed" -> spliced
+block-body-structure.yaml doc 1: set items[0].run "p: 1\nq: [2]" -> spliced
+block-body-structure.yaml doc 1: delete items[1] "" -> spliced
+block-body-structure.yaml doc 1: set items[1] "replaced" -> spliced
+block-body-structure.yaml doc 1: set items[1] "p: 1\nq: [2]" -> spliced
+block-scalars.yaml doc 0: set .spliceNew "x" -> spliced
+block-scalars.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+block-scalars.yaml doc 0: delete nop "" -> spliced
+block-scalars.yaml doc 0: set nop "replaced" -> spliced
+block-scalars.yaml doc 0: rename nop "renamed" -> spliced
+block-scalars.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+block-scalars.yaml doc 0: delete literal "" -> spliced
+block-scalars.yaml doc 0: set literal "replaced" -> spliced
+block-scalars.yaml doc 0: rename literal "renamed" -> spliced
+block-scalars.yaml doc 0: set literal "p: 1\nq: [2]" -> spliced
+block-scalars.yaml doc 0: delete strip "" -> spliced
+block-scalars.yaml doc 0: set strip "replaced" -> spliced
+block-scalars.yaml doc 0: rename strip "renamed" -> spliced
+block-scalars.yaml doc 0: set strip "p: 1\nq: [2]" -> spliced
+block-scalars.yaml doc 0: delete keep "" -> spliced
+block-scalars.yaml doc 0: set keep "replaced" -> spliced
+block-scalars.yaml doc 0: rename keep "renamed" -> spliced
+block-scalars.yaml doc 0: set keep "p: 1\nq: [2]" -> spliced
+block-scalars.yaml doc 0: delete folded "" -> spliced
+block-scalars.yaml doc 0: set folded "replaced" -> spliced
+block-scalars.yaml doc 0: rename folded "renamed" -> spliced
+block-scalars.yaml doc 0: set folded "p: 1\nq: [2]" -> spliced
+block-scalars.yaml doc 0: delete indented "" -> spliced
+block-scalars.yaml doc 0: set indented "replaced" -> spliced
+block-scalars.yaml doc 0: rename indented "renamed" -> spliced
+block-scalars.yaml doc 0: set indented "p: 1\nq: [2]" -> spliced
+block-scalars.yaml doc 0: delete tail "" -> spliced
+block-scalars.yaml doc 0: set tail "replaced" -> spliced
+block-scalars.yaml doc 0: rename tail "renamed" -> spliced
+block-scalars.yaml doc 0: set tail "p: 1\nq: [2]" -> spliced
+block-trailing-deep-whitespace.yaml doc 0: set .spliceNew "x" -> spliced
+block-trailing-deep-whitespace.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+block-trailing-deep-whitespace.yaml doc 0: delete nop "" -> re-rendered at doc
+block-trailing-deep-whitespace.yaml doc 0: set nop "replaced" -> spliced
+block-trailing-deep-whitespace.yaml doc 0: rename nop "renamed" -> spliced
+block-trailing-deep-whitespace.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: set .spliceNew "x" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: set .spliceNew.deeper "- 1\n- 2" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: delete outer "" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: set outer "replaced" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: rename outer "renamed" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: append outer "x" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: append outer "k: v" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: delete outer[0] "" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: set outer[0] "replaced" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: set outer[0].spliceNew "x" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: set outer[0].spliceNew.deeper "- 1\n- 2" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: delete outer[0].name "" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: set outer[0].name "replaced" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: rename outer[0].name "renamed" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: set outer[0].name "p: 1\nq: [2]" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: delete outer[0].run "" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: set outer[0].run "replaced" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: rename outer[0].run "renamed" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: set outer[0].run "p: 1\nq: [2]" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: delete outer[1] "" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: set outer[1] "replaced" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: set outer[1] "p: 1\nq: [2]" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: delete outer[2] "" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: set outer[2] "replaced" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: set outer[2] "p: 1\nq: [2]" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: delete after "" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: set after "replaced" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: rename after "renamed" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: set after "p: 1\nq: [2]" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: delete tail "" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: set tail "replaced" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: rename tail "renamed" -> spliced
+block-trailing-deep-whitespace.yaml doc 1: set tail "p: 1\nq: [2]" -> spliced
+boundary-blanks.yaml doc 0: set .spliceNew "x" -> spliced
+boundary-blanks.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+boundary-blanks.yaml doc 0: delete nop "" -> spliced
+boundary-blanks.yaml doc 0: set nop "replaced" -> spliced
+boundary-blanks.yaml doc 0: rename nop "renamed" -> spliced
+boundary-blanks.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+boundary-blanks.yaml doc 0: delete outer "" -> spliced
+boundary-blanks.yaml doc 0: set outer "replaced" -> spliced
+boundary-blanks.yaml doc 0: rename outer "renamed" -> spliced
+boundary-blanks.yaml doc 0: set outer.spliceNew "x" -> spliced
+boundary-blanks.yaml doc 0: set outer.spliceNew.deeper "- 1\n- 2" -> spliced
+boundary-blanks.yaml doc 0: delete outer.inner "" -> spliced
+boundary-blanks.yaml doc 0: set outer.inner "replaced" -> spliced
+boundary-blanks.yaml doc 0: rename outer.inner "renamed" -> spliced
+boundary-blanks.yaml doc 0: set outer.inner "p: 1\nq: [2]" -> spliced
+boundary-blanks.yaml doc 1: set .spliceNew "x" -> spliced
+boundary-blanks.yaml doc 1: set .spliceNew.deeper "- 1\n- 2" -> spliced
+boundary-blanks.yaml doc 1: delete script "" -> re-rendered at doc
+boundary-blanks.yaml doc 1: set script "replaced" -> spliced
+boundary-blanks.yaml doc 1: rename script "renamed" -> spliced
+boundary-blanks.yaml doc 1: set script "p: 1\nq: [2]" -> spliced
+boundary-blanks.yaml doc 2: set .spliceNew "x" -> spliced
+boundary-blanks.yaml doc 2: set .spliceNew.deeper "- 1\n- 2" -> spliced
+boundary-blanks.yaml doc 2: delete last "" -> re-rendered at doc
+boundary-blanks.yaml doc 2: set last "replaced" -> spliced
+boundary-blanks.yaml doc 2: rename last "renamed" -> spliced
+boundary-blanks.yaml doc 2: append last "x" -> spliced
+boundary-blanks.yaml doc 2: append last "k: v" -> spliced
+boundary-blanks.yaml doc 2: delete last[0] "" -> spliced
+boundary-blanks.yaml doc 2: set last[0] "replaced" -> spliced
+boundary-blanks.yaml doc 2: set last[0] "p: 1\nq: [2]" -> spliced
+comment-gutters.yaml doc 0: set .spliceNew "x" -> spliced
+comment-gutters.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+comment-gutters.yaml doc 0: delete nop "" -> spliced
+comment-gutters.yaml doc 0: set nop "replaced" -> spliced
+comment-gutters.yaml doc 0: rename nop "renamed" -> spliced
+comment-gutters.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+comment-gutters.yaml doc 0: delete image "" -> spliced
+comment-gutters.yaml doc 0: set image "replaced" -> spliced
+comment-gutters.yaml doc 0: rename image "renamed" -> spliced
+comment-gutters.yaml doc 0: set image "p: 1\nq: [2]" -> spliced
+comment-gutters.yaml doc 0: delete port "" -> spliced
+comment-gutters.yaml doc 0: set port "replaced" -> spliced
+comment-gutters.yaml doc 0: rename port "renamed" -> spliced
+comment-gutters.yaml doc 0: set port "p: 1\nq: [2]" -> spliced
+comment-under-empty-collection.yaml doc 0: set .spliceNew "x" -> spliced
+comment-under-empty-collection.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+comment-under-empty-collection.yaml doc 0: delete nop "" -> spliced
+comment-under-empty-collection.yaml doc 0: set nop "replaced" -> spliced
+comment-under-empty-collection.yaml doc 0: rename nop "renamed" -> spliced
+comment-under-empty-collection.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+comment-under-empty-collection.yaml doc 0: delete annotations "" -> spliced
+comment-under-empty-collection.yaml doc 0: set annotations "replaced" -> spliced
+comment-under-empty-collection.yaml doc 0: rename annotations "renamed" -> spliced
+comment-under-empty-collection.yaml doc 0: set annotations.spliceNew "x" -> spliced
+comment-under-empty-collection.yaml doc 0: set annotations.spliceNew.deeper "- 1\n- 2" -> spliced
+comment-under-empty-collection.yaml doc 0: delete hosts "" -> spliced
+comment-under-empty-collection.yaml doc 0: set hosts "replaced" -> spliced
+comment-under-empty-collection.yaml doc 0: rename hosts "renamed" -> spliced
+comment-under-empty-collection.yaml doc 0: append hosts "x" -> spliced
+comment-under-empty-collection.yaml doc 0: append hosts "k: v" -> spliced
+comment-under-empty-collection.yaml doc 0: delete hosts[0] "" -> spliced
+comment-under-empty-collection.yaml doc 0: set hosts[0] "replaced" -> spliced
+comment-under-empty-collection.yaml doc 0: set hosts[0] "p: 1\nq: [2]" -> spliced
+crlf.yaml doc 0: set .spliceNew "x" -> spliced
+crlf.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+crlf.yaml doc 0: delete nop "" -> spliced
+crlf.yaml doc 0: set nop "replaced" -> spliced
+crlf.yaml doc 0: rename nop "renamed" -> spliced
+crlf.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+crlf.yaml doc 0: delete spaces "" -> spliced
+crlf.yaml doc 0: set spaces "replaced" -> spliced
+crlf.yaml doc 0: rename spaces "renamed" -> spliced
+crlf.yaml doc 0: set spaces "p: 1\nq: [2]" -> spliced
+crlf.yaml doc 0: delete flow "" -> spliced
+crlf.yaml doc 0: set flow "replaced" -> spliced
+crlf.yaml doc 0: rename flow "renamed" -> spliced
+crlf.yaml doc 0: append flow "x" -> spliced
+crlf.yaml doc 0: append flow "k: v" -> spliced
+crlf.yaml doc 0: delete flow[0] "" -> re-rendered at flow
+crlf.yaml doc 0: set flow[0] "replaced" -> re-rendered at flow
+crlf.yaml doc 0: set flow[0] "p: 1\nq: [2]" -> re-rendered at flow
+crlf.yaml doc 0: delete flow[1] "" -> re-rendered at flow
+crlf.yaml doc 0: set flow[1] "replaced" -> re-rendered at flow
+crlf.yaml doc 0: set flow[1] "p: 1\nq: [2]" -> re-rendered at flow
+crlf.yaml doc 0: delete block "" -> spliced
+crlf.yaml doc 0: set block "replaced" -> spliced
+crlf.yaml doc 0: rename block "renamed" -> spliced
+crlf.yaml doc 0: set block "p: 1\nq: [2]" -> spliced
+doc-marker-below-comment.yaml doc 0: set .spliceNew "x" -> spliced
+doc-marker-below-comment.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+doc-marker-below-comment.yaml doc 0: delete nop "" -> spliced
+doc-marker-below-comment.yaml doc 0: set nop "replaced" -> spliced
+doc-marker-below-comment.yaml doc 0: rename nop "renamed" -> spliced
+doc-marker-below-comment.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+doc-marker-below-comment.yaml doc 0: delete version "" -> spliced
+doc-marker-below-comment.yaml doc 0: set version "replaced" -> spliced
+doc-marker-below-comment.yaml doc 0: rename version "renamed" -> spliced
+doc-marker-below-comment.yaml doc 0: set version "p: 1\nq: [2]" -> spliced
+doc-markers.yaml doc 0: set .spliceNew "x" -> spliced
+doc-markers.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+doc-markers.yaml doc 0: delete nop "" -> spliced
+doc-markers.yaml doc 0: set nop "replaced" -> spliced
+doc-markers.yaml doc 0: rename nop "renamed" -> spliced
+doc-markers.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+doc-markers.yaml doc 0: delete kind "" -> spliced
+doc-markers.yaml doc 0: set kind "replaced" -> spliced
+doc-markers.yaml doc 0: rename kind "renamed" -> spliced
+doc-markers.yaml doc 0: set kind "p: 1\nq: [2]" -> spliced
+doc-markers.yaml doc 1: set .spliceNew "x" -> spliced
+doc-markers.yaml doc 1: set .spliceNew.deeper "- 1\n- 2" -> spliced
+doc-markers.yaml doc 1: delete kind "" -> re-rendered at doc
+doc-markers.yaml doc 1: set kind "replaced" -> spliced
+doc-markers.yaml doc 1: rename kind "renamed" -> spliced
+doc-markers.yaml doc 1: set kind "p: 1\nq: [2]" -> spliced
+document-comments.yaml doc 0: set .spliceNew "x" -> spliced
+document-comments.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+document-comments.yaml doc 0: delete nop "" -> re-rendered at doc
+document-comments.yaml doc 0: set nop "replaced" -> spliced
+document-comments.yaml doc 0: rename nop "renamed" -> spliced
+document-comments.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+document-comments.yaml doc 1: set .spliceNew "x" -> spliced
+document-comments.yaml doc 1: set .spliceNew.deeper "- 1\n- 2" -> spliced
+document-comments.yaml doc 1: delete list "" -> spliced
+document-comments.yaml doc 1: set list "replaced" -> spliced
+document-comments.yaml doc 1: rename list "renamed" -> spliced
+document-comments.yaml doc 1: append list "x" -> spliced
+document-comments.yaml doc 1: append list "k: v" -> spliced
+document-comments.yaml doc 1: delete list[0] "" -> spliced
+document-comments.yaml doc 1: set list[0] "replaced" -> spliced
+document-comments.yaml doc 1: set list[0] "p: 1\nq: [2]" -> spliced
+document-comments.yaml doc 1: delete list[1] "" -> spliced
+document-comments.yaml doc 1: set list[1] "replaced" -> spliced
+document-comments.yaml doc 1: set list[1].spliceNew "x" -> spliced
+document-comments.yaml doc 1: set list[1].spliceNew.deeper "- 1\n- 2" -> spliced
+document-comments.yaml doc 1: delete list[1].k "" -> re-rendered at flow
+document-comments.yaml doc 1: set list[1].k "replaced" -> re-rendered at flow
+document-comments.yaml doc 1: rename list[1].k "renamed" -> re-rendered at flow
+document-comments.yaml doc 1: set list[1].k "p: 1\nq: [2]" -> re-rendered at flow
+document-comments.yaml doc 1: delete after "" -> spliced
+document-comments.yaml doc 1: set after "replaced" -> spliced
+document-comments.yaml doc 1: rename after "renamed" -> spliced
+document-comments.yaml doc 1: set after "p: 1\nq: [2]" -> spliced
+document-comments.yaml doc 2: append . "x" -> spliced
+document-comments.yaml doc 2: append . "k: v" -> spliced
+document-comments.yaml doc 2: delete [0] "" -> re-rendered at doc
+document-comments.yaml doc 2: set [0] "replaced" -> spliced
+document-comments.yaml doc 2: set [0] "p: 1\nq: [2]" -> spliced
+document-comments.yaml doc 3: append . "x" -> spliced
+document-comments.yaml doc 3: append . "k: v" -> spliced
+document-comments.yaml doc 3: delete [0] "" -> re-rendered at doc
+document-comments.yaml doc 3: set [0] "replaced" -> spliced
+document-comments.yaml doc 3: set [0] "p: 1\nq: [2]" -> spliced
+explicit-null-key.yaml doc 0: set .spliceNew "x" -> spliced
+explicit-null-key.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+explicit-null-key.yaml doc 0: delete nop "" -> spliced
+explicit-null-key.yaml doc 0: set nop "replaced" -> spliced
+explicit-null-key.yaml doc 0: rename nop "renamed" -> spliced
+explicit-null-key.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+explicit-null-key.yaml doc 0: delete routes "" -> spliced
+explicit-null-key.yaml doc 0: set routes "replaced" -> spliced
+explicit-null-key.yaml doc 0: rename routes "renamed" -> spliced
+explicit-null-key.yaml doc 0: append routes "x" -> spliced
+explicit-null-key.yaml doc 0: append routes "k: v" -> spliced
+explicit-null-key.yaml doc 0: delete routes[0] "" -> spliced
+explicit-null-key.yaml doc 0: set routes[0] "replaced" -> spliced
+explicit-null-key.yaml doc 0: set routes[0].spliceNew "x" -> spliced
+explicit-null-key.yaml doc 0: set routes[0].spliceNew.deeper "- 1\n- 2" -> spliced
+explicit-null-key.yaml doc 0: delete routes[0].name "" -> re-rendered at block
+explicit-null-key.yaml doc 0: set routes[0].name "replaced" -> spliced
+explicit-null-key.yaml doc 0: rename routes[0].name "renamed" -> spliced
+explicit-null-key.yaml doc 0: set routes[0].name "p: 1\nq: [2]" -> spliced
+explicit-null-key.yaml doc 0: delete routes[0].match "" -> spliced
+explicit-null-key.yaml doc 0: set routes[0].match "replaced" -> spliced
+explicit-null-key.yaml doc 0: rename routes[0].match "renamed" -> spliced
+explicit-null-key.yaml doc 0: set routes[0].match.spliceNew "x" -> re-rendered at block
+explicit-null-key.yaml doc 0: set routes[0].match.spliceNew.deeper "- 1\n- 2" -> re-rendered at block
+explicit-null-key.yaml doc 0: delete routes[0].match."" "" -> re-rendered at block
+explicit-null-key.yaml doc 0: set routes[0].match."" "replaced" -> spliced
+explicit-null-key.yaml doc 0: rename routes[0].match."" "renamed" -> re-rendered at block
+explicit-null-key.yaml doc 0: set routes[0].match."" "p: 1\nq: [2]" -> re-rendered at block
+explicit-null-key.yaml doc 0: delete routes[1] "" -> spliced
+explicit-null-key.yaml doc 0: set routes[1] "replaced" -> spliced
+explicit-null-key.yaml doc 0: set routes[1].spliceNew "x" -> spliced
+explicit-null-key.yaml doc 0: set routes[1].spliceNew.deeper "- 1\n- 2" -> spliced
+explicit-null-key.yaml doc 0: delete routes[1].match "" -> re-rendered at block
+explicit-null-key.yaml doc 0: set routes[1].match "replaced" -> spliced
+explicit-null-key.yaml doc 0: rename routes[1].match "renamed" -> spliced
+explicit-null-key.yaml doc 0: set routes[1].match.spliceNew "x" -> spliced
+explicit-null-key.yaml doc 0: set routes[1].match.spliceNew.deeper "- 1\n- 2" -> spliced
+explicit-null-key.yaml doc 0: delete routes[1].match."" "" -> spliced
+explicit-null-key.yaml doc 0: set routes[1].match."" "replaced" -> spliced
+explicit-null-key.yaml doc 0: rename routes[1].match."" "renamed" -> re-rendered at block
+explicit-null-key.yaml doc 0: set routes[1].match."" "p: 1\nq: [2]" -> spliced
+flow-spelling.yaml doc 0: set .spliceNew "x" -> spliced
+flow-spelling.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+flow-spelling.yaml doc 0: delete nop "" -> spliced
+flow-spelling.yaml doc 0: set nop "replaced" -> spliced
+flow-spelling.yaml doc 0: rename nop "renamed" -> spliced
+flow-spelling.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+flow-spelling.yaml doc 0: delete padded "" -> spliced
+flow-spelling.yaml doc 0: set padded "replaced" -> spliced
+flow-spelling.yaml doc 0: rename padded "renamed" -> spliced
+flow-spelling.yaml doc 0: set padded.spliceNew "x" -> spliced
+flow-spelling.yaml doc 0: set padded.spliceNew.deeper "- 1\n- 2" -> spliced
+flow-spelling.yaml doc 0: delete padded.a "" -> re-rendered at flow
+flow-spelling.yaml doc 0: set padded.a "replaced" -> re-rendered at flow
+flow-spelling.yaml doc 0: rename padded.a "renamed" -> re-rendered at flow
+flow-spelling.yaml doc 0: set padded.a "p: 1\nq: [2]" -> re-rendered at flow
+flow-spelling.yaml doc 0: delete padded.b "" -> re-rendered at flow
+flow-spelling.yaml doc 0: set padded.b "replaced" -> re-rendered at flow
+flow-spelling.yaml doc 0: rename padded.b "renamed" -> re-rendered at flow
+flow-spelling.yaml doc 0: set padded.b "p: 1\nq: [2]" -> re-rendered at flow
+flow-spelling.yaml doc 0: delete tight "" -> spliced
+flow-spelling.yaml doc 0: set tight "replaced" -> spliced
+flow-spelling.yaml doc 0: rename tight "renamed" -> spliced
+flow-spelling.yaml doc 0: append tight "x" -> spliced
+flow-spelling.yaml doc 0: append tight "k: v" -> spliced
+flow-spelling.yaml doc 0: delete tight[0] "" -> re-rendered at flow
+flow-spelling.yaml doc 0: set tight[0] "replaced" -> re-rendered at flow
+flow-spelling.yaml doc 0: set tight[0] "p: 1\nq: [2]" -> re-rendered at flow
+flow-spelling.yaml doc 0: delete tight[1] "" -> re-rendered at flow
+flow-spelling.yaml doc 0: set tight[1] "replaced" -> re-rendered at flow
+flow-spelling.yaml doc 0: set tight[1] "p: 1\nq: [2]" -> re-rendered at flow
+flow-spelling.yaml doc 0: delete spaced "" -> spliced
+flow-spelling.yaml doc 0: set spaced "replaced" -> spliced
+flow-spelling.yaml doc 0: rename spaced "renamed" -> spliced
+flow-spelling.yaml doc 0: append spaced "x" -> spliced
+flow-spelling.yaml doc 0: append spaced "k: v" -> spliced
+flow-spelling.yaml doc 0: delete spaced[0] "" -> re-rendered at flow
+flow-spelling.yaml doc 0: set spaced[0] "replaced" -> re-rendered at flow
+flow-spelling.yaml doc 0: set spaced[0] "p: 1\nq: [2]" -> re-rendered at flow
+flow-spelling.yaml doc 0: delete spaced[1] "" -> re-rendered at flow
+flow-spelling.yaml doc 0: set spaced[1] "replaced" -> re-rendered at flow
+flow-spelling.yaml doc 0: set spaced[1] "p: 1\nq: [2]" -> re-rendered at flow
+flow-spelling.yaml doc 0: delete trailing "" -> spliced
+flow-spelling.yaml doc 0: set trailing "replaced" -> spliced
+flow-spelling.yaml doc 0: rename trailing "renamed" -> spliced
+flow-spelling.yaml doc 0: append trailing "x" -> spliced
+flow-spelling.yaml doc 0: append trailing "k: v" -> spliced
+flow-spelling.yaml doc 0: delete trailing[0] "" -> re-rendered at flow
+flow-spelling.yaml doc 0: set trailing[0] "replaced" -> re-rendered at flow
+flow-spelling.yaml doc 0: set trailing[0] "p: 1\nq: [2]" -> re-rendered at flow
+flow-spelling.yaml doc 0: delete trailing[1] "" -> re-rendered at flow
+flow-spelling.yaml doc 0: set trailing[1] "replaced" -> re-rendered at flow
+flow-spelling.yaml doc 0: set trailing[1] "p: 1\nq: [2]" -> re-rendered at flow
+flow-spelling.yaml doc 0: delete wrapped "" -> spliced
+flow-spelling.yaml doc 0: set wrapped "replaced" -> spliced
+flow-spelling.yaml doc 0: rename wrapped "renamed" -> spliced
+flow-spelling.yaml doc 0: set wrapped.spliceNew "x" -> re-rendered at flow
+flow-spelling.yaml doc 0: set wrapped.spliceNew.deeper "- 1\n- 2" -> re-rendered at flow
+flow-spelling.yaml doc 0: delete wrapped.a "" -> re-rendered at flow
+flow-spelling.yaml doc 0: set wrapped.a "replaced" -> re-rendered at flow
+flow-spelling.yaml doc 0: rename wrapped.a "renamed" -> re-rendered at flow
+flow-spelling.yaml doc 0: set wrapped.a "p: 1\nq: [2]" -> re-rendered at flow
+flow-spelling.yaml doc 0: delete wrapped.b "" -> re-rendered at flow
+flow-spelling.yaml doc 0: set wrapped.b "replaced" -> re-rendered at flow
+flow-spelling.yaml doc 0: rename wrapped.b "renamed" -> re-rendered at flow
+flow-spelling.yaml doc 0: set wrapped.b "p: 1\nq: [2]" -> re-rendered at flow
+flow-spelling.yaml doc 0: delete nested "" -> spliced
+flow-spelling.yaml doc 0: set nested "replaced" -> spliced
+flow-spelling.yaml doc 0: rename nested "renamed" -> spliced
+flow-spelling.yaml doc 0: set nested.spliceNew "x" -> spliced
+flow-spelling.yaml doc 0: set nested.spliceNew.deeper "- 1\n- 2" -> spliced
+flow-spelling.yaml doc 0: delete nested.a "" -> re-rendered at flow
+flow-spelling.yaml doc 0: set nested.a "replaced" -> re-rendered at flow
+flow-spelling.yaml doc 0: rename nested.a "renamed" -> re-rendered at flow
+flow-spelling.yaml doc 0: append nested.a "x" -> re-rendered at flow
+flow-spelling.yaml doc 0: append nested.a "k: v" -> re-rendered at flow
+flow-spelling.yaml doc 0: delete nested.a[0] "" -> re-rendered at flow
+flow-spelling.yaml doc 0: set nested.a[0] "replaced" -> re-rendered at flow
+flow-spelling.yaml doc 0: set nested.a[0] "p: 1\nq: [2]" -> re-rendered at flow
+flow-spelling.yaml doc 0: delete nested.a[1] "" -> re-rendered at flow
+flow-spelling.yaml doc 0: set nested.a[1] "replaced" -> re-rendered at flow
+flow-spelling.yaml doc 0: set nested.a[1] "p: 1\nq: [2]" -> re-rendered at flow
+flow-spelling.yaml doc 0: delete nested.b "" -> re-rendered at flow
+flow-spelling.yaml doc 0: set nested.b "replaced" -> re-rendered at flow
+flow-spelling.yaml doc 0: rename nested.b "renamed" -> re-rendered at flow
+flow-spelling.yaml doc 0: set nested.b.spliceNew "x" -> re-rendered at flow
+flow-spelling.yaml doc 0: set nested.b.spliceNew.deeper "- 1\n- 2" -> re-rendered at flow
+flow-spelling.yaml doc 0: delete nested.b.c "" -> re-rendered at flow
+flow-spelling.yaml doc 0: set nested.b.c "replaced" -> re-rendered at flow
+flow-spelling.yaml doc 0: rename nested.b.c "renamed" -> re-rendered at flow
+flow-spelling.yaml doc 0: set nested.b.c "p: 1\nq: [2]" -> re-rendered at flow
+flow-spelling.yaml doc 0: delete empty "" -> spliced
+flow-spelling.yaml doc 0: set empty "replaced" -> spliced
+flow-spelling.yaml doc 0: rename empty "renamed" -> spliced
+flow-spelling.yaml doc 0: set empty.spliceNew "x" -> spliced
+flow-spelling.yaml doc 0: set empty.spliceNew.deeper "- 1\n- 2" -> spliced
+flow-spelling.yaml doc 0: delete none "" -> spliced
+flow-spelling.yaml doc 0: set none "replaced" -> spliced
+flow-spelling.yaml doc 0: rename none "renamed" -> spliced
+flow-spelling.yaml doc 0: append none "x" -> spliced
+flow-spelling.yaml doc 0: append none "k: v" -> spliced
+flow-tag-bracket.yaml doc 0: set .spliceNew "x" -> spliced
+flow-tag-bracket.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+flow-tag-bracket.yaml doc 0: delete nop "" -> re-rendered at doc
+flow-tag-bracket.yaml doc 0: set nop "replaced" -> spliced
+flow-tag-bracket.yaml doc 0: rename nop "renamed" -> spliced
+flow-tag-bracket.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+flow-tag-bracket.yaml doc 1: set .spliceNew "x" -> spliced
+flow-tag-bracket.yaml doc 1: set .spliceNew.deeper "- 1\n- 2" -> spliced
+flow-tag-bracket.yaml doc 1: delete list "" -> spliced
+flow-tag-bracket.yaml doc 1: set list "replaced" -> spliced
+flow-tag-bracket.yaml doc 1: rename list "renamed" -> spliced
+flow-tag-bracket.yaml doc 1: append list "x" -> spliced
+flow-tag-bracket.yaml doc 1: append list "k: v" -> spliced
+flow-tag-bracket.yaml doc 1: delete list[0] "" -> spliced
+flow-tag-bracket.yaml doc 1: set list[0] "replaced" -> spliced
+flow-tag-bracket.yaml doc 1: set list[0] "p: 1\nq: [2]" -> spliced
+flow-tag-bracket.yaml doc 1: delete list[1] "" -> spliced
+flow-tag-bracket.yaml doc 1: set list[1] "replaced" -> spliced
+flow-tag-bracket.yaml doc 1: append list[1] "x" -> spliced
+flow-tag-bracket.yaml doc 1: append list[1] "k: v" -> spliced
+flow-tag-bracket.yaml doc 1: delete list[1][0] "" -> re-rendered at flow
+flow-tag-bracket.yaml doc 1: set list[1][0] "replaced" -> re-rendered at flow
+flow-tag-bracket.yaml doc 1: append list[1][0] "x" -> re-rendered at flow
+flow-tag-bracket.yaml doc 1: append list[1][0] "k: v" -> re-rendered at flow
+flow-tag-bracket.yaml doc 1: delete list[1][0][0] "" -> re-rendered at flow
+flow-tag-bracket.yaml doc 1: set list[1][0][0] "replaced" -> re-rendered at flow
+flow-tag-bracket.yaml doc 1: set list[1][0][0] "p: 1\nq: [2]" -> re-rendered at flow
+flow-tag-bracket.yaml doc 1: delete list[1][1] "" -> re-rendered at flow
+flow-tag-bracket.yaml doc 1: set list[1][1] "replaced" -> re-rendered at flow
+flow-tag-bracket.yaml doc 1: set list[1][1] "p: 1\nq: [2]" -> re-rendered at flow
+flow-tag-bracket.yaml doc 1: delete list[2] "" -> spliced
+flow-tag-bracket.yaml doc 1: set list[2] "replaced" -> spliced
+flow-tag-bracket.yaml doc 1: set list[2].spliceNew "x" -> spliced
+flow-tag-bracket.yaml doc 1: set list[2].spliceNew.deeper "- 1\n- 2" -> spliced
+flow-tag-bracket.yaml doc 1: delete list[2].k "" -> re-rendered at flow
+flow-tag-bracket.yaml doc 1: set list[2].k "replaced" -> re-rendered at flow
+flow-tag-bracket.yaml doc 1: rename list[2].k "renamed" -> re-rendered at flow
+flow-tag-bracket.yaml doc 1: append list[2].k "x" -> re-rendered at flow
+flow-tag-bracket.yaml doc 1: append list[2].k "k: v" -> re-rendered at flow
+flow-tag-bracket.yaml doc 1: delete list[2].k[0] "" -> re-rendered at flow
+flow-tag-bracket.yaml doc 1: set list[2].k[0] "replaced" -> re-rendered at flow
+flow-tag-bracket.yaml doc 1: set list[2].k[0] "p: 1\nq: [2]" -> re-rendered at flow
+flow-tag-bracket.yaml doc 1: delete after "" -> spliced
+flow-tag-bracket.yaml doc 1: set after "replaced" -> spliced
+flow-tag-bracket.yaml doc 1: rename after "renamed" -> spliced
+flow-tag-bracket.yaml doc 1: append after "x" -> re-rendered at flow
+flow-tag-bracket.yaml doc 1: append after "k: v" -> re-rendered at flow
+flow-tag-bracket.yaml doc 1: delete after[0] "" -> re-rendered at flow
+flow-tag-bracket.yaml doc 1: set after[0] "replaced" -> re-rendered at flow
+flow-tag-bracket.yaml doc 1: append after[0] "x" -> re-rendered at flow
+flow-tag-bracket.yaml doc 1: append after[0] "k: v" -> re-rendered at flow
+flow-tag-bracket.yaml doc 1: delete after[0][0] "" -> re-rendered at flow
+flow-tag-bracket.yaml doc 1: set after[0][0] "replaced" -> re-rendered at flow
+flow-tag-bracket.yaml doc 1: set after[0][0] "p: 1\nq: [2]" -> re-rendered at flow
+head-comment-then-key-comment.yaml doc 0: set .spliceNew "x" -> spliced
+head-comment-then-key-comment.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+head-comment-then-key-comment.yaml doc 0: delete nop "" -> re-rendered at doc
+head-comment-then-key-comment.yaml doc 0: set nop "replaced" -> spliced
+head-comment-then-key-comment.yaml doc 0: rename nop "renamed" -> spliced
+head-comment-then-key-comment.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+head-comment.yaml doc 0: set .spliceNew "x" -> spliced
+head-comment.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+head-comment.yaml doc 0: delete nop "" -> spliced
+head-comment.yaml doc 0: set nop "replaced" -> spliced
+head-comment.yaml doc 0: rename nop "renamed" -> spliced
+head-comment.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+head-comment.yaml doc 0: delete service "" -> spliced
+head-comment.yaml doc 0: set service "replaced" -> spliced
+head-comment.yaml doc 0: rename service "renamed" -> spliced
+head-comment.yaml doc 0: set service "p: 1\nq: [2]" -> spliced
+literal-merge-and-leading-break.yaml doc 0: set .spliceNew "x" -> spliced
+literal-merge-and-leading-break.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+literal-merge-and-leading-break.yaml doc 0: delete nop "" -> spliced
+literal-merge-and-leading-break.yaml doc 0: set nop "replaced" -> spliced
+literal-merge-and-leading-break.yaml doc 0: rename nop "renamed" -> spliced
+literal-merge-and-leading-break.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+literal-merge-and-leading-break.yaml doc 0: delete outer "" -> spliced
+literal-merge-and-leading-break.yaml doc 0: set outer "replaced" -> spliced
+literal-merge-and-leading-break.yaml doc 0: rename outer "renamed" -> spliced
+literal-merge-and-leading-break.yaml doc 0: set outer.spliceNew "x" -> spliced
+literal-merge-and-leading-break.yaml doc 0: set outer.spliceNew.deeper "- 1\n- 2" -> spliced
+literal-merge-and-leading-break.yaml doc 0: delete outer.spelled "" -> spliced
+literal-merge-and-leading-break.yaml doc 0: set outer.spelled "replaced" -> spliced
+literal-merge-and-leading-break.yaml doc 0: rename outer.spelled "renamed" -> spliced
+literal-merge-and-leading-break.yaml doc 0: set outer.spelled "p: 1\nq: [2]" -> spliced
+literal-merge-and-leading-break.yaml doc 0: delete outer.script "" -> spliced
+literal-merge-and-leading-break.yaml doc 0: set outer.script "replaced" -> spliced
+literal-merge-and-leading-break.yaml doc 0: rename outer.script "renamed" -> spliced
+literal-merge-and-leading-break.yaml doc 0: set outer.script "p: 1\nq: [2]" -> spliced
+literal-merge-and-leading-break.yaml doc 0: delete outer.items "" -> spliced
+literal-merge-and-leading-break.yaml doc 0: set outer.items "replaced" -> spliced
+literal-merge-and-leading-break.yaml doc 0: rename outer.items "renamed" -> spliced
+literal-merge-and-leading-break.yaml doc 0: append outer.items "x" -> spliced
+literal-merge-and-leading-break.yaml doc 0: append outer.items "k: v" -> spliced
+literal-merge-and-leading-break.yaml doc 0: delete outer.items[0] "" -> spliced
+literal-merge-and-leading-break.yaml doc 0: set outer.items[0] "replaced" -> spliced
+literal-merge-and-leading-break.yaml doc 0: set outer.items[0] "p: 1\nq: [2]" -> spliced
+literal-merge-and-leading-break.yaml doc 0: delete outer.items[1] "" -> spliced
+literal-merge-and-leading-break.yaml doc 0: set outer.items[1] "replaced" -> spliced
+literal-merge-and-leading-break.yaml doc 0: set outer.items[1] "p: 1\nq: [2]" -> spliced
+literal-merge-and-leading-break.yaml doc 1: set .spliceNew "x" -> spliced
+literal-merge-and-leading-break.yaml doc 1: set .spliceNew.deeper "- 1\n- 2" -> spliced
+literal-merge-and-leading-break.yaml doc 1: delete banner "" -> spliced
+literal-merge-and-leading-break.yaml doc 1: set banner "replaced" -> spliced
+literal-merge-and-leading-break.yaml doc 1: rename banner "renamed" -> spliced
+literal-merge-and-leading-break.yaml doc 1: set banner "p: 1\nq: [2]" -> spliced
+lone-dashes.yaml doc 0: set .spliceNew "x" -> spliced
+lone-dashes.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+lone-dashes.yaml doc 0: delete nop "" -> spliced
+lone-dashes.yaml doc 0: set nop "replaced" -> spliced
+lone-dashes.yaml doc 0: rename nop "renamed" -> spliced
+lone-dashes.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+lone-dashes.yaml doc 0: delete builds "" -> spliced
+lone-dashes.yaml doc 0: set builds "replaced" -> spliced
+lone-dashes.yaml doc 0: rename builds "renamed" -> spliced
+lone-dashes.yaml doc 0: append builds "x" -> spliced
+lone-dashes.yaml doc 0: append builds "k: v" -> spliced
+lone-dashes.yaml doc 0: delete builds[0] "" -> spliced
+lone-dashes.yaml doc 0: set builds[0] "replaced" -> spliced
+lone-dashes.yaml doc 0: set builds[0].spliceNew "x" -> spliced
+lone-dashes.yaml doc 0: set builds[0].spliceNew.deeper "- 1\n- 2" -> spliced
+lone-dashes.yaml doc 0: delete builds[0].env "" -> re-rendered at block
+lone-dashes.yaml doc 0: set builds[0].env "replaced" -> spliced
+lone-dashes.yaml doc 0: rename builds[0].env "renamed" -> spliced
+lone-dashes.yaml doc 0: append builds[0].env "x" -> spliced
+lone-dashes.yaml doc 0: append builds[0].env "k: v" -> spliced
+lone-dashes.yaml doc 0: delete builds[0].env[0] "" -> spliced
+lone-dashes.yaml doc 0: set builds[0].env[0] "replaced" -> spliced
+lone-dashes.yaml doc 0: set builds[0].env[0] "p: 1\nq: [2]" -> spliced
+lone-dashes.yaml doc 0: delete builds[1] "" -> spliced
+lone-dashes.yaml doc 0: set builds[1] "replaced" -> spliced
+lone-dashes.yaml doc 0: set builds[1].spliceNew "x" -> spliced
+lone-dashes.yaml doc 0: set builds[1].spliceNew.deeper "- 1\n- 2" -> spliced
+lone-dashes.yaml doc 0: delete builds[1].id "" -> spliced
+lone-dashes.yaml doc 0: set builds[1].id "replaced" -> spliced
+lone-dashes.yaml doc 0: rename builds[1].id "renamed" -> spliced
+lone-dashes.yaml doc 0: set builds[1].id "p: 1\nq: [2]" -> spliced
+lone-dashes.yaml doc 0: delete builds[1].goos "" -> spliced
+lone-dashes.yaml doc 0: set builds[1].goos "replaced" -> spliced
+lone-dashes.yaml doc 0: rename builds[1].goos "renamed" -> spliced
+lone-dashes.yaml doc 0: append builds[1].goos "x" -> spliced
+lone-dashes.yaml doc 0: append builds[1].goos "k: v" -> spliced
+lone-dashes.yaml doc 0: delete builds[1].goos[0] "" -> re-rendered at flow
+lone-dashes.yaml doc 0: set builds[1].goos[0] "replaced" -> re-rendered at flow
+lone-dashes.yaml doc 0: set builds[1].goos[0] "p: 1\nq: [2]" -> re-rendered at flow
+lone-dashes.yaml doc 0: delete builds[2] "" -> spliced
+lone-dashes.yaml doc 0: set builds[2] "replaced" -> spliced
+lone-dashes.yaml doc 0: set builds[2].spliceNew "x" -> spliced
+lone-dashes.yaml doc 0: set builds[2].spliceNew.deeper "- 1\n- 2" -> spliced
+lone-dashes.yaml doc 0: delete builds[2].id "" -> spliced
+lone-dashes.yaml doc 0: set builds[2].id "replaced" -> spliced
+lone-dashes.yaml doc 0: rename builds[2].id "renamed" -> spliced
+lone-dashes.yaml doc 0: set builds[2].id "p: 1\nq: [2]" -> spliced
+lone-dashes.yaml doc 0: delete builds[2].hooks "" -> spliced
+lone-dashes.yaml doc 0: set builds[2].hooks "replaced" -> spliced
+lone-dashes.yaml doc 0: rename builds[2].hooks "renamed" -> spliced
+lone-dashes.yaml doc 0: append builds[2].hooks "x" -> spliced
+lone-dashes.yaml doc 0: append builds[2].hooks "k: v" -> spliced
+lone-dashes.yaml doc 0: delete builds[2].hooks[0] "" -> spliced
+lone-dashes.yaml doc 0: set builds[2].hooks[0] "replaced" -> spliced
+lone-dashes.yaml doc 0: set builds[2].hooks[0].spliceNew "x" -> spliced
+lone-dashes.yaml doc 0: set builds[2].hooks[0].spliceNew.deeper "- 1\n- 2" -> spliced
+lone-dashes.yaml doc 0: delete builds[2].hooks[0].cmd "" -> re-rendered at block
+lone-dashes.yaml doc 0: set builds[2].hooks[0].cmd "replaced" -> spliced
+lone-dashes.yaml doc 0: rename builds[2].hooks[0].cmd "renamed" -> spliced
+lone-dashes.yaml doc 0: set builds[2].hooks[0].cmd "p: 1\nq: [2]" -> spliced
+lone-dashes.yaml doc 1: set .spliceNew "x" -> spliced
+lone-dashes.yaml doc 1: set .spliceNew.deeper "- 1\n- 2" -> spliced
+lone-dashes.yaml doc 1: delete nop "" -> spliced
+lone-dashes.yaml doc 1: set nop "replaced" -> spliced
+lone-dashes.yaml doc 1: rename nop "renamed" -> spliced
+lone-dashes.yaml doc 1: set nop "p: 1\nq: [2]" -> spliced
+lone-dashes.yaml doc 1: delete matrix "" -> spliced
+lone-dashes.yaml doc 1: set matrix "replaced" -> spliced
+lone-dashes.yaml doc 1: rename matrix "renamed" -> spliced
+lone-dashes.yaml doc 1: append matrix "x" -> spliced
+lone-dashes.yaml doc 1: append matrix "k: v" -> spliced
+lone-dashes.yaml doc 1: delete matrix[0] "" -> spliced
+lone-dashes.yaml doc 1: set matrix[0] "replaced" -> spliced
+lone-dashes.yaml doc 1: append matrix[0] "x" -> spliced
+lone-dashes.yaml doc 1: append matrix[0] "k: v" -> spliced
+lone-dashes.yaml doc 1: delete matrix[0][0] "" -> spliced
+lone-dashes.yaml doc 1: set matrix[0][0] "replaced" -> spliced
+lone-dashes.yaml doc 1: set matrix[0][0].spliceNew "x" -> spliced
+lone-dashes.yaml doc 1: set matrix[0][0].spliceNew.deeper "- 1\n- 2" -> spliced
+lone-dashes.yaml doc 1: delete matrix[0][0].os "" -> re-rendered at block
+lone-dashes.yaml doc 1: set matrix[0][0].os "replaced" -> spliced
+lone-dashes.yaml doc 1: rename matrix[0][0].os "renamed" -> spliced
+lone-dashes.yaml doc 1: set matrix[0][0].os "p: 1\nq: [2]" -> spliced
+lone-dashes.yaml doc 1: delete matrix[0][1] "" -> spliced
+lone-dashes.yaml doc 1: set matrix[0][1] "replaced" -> spliced
+lone-dashes.yaml doc 1: set matrix[0][1].spliceNew "x" -> spliced
+lone-dashes.yaml doc 1: set matrix[0][1].spliceNew.deeper "- 1\n- 2" -> spliced
+lone-dashes.yaml doc 1: delete matrix[0][1].os "" -> re-rendered at block
+lone-dashes.yaml doc 1: set matrix[0][1].os "replaced" -> spliced
+lone-dashes.yaml doc 1: rename matrix[0][1].os "renamed" -> spliced
+lone-dashes.yaml doc 1: set matrix[0][1].os "p: 1\nq: [2]" -> spliced
+long-quoted-key.yaml doc 0: set .spliceNew "x" -> spliced
+long-quoted-key.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+long-quoted-key.yaml doc 0: delete nop "" -> spliced
+long-quoted-key.yaml doc 0: set nop "replaced" -> spliced
+long-quoted-key.yaml doc 0: rename nop "renamed" -> spliced
+long-quoted-key.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+long-quoted-key.yaml doc 0: delete outer "" -> spliced
+long-quoted-key.yaml doc 0: set outer "replaced" -> spliced
+long-quoted-key.yaml doc 0: rename outer "renamed" -> spliced
+long-quoted-key.yaml doc 0: set outer.spliceNew "x" -> spliced
+long-quoted-key.yaml doc 0: set outer.spliceNew.deeper "- 1\n- 2" -> spliced
+long-quoted-key.yaml doc 0: delete outer.inner "" -> spliced
+long-quoted-key.yaml doc 0: set outer.inner "replaced" -> spliced
+long-quoted-key.yaml doc 0: rename outer.inner "renamed" -> spliced
+long-quoted-key.yaml doc 0: append outer.inner "x" -> spliced
+long-quoted-key.yaml doc 0: append outer.inner "k: v" -> spliced
+long-quoted-key.yaml doc 0: delete outer.inner[0] "" -> spliced
+long-quoted-key.yaml doc 0: set outer.inner[0] "replaced" -> spliced
+long-quoted-key.yaml doc 0: set outer.inner[0].spliceNew "x" -> re-rendered at block
+long-quoted-key.yaml doc 0: set outer.inner[0].spliceNew.deeper "- 1\n- 2" -> re-rendered at block
+long-quoted-key.yaml doc 0: delete outer.inner[0].aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaA "" -> re-rendered at block
+long-quoted-key.yaml doc 0: set outer.inner[0].aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaA "replaced" -> spliced
+long-quoted-key.yaml doc 0: rename outer.inner[0].aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaA "renamed" -> re-rendered at block
+long-quoted-key.yaml doc 0: set outer.inner[0].aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaA "p: 1\nq: [2]" -> re-rendered at block
+long-quoted-key.yaml doc 0: delete outer.inner[1] "" -> spliced
+long-quoted-key.yaml doc 0: set outer.inner[1] "replaced" -> spliced
+long-quoted-key.yaml doc 0: set outer.inner[1].spliceNew "x" -> re-rendered at block
+long-quoted-key.yaml doc 0: set outer.inner[1].spliceNew.deeper "- 1\n- 2" -> re-rendered at block
+long-quoted-key.yaml doc 0: delete outer.inner[1]."aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\tx" "" -> re-rendered at block
+long-quoted-key.yaml doc 0: set outer.inner[1]."aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\tx" "replaced" -> spliced
+long-quoted-key.yaml doc 0: rename outer.inner[1]."aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\tx" "renamed" -> spliced
+long-quoted-key.yaml doc 0: set outer.inner[1]."aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\tx" "p: 1\nq: [2]" -> re-rendered at block
+long-quoted-key.yaml doc 0: delete outer.inner[2] "" -> spliced
+long-quoted-key.yaml doc 0: set outer.inner[2] "replaced" -> spliced
+long-quoted-key.yaml doc 0: set outer.inner[2].spliceNew "x" -> re-rendered at block
+long-quoted-key.yaml doc 0: set outer.inner[2].spliceNew.deeper "- 1\n- 2" -> re-rendered at block
+long-quoted-key.yaml doc 0: delete outer.inner[2].aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaB "" -> re-rendered at block
+long-quoted-key.yaml doc 0: set outer.inner[2].aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaB "replaced" -> spliced
+long-quoted-key.yaml doc 0: rename outer.inner[2].aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaB "renamed" -> spliced
+long-quoted-key.yaml doc 0: set outer.inner[2].aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaB "p: 1\nq: [2]" -> re-rendered at block
+long-quoted-key.yaml doc 0: delete after "" -> spliced
+long-quoted-key.yaml doc 0: set after "replaced" -> spliced
+long-quoted-key.yaml doc 0: rename after "renamed" -> spliced
+long-quoted-key.yaml doc 0: set after "p: 1\nq: [2]" -> spliced
+marker-spellings.yaml doc 0: set .spliceNew "x" -> spliced
+marker-spellings.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+marker-spellings.yaml doc 0: delete nop "" -> spliced
+marker-spellings.yaml doc 0: set nop "replaced" -> spliced
+marker-spellings.yaml doc 0: rename nop "renamed" -> spliced
+marker-spellings.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+marker-spellings.yaml doc 0: delete config "" -> spliced
+marker-spellings.yaml doc 0: set config "replaced" -> spliced
+marker-spellings.yaml doc 0: rename config "renamed" -> spliced
+marker-spellings.yaml doc 0: set config.spliceNew "x" -> spliced
+marker-spellings.yaml doc 0: set config.spliceNew.deeper "- 1\n- 2" -> spliced
+marker-spellings.yaml doc 0: delete config.steps "" -> spliced
+marker-spellings.yaml doc 0: set config.steps "replaced" -> spliced
+marker-spellings.yaml doc 0: rename config.steps "renamed" -> spliced
+marker-spellings.yaml doc 0: append config.steps "x" -> spliced
+marker-spellings.yaml doc 0: append config.steps "k: v" -> spliced
+marker-spellings.yaml doc 0: delete config.steps[0] "" -> spliced
+marker-spellings.yaml doc 0: set config.steps[0] "replaced" -> spliced
+marker-spellings.yaml doc 0: set config.steps[0].spliceNew "x" -> spliced
+marker-spellings.yaml doc 0: set config.steps[0].spliceNew.deeper "- 1\n- 2" -> spliced
+marker-spellings.yaml doc 0: delete config.steps[0].name "" -> spliced
+marker-spellings.yaml doc 0: set config.steps[0].name "replaced" -> spliced
+marker-spellings.yaml doc 0: rename config.steps[0].name "renamed" -> spliced
+marker-spellings.yaml doc 0: set config.steps[0].name "p: 1\nq: [2]" -> spliced
+marker-spellings.yaml doc 0: delete config.steps[0].run "" -> spliced
+marker-spellings.yaml doc 0: set config.steps[0].run "replaced" -> spliced
+marker-spellings.yaml doc 0: rename config.steps[0].run "renamed" -> spliced
+marker-spellings.yaml doc 0: set config.steps[0].run "p: 1\nq: [2]" -> spliced
+marker-spellings.yaml doc 0: delete config.steps[1] "" -> spliced
+marker-spellings.yaml doc 0: set config.steps[1] "replaced" -> spliced
+marker-spellings.yaml doc 0: set config.steps[1] "p: 1\nq: [2]" -> spliced
+marker-spellings.yaml doc 0: delete config.pair "" -> spliced
+marker-spellings.yaml doc 0: set config.pair "replaced" -> spliced
+marker-spellings.yaml doc 0: rename config.pair "renamed" -> spliced
+marker-spellings.yaml doc 0: append config.pair "x" -> spliced
+marker-spellings.yaml doc 0: append config.pair "k: v" -> spliced
+marker-spellings.yaml doc 0: delete config.pair[0] "" -> re-rendered at flow
+marker-spellings.yaml doc 0: set config.pair[0] "replaced" -> re-rendered at flow
+marker-spellings.yaml doc 0: set config.pair[0] "p: 1\nq: [2]" -> re-rendered at flow
+marker-spellings.yaml doc 0: delete config.pair[1] "" -> re-rendered at flow
+marker-spellings.yaml doc 0: set config.pair[1] "replaced" -> re-rendered at flow
+marker-spellings.yaml doc 0: set config.pair[1] "p: 1\nq: [2]" -> re-rendered at flow
+marker-spellings.yaml doc 0: delete config.quoted "" -> spliced
+marker-spellings.yaml doc 0: set config.quoted "replaced" -> spliced
+marker-spellings.yaml doc 0: rename config.quoted "renamed" -> spliced
+marker-spellings.yaml doc 0: set config.quoted "p: 1\nq: [2]" -> spliced
+merge-keys.yaml doc 0: set .spliceNew "x" -> spliced
+merge-keys.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+merge-keys.yaml doc 0: delete base "" -> refused
+merge-keys.yaml doc 0: set base "replaced" -> refused
+merge-keys.yaml doc 0: rename base "renamed" -> spliced
+merge-keys.yaml doc 0: set base.spliceNew "x" -> spliced
+merge-keys.yaml doc 0: set base.spliceNew.deeper "- 1\n- 2" -> spliced
+merge-keys.yaml doc 0: delete base.a "" -> re-rendered at block
+merge-keys.yaml doc 0: set base.a "replaced" -> spliced
+merge-keys.yaml doc 0: rename base.a "renamed" -> spliced
+merge-keys.yaml doc 0: set base.a "p: 1\nq: [2]" -> spliced
+merge-keys.yaml doc 0: delete nop "" -> spliced
+merge-keys.yaml doc 0: set nop "replaced" -> spliced
+merge-keys.yaml doc 0: rename nop "renamed" -> spliced
+merge-keys.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+merge-keys.yaml doc 0: delete derived "" -> spliced
+merge-keys.yaml doc 0: set derived "replaced" -> spliced
+merge-keys.yaml doc 0: rename derived "renamed" -> spliced
+merge-keys.yaml doc 0: set derived.spliceNew "x" -> spliced
+merge-keys.yaml doc 0: set derived.spliceNew.deeper "- 1\n- 2" -> spliced
+merge-keys.yaml doc 0: delete derived.b "" -> spliced
+merge-keys.yaml doc 0: set derived.b "replaced" -> spliced
+merge-keys.yaml doc 0: rename derived.b "renamed" -> spliced
+merge-keys.yaml doc 0: set derived.b "p: 1\nq: [2]" -> spliced
+own-line-block-header.yaml doc 0: set .spliceNew "x" -> spliced
+own-line-block-header.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+own-line-block-header.yaml doc 0: delete nop "" -> spliced
+own-line-block-header.yaml doc 0: set nop "replaced" -> spliced
+own-line-block-header.yaml doc 0: rename nop "renamed" -> spliced
+own-line-block-header.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+own-line-block-header.yaml doc 0: delete banner "" -> spliced
+own-line-block-header.yaml doc 0: set banner "replaced" -> spliced
+own-line-block-header.yaml doc 0: rename banner "renamed" -> spliced
+own-line-block-header.yaml doc 0: set banner "p: 1\nq: [2]" -> spliced
+own-line-block-header.yaml doc 0: delete config "" -> spliced
+own-line-block-header.yaml doc 0: set config "replaced" -> spliced
+own-line-block-header.yaml doc 0: rename config "renamed" -> spliced
+own-line-block-header.yaml doc 0: set config.spliceNew "x" -> spliced
+own-line-block-header.yaml doc 0: set config.spliceNew.deeper "- 1\n- 2" -> spliced
+own-line-block-header.yaml doc 0: delete config.script "" -> spliced
+own-line-block-header.yaml doc 0: set config.script "replaced" -> spliced
+own-line-block-header.yaml doc 0: rename config.script "renamed" -> spliced
+own-line-block-header.yaml doc 0: set config.script "p: 1\nq: [2]" -> spliced
+own-line-block-header.yaml doc 0: delete config.timeout "" -> re-rendered at doc
+own-line-block-header.yaml doc 0: set config.timeout "replaced" -> spliced
+own-line-block-header.yaml doc 0: rename config.timeout "renamed" -> spliced
+own-line-block-header.yaml doc 0: set config.timeout "p: 1\nq: [2]" -> spliced
+own-line-block-header.yaml doc 1: set .spliceNew "x" -> spliced
+own-line-block-header.yaml doc 1: set .spliceNew.deeper "- 1\n- 2" -> spliced
+own-line-block-header.yaml doc 1: delete nop "" -> spliced
+own-line-block-header.yaml doc 1: set nop "replaced" -> spliced
+own-line-block-header.yaml doc 1: rename nop "renamed" -> spliced
+own-line-block-header.yaml doc 1: set nop "p: 1\nq: [2]" -> spliced
+own-line-block-header.yaml doc 1: delete greeting "" -> spliced
+own-line-block-header.yaml doc 1: set greeting "replaced" -> spliced
+own-line-block-header.yaml doc 1: rename greeting "renamed" -> spliced
+own-line-block-header.yaml doc 1: set greeting "p: 1\nq: [2]" -> spliced
+quoted-escapes.yaml doc 0: set .spliceNew "x" -> spliced
+quoted-escapes.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+quoted-escapes.yaml doc 0: delete nop "" -> spliced
+quoted-escapes.yaml doc 0: set nop "replaced" -> spliced
+quoted-escapes.yaml doc 0: rename nop "renamed" -> spliced
+quoted-escapes.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+quoted-escapes.yaml doc 0: delete accented "" -> spliced
+quoted-escapes.yaml doc 0: set accented "replaced" -> spliced
+quoted-escapes.yaml doc 0: rename accented "renamed" -> spliced
+quoted-escapes.yaml doc 0: set accented "p: 1\nq: [2]" -> spliced
+quoted-escapes.yaml doc 0: delete hex "" -> spliced
+quoted-escapes.yaml doc 0: set hex "replaced" -> spliced
+quoted-escapes.yaml doc 0: rename hex "renamed" -> spliced
+quoted-escapes.yaml doc 0: set hex "p: 1\nq: [2]" -> spliced
+quoted-escapes.yaml doc 0: delete several "" -> spliced
+quoted-escapes.yaml doc 0: set several "replaced" -> spliced
+quoted-escapes.yaml doc 0: rename several "renamed" -> spliced
+quoted-escapes.yaml doc 0: set several "p: 1\nq: [2]" -> spliced
+quoted-escapes.yaml doc 0: delete tabbed "" -> spliced
+quoted-escapes.yaml doc 0: set tabbed "replaced" -> spliced
+quoted-escapes.yaml doc 0: rename tabbed "renamed" -> spliced
+quoted-escapes.yaml doc 0: set tabbed "p: 1\nq: [2]" -> spliced
+quoted-escapes.yaml doc 0: delete single "" -> spliced
+quoted-escapes.yaml doc 0: set single "replaced" -> spliced
+quoted-escapes.yaml doc 0: rename single "renamed" -> spliced
+quoted-escapes.yaml doc 0: set single "p: 1\nq: [2]" -> spliced
+splice-block-values.yaml doc 0: set .spliceNew "x" -> spliced
+splice-block-values.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+splice-block-values.yaml doc 0: delete nop "" -> spliced
+splice-block-values.yaml doc 0: set nop "replaced" -> spliced
+splice-block-values.yaml doc 0: rename nop "renamed" -> spliced
+splice-block-values.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+splice-block-values.yaml doc 0: delete steps "" -> spliced
+splice-block-values.yaml doc 0: set steps "replaced" -> spliced
+splice-block-values.yaml doc 0: rename steps "renamed" -> spliced
+splice-block-values.yaml doc 0: append steps "x" -> spliced
+splice-block-values.yaml doc 0: append steps "k: v" -> spliced
+splice-block-values.yaml doc 0: delete steps[0] "" -> spliced
+splice-block-values.yaml doc 0: set steps[0] "replaced" -> spliced
+splice-block-values.yaml doc 0: set steps[0].spliceNew "x" -> spliced
+splice-block-values.yaml doc 0: set steps[0].spliceNew.deeper "- 1\n- 2" -> spliced
+splice-block-values.yaml doc 0: delete steps[0].name "" -> spliced
+splice-block-values.yaml doc 0: set steps[0].name "replaced" -> spliced
+splice-block-values.yaml doc 0: rename steps[0].name "renamed" -> spliced
+splice-block-values.yaml doc 0: set steps[0].name "p: 1\nq: [2]" -> spliced
+splice-block-values.yaml doc 0: delete steps[0].run "" -> spliced
+splice-block-values.yaml doc 0: set steps[0].run "replaced" -> spliced
+splice-block-values.yaml doc 0: rename steps[0].run "renamed" -> spliced
+splice-block-values.yaml doc 0: set steps[0].run "p: 1\nq: [2]" -> spliced
+splice-block-values.yaml doc 0: delete steps[1] "" -> spliced
+splice-block-values.yaml doc 0: set steps[1] "replaced" -> spliced
+splice-block-values.yaml doc 0: set steps[1] "p: 1\nq: [2]" -> spliced
+splice-block-values.yaml doc 0: delete steps[2] "" -> spliced
+splice-block-values.yaml doc 0: set steps[2] "replaced" -> spliced
+splice-block-values.yaml doc 0: set steps[2].spliceNew "x" -> spliced
+splice-block-values.yaml doc 0: set steps[2].spliceNew.deeper "- 1\n- 2" -> spliced
+splice-block-values.yaml doc 0: delete steps[2].name "" -> spliced
+splice-block-values.yaml doc 0: set steps[2].name "replaced" -> spliced
+splice-block-values.yaml doc 0: rename steps[2].name "renamed" -> spliced
+splice-block-values.yaml doc 0: set steps[2].name "p: 1\nq: [2]" -> spliced
+splice-block-values.yaml doc 0: delete steps[2].text "" -> spliced
+splice-block-values.yaml doc 0: set steps[2].text "replaced" -> spliced
+splice-block-values.yaml doc 0: rename steps[2].text "renamed" -> spliced
+splice-block-values.yaml doc 0: set steps[2].text "p: 1\nq: [2]" -> spliced
+splice-block-values.yaml doc 0: delete after "" -> spliced
+splice-block-values.yaml doc 0: set after "replaced" -> spliced
+splice-block-values.yaml doc 0: rename after "renamed" -> spliced
+splice-block-values.yaml doc 0: set after "p: 1\nq: [2]" -> spliced
+splice-block-values.yaml doc 1: set .spliceNew "x" -> spliced
+splice-block-values.yaml doc 1: set .spliceNew.deeper "- 1\n- 2" -> spliced
+splice-block-values.yaml doc 1: delete log "" -> spliced
+splice-block-values.yaml doc 1: set log "replaced" -> spliced
+splice-block-values.yaml doc 1: rename log "renamed" -> spliced
+splice-block-values.yaml doc 1: set log "p: 1\nq: [2]" -> spliced
+splice-block-values.yaml doc 1: delete last "" -> spliced
+splice-block-values.yaml doc 1: set last "replaced" -> spliced
+splice-block-values.yaml doc 1: rename last "renamed" -> spliced
+splice-block-values.yaml doc 1: set last "p: 1\nq: [2]" -> spliced
+splice-dash-lines.yaml doc 0: set .spliceNew "x" -> spliced
+splice-dash-lines.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+splice-dash-lines.yaml doc 0: delete nop "" -> spliced
+splice-dash-lines.yaml doc 0: set nop "replaced" -> spliced
+splice-dash-lines.yaml doc 0: rename nop "renamed" -> spliced
+splice-dash-lines.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+splice-dash-lines.yaml doc 0: delete items "" -> spliced
+splice-dash-lines.yaml doc 0: set items "replaced" -> spliced
+splice-dash-lines.yaml doc 0: rename items "renamed" -> spliced
+splice-dash-lines.yaml doc 0: append items "x" -> spliced
+splice-dash-lines.yaml doc 0: append items "k: v" -> spliced
+splice-dash-lines.yaml doc 0: delete items[0] "" -> spliced
+splice-dash-lines.yaml doc 0: set items[0] "replaced" -> spliced
+splice-dash-lines.yaml doc 0: set items[0].spliceNew "x" -> spliced
+splice-dash-lines.yaml doc 0: set items[0].spliceNew.deeper "- 1\n- 2" -> spliced
+splice-dash-lines.yaml doc 0: delete items[0].name "" -> spliced
+splice-dash-lines.yaml doc 0: set items[0].name "replaced" -> spliced
+splice-dash-lines.yaml doc 0: rename items[0].name "renamed" -> spliced
+splice-dash-lines.yaml doc 0: set items[0].name "p: 1\nq: [2]" -> spliced
+splice-dash-lines.yaml doc 0: delete items[0].port "" -> spliced
+splice-dash-lines.yaml doc 0: set items[0].port "replaced" -> spliced
+splice-dash-lines.yaml doc 0: rename items[0].port "renamed" -> spliced
+splice-dash-lines.yaml doc 0: set items[0].port "p: 1\nq: [2]" -> spliced
+splice-dash-lines.yaml doc 0: delete items[1] "" -> spliced
+splice-dash-lines.yaml doc 0: set items[1] "replaced" -> re-rendered at block
+splice-dash-lines.yaml doc 0: set items[1].spliceNew "x" -> spliced
+splice-dash-lines.yaml doc 0: set items[1].spliceNew.deeper "- 1\n- 2" -> spliced
+splice-dash-lines.yaml doc 0: delete items[1].name "" -> re-rendered at block
+splice-dash-lines.yaml doc 0: set items[1].name "replaced" -> spliced
+splice-dash-lines.yaml doc 0: rename items[1].name "renamed" -> spliced
+splice-dash-lines.yaml doc 0: set items[1].name "p: 1\nq: [2]" -> spliced
+splice-dash-lines.yaml doc 0: delete items[2] "" -> spliced
+splice-dash-lines.yaml doc 0: set items[2] "replaced" -> spliced
+splice-dash-lines.yaml doc 0: set items[2] "p: 1\nq: [2]" -> spliced
+splice-dash-lines.yaml doc 0: delete nested "" -> spliced
+splice-dash-lines.yaml doc 0: set nested "replaced" -> spliced
+splice-dash-lines.yaml doc 0: rename nested "renamed" -> spliced
+splice-dash-lines.yaml doc 0: set nested.spliceNew "x" -> spliced
+splice-dash-lines.yaml doc 0: set nested.spliceNew.deeper "- 1\n- 2" -> spliced
+splice-dash-lines.yaml doc 0: delete nested.outer "" -> spliced
+splice-dash-lines.yaml doc 0: set nested.outer "replaced" -> spliced
+splice-dash-lines.yaml doc 0: rename nested.outer "renamed" -> spliced
+splice-dash-lines.yaml doc 0: append nested.outer "x" -> spliced
+splice-dash-lines.yaml doc 0: append nested.outer "k: v" -> spliced
+splice-dash-lines.yaml doc 0: delete nested.outer[0] "" -> spliced
+splice-dash-lines.yaml doc 0: set nested.outer[0] "replaced" -> spliced
+splice-dash-lines.yaml doc 0: set nested.outer[0].spliceNew "x" -> spliced
+splice-dash-lines.yaml doc 0: set nested.outer[0].spliceNew.deeper "- 1\n- 2" -> spliced
+splice-dash-lines.yaml doc 0: delete nested.outer[0].name "" -> re-rendered at block
+splice-dash-lines.yaml doc 0: set nested.outer[0].name "replaced" -> spliced
+splice-dash-lines.yaml doc 0: rename nested.outer[0].name "renamed" -> spliced
+splice-dash-lines.yaml doc 0: set nested.outer[0].name "p: 1\nq: [2]" -> spliced
+splice-dash-lines.yaml doc 0: delete nested.outer[1] "" -> spliced
+splice-dash-lines.yaml doc 0: set nested.outer[1] "replaced" -> spliced
+splice-dash-lines.yaml doc 0: append nested.outer[1] "x" -> spliced
+splice-dash-lines.yaml doc 0: append nested.outer[1] "k: v" -> spliced
+splice-dash-lines.yaml doc 0: delete nested.outer[1][0] "" -> re-rendered at block
+splice-dash-lines.yaml doc 0: set nested.outer[1][0] "replaced" -> spliced
+splice-dash-lines.yaml doc 0: set nested.outer[1][0] "p: 1\nq: [2]" -> spliced
+splice-insert-points.yaml doc 0: set .spliceNew "x" -> spliced
+splice-insert-points.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+splice-insert-points.yaml doc 0: delete nop "" -> spliced
+splice-insert-points.yaml doc 0: set nop "replaced" -> spliced
+splice-insert-points.yaml doc 0: rename nop "renamed" -> spliced
+splice-insert-points.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+splice-insert-points.yaml doc 0: delete keep "" -> spliced
+splice-insert-points.yaml doc 0: set keep "replaced" -> spliced
+splice-insert-points.yaml doc 0: rename keep "renamed" -> spliced
+splice-insert-points.yaml doc 0: set keep.spliceNew "x" -> spliced
+splice-insert-points.yaml doc 0: set keep.spliceNew.deeper "- 1\n- 2" -> spliced
+splice-insert-points.yaml doc 0: delete keep.note "" -> spliced
+splice-insert-points.yaml doc 0: set keep.note "replaced" -> spliced
+splice-insert-points.yaml doc 0: rename keep.note "renamed" -> spliced
+splice-insert-points.yaml doc 0: set keep.note "p: 1\nq: [2]" -> spliced
+splice-insert-points.yaml doc 0: delete indentless "" -> spliced
+splice-insert-points.yaml doc 0: set indentless "replaced" -> spliced
+splice-insert-points.yaml doc 0: rename indentless "renamed" -> spliced
+splice-insert-points.yaml doc 0: append indentless "x" -> spliced
+splice-insert-points.yaml doc 0: append indentless "k: v" -> spliced
+splice-insert-points.yaml doc 0: delete indentless[0] "" -> spliced
+splice-insert-points.yaml doc 0: set indentless[0] "replaced" -> spliced
+splice-insert-points.yaml doc 0: set indentless[0] "p: 1\nq: [2]" -> spliced
+splice-insert-points.yaml doc 0: delete indentless[1] "" -> spliced
+splice-insert-points.yaml doc 0: set indentless[1] "replaced" -> spliced
+splice-insert-points.yaml doc 0: set indentless[1] "p: 1\nq: [2]" -> spliced
+splice-insert-points.yaml doc 0: delete nested "" -> spliced
+splice-insert-points.yaml doc 0: set nested "replaced" -> spliced
+splice-insert-points.yaml doc 0: rename nested "renamed" -> spliced
+splice-insert-points.yaml doc 0: append nested "x" -> spliced
+splice-insert-points.yaml doc 0: append nested "k: v" -> spliced
+splice-insert-points.yaml doc 0: delete nested[0] "" -> spliced
+splice-insert-points.yaml doc 0: set nested[0] "replaced" -> spliced
+splice-insert-points.yaml doc 0: append nested[0] "x" -> spliced
+splice-insert-points.yaml doc 0: append nested[0] "k: v" -> spliced
+splice-insert-points.yaml doc 0: delete nested[0][0] "" -> re-rendered at block
+splice-insert-points.yaml doc 0: set nested[0][0] "replaced" -> spliced
+splice-insert-points.yaml doc 0: set nested[0][0] "p: 1\nq: [2]" -> spliced
+splice-insert-points.yaml doc 0: delete nested[0][1] "" -> spliced
+splice-insert-points.yaml doc 0: set nested[0][1] "replaced" -> spliced
+splice-insert-points.yaml doc 0: set nested[0][1] "p: 1\nq: [2]" -> spliced
+splice-insert-points.yaml doc 0: delete nested[1] "" -> spliced
+splice-insert-points.yaml doc 0: set nested[1] "replaced" -> spliced
+splice-insert-points.yaml doc 0: set nested[1].spliceNew "x" -> spliced
+splice-insert-points.yaml doc 0: set nested[1].spliceNew.deeper "- 1\n- 2" -> spliced
+splice-insert-points.yaml doc 0: delete nested[1].k "" -> spliced
+splice-insert-points.yaml doc 0: set nested[1].k "replaced" -> spliced
+splice-insert-points.yaml doc 0: rename nested[1].k "renamed" -> spliced
+splice-insert-points.yaml doc 0: set nested[1].k "p: 1\nq: [2]" -> spliced
+splice-insert-points.yaml doc 0: delete nested[1].l "" -> spliced
+splice-insert-points.yaml doc 0: set nested[1].l "replaced" -> spliced
+splice-insert-points.yaml doc 0: rename nested[1].l "renamed" -> spliced
+splice-insert-points.yaml doc 0: append nested[1].l "x" -> spliced
+splice-insert-points.yaml doc 0: append nested[1].l "k: v" -> spliced
+splice-insert-points.yaml doc 0: delete nested[1].l[0] "" -> spliced
+splice-insert-points.yaml doc 0: set nested[1].l[0] "replaced" -> spliced
+splice-insert-points.yaml doc 0: set nested[1].l[0] "p: 1\nq: [2]" -> spliced
+splice-insert-points.yaml doc 0: delete empty "" -> spliced
+splice-insert-points.yaml doc 0: set empty "replaced" -> spliced
+splice-insert-points.yaml doc 0: rename empty "renamed" -> spliced
+splice-insert-points.yaml doc 0: set empty "p: 1\nq: [2]" -> spliced
+splice-insert-points.yaml doc 0: delete flow "" -> spliced
+splice-insert-points.yaml doc 0: set flow "replaced" -> spliced
+splice-insert-points.yaml doc 0: rename flow "renamed" -> spliced
+splice-insert-points.yaml doc 0: append flow "x" -> spliced
+splice-insert-points.yaml doc 0: append flow "k: v" -> spliced
+splice-insert-points.yaml doc 0: delete flow[0] "" -> re-rendered at flow
+splice-insert-points.yaml doc 0: set flow[0] "replaced" -> re-rendered at flow
+splice-insert-points.yaml doc 0: set flow[0] "p: 1\nq: [2]" -> re-rendered at flow
+splice-insert-points.yaml doc 0: delete flow[1] "" -> re-rendered at flow
+splice-insert-points.yaml doc 0: set flow[1] "replaced" -> re-rendered at flow
+splice-insert-points.yaml doc 0: set flow[1] "p: 1\nq: [2]" -> re-rendered at flow
+splice-insert-points.yaml doc 1: set .spliceNew "x" -> spliced
+splice-insert-points.yaml doc 1: set .spliceNew.deeper "- 1\n- 2" -> spliced
+splice-insert-points.yaml doc 1: delete second "" -> re-rendered at doc
+splice-insert-points.yaml doc 1: set second "replaced" -> spliced
+splice-insert-points.yaml doc 1: rename second "renamed" -> spliced
+splice-insert-points.yaml doc 1: set second "p: 1\nq: [2]" -> spliced
+splice-multiline-scalars.yaml doc 0: set .spliceNew "x" -> spliced
+splice-multiline-scalars.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+splice-multiline-scalars.yaml doc 0: delete nop "" -> spliced
+splice-multiline-scalars.yaml doc 0: set nop "replaced" -> spliced
+splice-multiline-scalars.yaml doc 0: rename nop "renamed" -> spliced
+splice-multiline-scalars.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+splice-multiline-scalars.yaml doc 0: delete summary "" -> spliced
+splice-multiline-scalars.yaml doc 0: set summary "replaced" -> spliced
+splice-multiline-scalars.yaml doc 0: rename summary "renamed" -> spliced
+splice-multiline-scalars.yaml doc 0: set summary "p: 1\nq: [2]" -> spliced
+splice-multiline-scalars.yaml doc 0: delete quoted "" -> spliced
+splice-multiline-scalars.yaml doc 0: set quoted "replaced" -> spliced
+splice-multiline-scalars.yaml doc 0: rename quoted "renamed" -> spliced
+splice-multiline-scalars.yaml doc 0: set quoted "p: 1\nq: [2]" -> spliced
+splice-multiline-scalars.yaml doc 0: delete single "" -> spliced
+splice-multiline-scalars.yaml doc 0: set single "replaced" -> spliced
+splice-multiline-scalars.yaml doc 0: rename single "renamed" -> spliced
+splice-multiline-scalars.yaml doc 0: set single "p: 1\nq: [2]" -> spliced
+splice-multiline-scalars.yaml doc 1: set .spliceNew "x" -> spliced
+splice-multiline-scalars.yaml doc 1: set .spliceNew.deeper "- 1\n- 2" -> spliced
+splice-multiline-scalars.yaml doc 1: delete nested "" -> re-rendered at doc
+splice-multiline-scalars.yaml doc 1: set nested "replaced" -> spliced
+splice-multiline-scalars.yaml doc 1: rename nested "renamed" -> spliced
+splice-multiline-scalars.yaml doc 1: append nested "x" -> spliced
+splice-multiline-scalars.yaml doc 1: append nested "k: v" -> spliced
+splice-multiline-scalars.yaml doc 1: delete nested[0] "" -> spliced
+splice-multiline-scalars.yaml doc 1: set nested[0] "replaced" -> spliced
+splice-multiline-scalars.yaml doc 1: set nested[0] "p: 1\nq: [2]" -> spliced
+splice-multiline-scalars.yaml doc 1: delete nested[1] "" -> spliced
+splice-multiline-scalars.yaml doc 1: set nested[1] "replaced" -> spliced
+splice-multiline-scalars.yaml doc 1: set nested[1].spliceNew "x" -> spliced
+splice-multiline-scalars.yaml doc 1: set nested[1].spliceNew.deeper "- 1\n- 2" -> spliced
+splice-multiline-scalars.yaml doc 1: delete nested[1].key "" -> re-rendered at block
+splice-multiline-scalars.yaml doc 1: set nested[1].key "replaced" -> spliced
+splice-multiline-scalars.yaml doc 1: rename nested[1].key "renamed" -> spliced
+splice-multiline-scalars.yaml doc 1: set nested[1].key "p: 1\nq: [2]" -> spliced
+trailing-blank-eof.yaml doc 0: set .spliceNew "x" -> spliced
+trailing-blank-eof.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+trailing-blank-eof.yaml doc 0: delete nop "" -> spliced
+trailing-blank-eof.yaml doc 0: set nop "replaced" -> spliced
+trailing-blank-eof.yaml doc 0: rename nop "renamed" -> spliced
+trailing-blank-eof.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+trailing-blank-eof.yaml doc 0: delete last "" -> spliced
+trailing-blank-eof.yaml doc 0: set last "replaced" -> spliced
+trailing-blank-eof.yaml doc 0: rename last "renamed" -> spliced
+trailing-blank-eof.yaml doc 0: set last "p: 1\nq: [2]" -> spliced
+trailing-space.yaml doc 0: set .spliceNew "x" -> spliced
+trailing-space.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+trailing-space.yaml doc 0: delete nop "" -> spliced
+trailing-space.yaml doc 0: set nop "replaced" -> spliced
+trailing-space.yaml doc 0: rename nop "renamed" -> spliced
+trailing-space.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+trailing-space.yaml doc 0: delete spaces "" -> spliced
+trailing-space.yaml doc 0: set spaces "replaced" -> spliced
+trailing-space.yaml doc 0: rename spaces "renamed" -> spliced
+trailing-space.yaml doc 0: set spaces "p: 1\nq: [2]" -> spliced
+trailing-space.yaml doc 0: delete tab "" -> spliced
+trailing-space.yaml doc 0: set tab "replaced" -> spliced
+trailing-space.yaml doc 0: rename tab "renamed" -> spliced
+trailing-space.yaml doc 0: set tab "p: 1\nq: [2]" -> spliced
+trailing-space.yaml doc 0: delete bare "" -> spliced
+trailing-space.yaml doc 0: set bare "replaced" -> spliced
+trailing-space.yaml doc 0: rename bare "renamed" -> spliced
+trailing-space.yaml doc 0: set bare.spliceNew "x" -> spliced
+trailing-space.yaml doc 0: set bare.spliceNew.deeper "- 1\n- 2" -> spliced
+trailing-space.yaml doc 0: delete bare.nested "" -> spliced
+trailing-space.yaml doc 0: set bare.nested "replaced" -> spliced
+trailing-space.yaml doc 0: rename bare.nested "renamed" -> spliced
+trailing-space.yaml doc 0: set bare.nested "p: 1\nq: [2]" -> spliced
+trailing-space.yaml doc 0: delete commented "" -> spliced
+trailing-space.yaml doc 0: set commented "replaced" -> spliced
+trailing-space.yaml doc 0: rename commented "renamed" -> spliced
+trailing-space.yaml doc 0: set commented "p: 1\nq: [2]" -> spliced
+unindented-seq-block-whitespace.yaml doc 0: set .spliceNew "x" -> spliced
+unindented-seq-block-whitespace.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+unindented-seq-block-whitespace.yaml doc 0: delete nop "" -> re-rendered at doc
+unindented-seq-block-whitespace.yaml doc 0: set nop "replaced" -> spliced
+unindented-seq-block-whitespace.yaml doc 0: rename nop "renamed" -> spliced
+unindented-seq-block-whitespace.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+unindented-seq-block-whitespace.yaml doc 1: set .spliceNew "x" -> spliced
+unindented-seq-block-whitespace.yaml doc 1: set .spliceNew.deeper "- 1\n- 2" -> spliced
+unindented-seq-block-whitespace.yaml doc 1: delete steps "" -> spliced
+unindented-seq-block-whitespace.yaml doc 1: set steps "replaced" -> spliced
+unindented-seq-block-whitespace.yaml doc 1: rename steps "renamed" -> spliced
+unindented-seq-block-whitespace.yaml doc 1: append steps "x" -> spliced
+unindented-seq-block-whitespace.yaml doc 1: append steps "k: v" -> spliced
+unindented-seq-block-whitespace.yaml doc 1: delete steps[0] "" -> spliced
+unindented-seq-block-whitespace.yaml doc 1: set steps[0] "replaced" -> spliced
+unindented-seq-block-whitespace.yaml doc 1: set steps[0].spliceNew "x" -> spliced
+unindented-seq-block-whitespace.yaml doc 1: set steps[0].spliceNew.deeper "- 1\n- 2" -> spliced
+unindented-seq-block-whitespace.yaml doc 1: delete steps[0].name "" -> spliced
+unindented-seq-block-whitespace.yaml doc 1: set steps[0].name "replaced" -> spliced
+unindented-seq-block-whitespace.yaml doc 1: rename steps[0].name "renamed" -> spliced
+unindented-seq-block-whitespace.yaml doc 1: set steps[0].name "p: 1\nq: [2]" -> spliced
+unindented-seq-block-whitespace.yaml doc 1: delete steps[0].run "" -> spliced
+unindented-seq-block-whitespace.yaml doc 1: set steps[0].run "replaced" -> spliced
+unindented-seq-block-whitespace.yaml doc 1: rename steps[0].run "renamed" -> spliced
+unindented-seq-block-whitespace.yaml doc 1: set steps[0].run "p: 1\nq: [2]" -> spliced
+unindented-seq-block-whitespace.yaml doc 1: delete steps[1] "" -> spliced
+unindented-seq-block-whitespace.yaml doc 1: set steps[1] "replaced" -> spliced
+unindented-seq-block-whitespace.yaml doc 1: set steps[1] "p: 1\nq: [2]" -> spliced
+unindented-seq-block-whitespace.yaml doc 1: delete after "" -> spliced
+unindented-seq-block-whitespace.yaml doc 1: set after "replaced" -> spliced
+unindented-seq-block-whitespace.yaml doc 1: rename after "renamed" -> spliced
+unindented-seq-block-whitespace.yaml doc 1: set after "p: 1\nq: [2]" -> spliced
+unindented-seq.yaml doc 0: set .spliceNew "x" -> spliced
+unindented-seq.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+unindented-seq.yaml doc 0: delete nop "" -> spliced
+unindented-seq.yaml doc 0: set nop "replaced" -> spliced
+unindented-seq.yaml doc 0: rename nop "renamed" -> spliced
+unindented-seq.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+unindented-seq.yaml doc 0: delete nodes "" -> spliced
+unindented-seq.yaml doc 0: set nodes "replaced" -> spliced
+unindented-seq.yaml doc 0: rename nodes "renamed" -> spliced
+unindented-seq.yaml doc 0: append nodes "x" -> spliced
+unindented-seq.yaml doc 0: append nodes "k: v" -> spliced
+unindented-seq.yaml doc 0: delete nodes[0] "" -> spliced
+unindented-seq.yaml doc 0: set nodes[0] "replaced" -> spliced
+unindented-seq.yaml doc 0: set nodes[0].spliceNew "x" -> spliced
+unindented-seq.yaml doc 0: set nodes[0].spliceNew.deeper "- 1\n- 2" -> spliced
+unindented-seq.yaml doc 0: delete nodes[0].role "" -> re-rendered at block
+unindented-seq.yaml doc 0: set nodes[0].role "replaced" -> spliced
+unindented-seq.yaml doc 0: rename nodes[0].role "renamed" -> spliced
+unindented-seq.yaml doc 0: set nodes[0].role "p: 1\nq: [2]" -> spliced
+unindented-seq.yaml doc 0: delete nodes[1] "" -> spliced
+unindented-seq.yaml doc 0: set nodes[1] "replaced" -> spliced
+unindented-seq.yaml doc 0: set nodes[1].spliceNew "x" -> spliced
+unindented-seq.yaml doc 0: set nodes[1].spliceNew.deeper "- 1\n- 2" -> spliced
+unindented-seq.yaml doc 0: delete nodes[1].role "" -> re-rendered at block
+unindented-seq.yaml doc 0: set nodes[1].role "replaced" -> spliced
+unindented-seq.yaml doc 0: rename nodes[1].role "renamed" -> spliced
+unindented-seq.yaml doc 0: set nodes[1].role "p: 1\nq: [2]" -> spliced
+wrapped-scalar.yaml doc 0: set .spliceNew "x" -> spliced
+wrapped-scalar.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+wrapped-scalar.yaml doc 0: delete nop "" -> spliced
+wrapped-scalar.yaml doc 0: set nop "replaced" -> spliced
+wrapped-scalar.yaml doc 0: rename nop "renamed" -> spliced
+wrapped-scalar.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+wrapped-scalar.yaml doc 0: delete command "" -> spliced
+wrapped-scalar.yaml doc 0: set command "replaced" -> spliced
+wrapped-scalar.yaml doc 0: rename command "renamed" -> spliced
+wrapped-scalar.yaml doc 0: append command "x" -> spliced
+wrapped-scalar.yaml doc 0: append command "k: v" -> spliced
+wrapped-scalar.yaml doc 0: delete command[0] "" -> spliced
+wrapped-scalar.yaml doc 0: set command[0] "replaced" -> spliced
+wrapped-scalar.yaml doc 0: set command[0] "p: 1\nq: [2]" -> spliced
+yaml-directive.yaml doc 0: set .spliceNew "x" -> spliced
+yaml-directive.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+yaml-directive.yaml doc 0: delete nop "" -> re-rendered at doc
+yaml-directive.yaml doc 0: set nop "replaced" -> spliced
+yaml-directive.yaml doc 0: rename nop "renamed" -> spliced
+yaml-directive.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+yaml-directive.yaml doc 1: set .spliceNew "x" -> spliced
+yaml-directive.yaml doc 1: set .spliceNew.deeper "- 1\n- 2" -> spliced
+yaml-directive.yaml doc 1: delete list "" -> spliced
+yaml-directive.yaml doc 1: set list "replaced" -> spliced
+yaml-directive.yaml doc 1: rename list "renamed" -> spliced
+yaml-directive.yaml doc 1: append list "x" -> spliced
+yaml-directive.yaml doc 1: append list "k: v" -> spliced
+yaml-directive.yaml doc 1: delete list[0] "" -> spliced
+yaml-directive.yaml doc 1: set list[0] "replaced" -> spliced
+yaml-directive.yaml doc 1: set list[0] "p: 1\nq: [2]" -> spliced
+yaml-directive.yaml doc 1: delete list[1] "" -> spliced
+yaml-directive.yaml doc 1: set list[1] "replaced" -> spliced
+yaml-directive.yaml doc 1: set list[1].spliceNew "x" -> spliced
+yaml-directive.yaml doc 1: set list[1].spliceNew.deeper "- 1\n- 2" -> spliced
+yaml-directive.yaml doc 1: delete list[1].k "" -> re-rendered at flow
+yaml-directive.yaml doc 1: set list[1].k "replaced" -> re-rendered at flow
+yaml-directive.yaml doc 1: rename list[1].k "renamed" -> re-rendered at flow
+yaml-directive.yaml doc 1: set list[1].k "p: 1\nq: [2]" -> re-rendered at flow
+yaml-directive.yaml doc 1: delete after "" -> spliced
+yaml-directive.yaml doc 1: set after "replaced" -> spliced
+yaml-directive.yaml doc 1: rename after "renamed" -> spliced
+yaml-directive.yaml doc 1: set after "p: 1\nq: [2]" -> spliced
