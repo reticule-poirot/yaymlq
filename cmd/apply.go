@@ -120,29 +120,19 @@ func runApply(c *cobra.Command, opts *applyOptions, args []string) error {
 	})
 }
 
-// runScriptOps runs every op in order, aborting on the first failure.
-// applyEdit only reaches the encode/write stage once mutate (this function)
-// returns nil, so an op failing partway through never leaves a partial
-// write — including one that failed on a different document than the ops
-// before it.
+// runScriptOps runs every op in order and stops at the first failure.
+// applyEdit writes nothing until mutate (this function) returns nil, so a
+// failed op never leaves a partial write, whichever document it failed on.
 //
-// An op applies to the document it names with --doc, or to defaultDoc (the
-// invocation's own --doc) when it names none. That is what lets one script
-// span a stream, which is what makes a `get --paths --all-docs -o json`
-// listing usable as a script: paths repeat across documents, so the index
-// has to travel with them (#159).
+// An op with its own --doc applies to that document; one without applies to
+// targets, the invocation's scope (every document under --all-docs, #170).
+// The fan-out is per op: running the whole script once per document would
+// repeat a --doc op. Per-op --doc is what makes a
+// `get --paths --all-docs -o json` listing usable as a script (#159).
 //
-// One *ymledit.EditIndex per document, shared across that document's ops, so
-// a script with many ops touching the same mapping's sibling keys (or a
-// heavily-anchored document) stays close to linear in the number of ops
-// instead of each op repaying an O(document size) scan — see EditIndex's doc
-// comment. Per document rather than one for the batch because an index
-// caches key positions for the nodes of one tree; handing document 1's ops
-// document 0's index would answer from the wrong document.
-// An op naming its own --doc applies to that document; one that names none
-// follows the invocation's scope, which under --all-docs is every document
-// (#170). So the fan-out is per op, not per script: running the whole script
-// once per document would apply a --doc-qualified op repeatedly.
+// One *ymledit.EditIndex per document, shared by that document's ops, keeps
+// a long script near linear (see EditIndex). It is per document because an
+// index caches positions in one tree.
 func runScriptOps(docs []*yaml.Node, targets []int, ops []editscript.Op, mustExist bool) error {
 	indexes := make(map[int]*ymledit.EditIndex, 1)
 	for _, op := range ops {

@@ -155,16 +155,12 @@ func validateStream(input io.Reader, stderr io.Writer, label string, maxBytes in
 }
 
 // checkRequired reports an error naming every path in require that failed to
-// resolve. Which documents have to satisfy it depends on the scope: one named
-// by --doc, every document under --all-docs, or — the default — any single
-// one. A query error (wrong type, out-of-range index, ...) counts as "not
-// found" on that document, same as -e/--default treat any unresolved path
-// elsewhere in yaymlq.
+// resolve, in the document --doc names, in every document under --all-docs,
+// or by default in any one. A query error (wrong type, index out of range)
+// counts as not found, as with -e and --default.
 //
-// An out-of-range --doc is reported as this source failing rather than as a
-// usage error: validate takes many files and reports per source, so a file
-// holding fewer documents than asked for is a property of that file, not of
-// the command line.
+// An out-of-range --doc is this source failing, not a usage error: validate
+// reports per source, and a file with fewer documents is a fact about it.
 func checkRequired(docs []any, require []string, scoped bool, docIdx int, allDocs bool) error {
 	if scoped && (docIdx < 0 || docIdx >= len(docs)) {
 		return fmt.Errorf("document %d out of range (%d documents)", docIdx, len(docs))

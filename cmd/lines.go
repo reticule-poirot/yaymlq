@@ -68,17 +68,14 @@ func yamlBreakWidth(b []byte) int {
 }
 
 // sourceLineEnding returns the line ending source uses throughout, or "" when
-// there is no single one to restore — a source with no line endings at all, or
-// one that mixes kinds, is left to the encoder's plain "\n". That is the rule
-// CRLF restoration already followed; CR joins it so a classic-Mac document is
-// written back as it arrived.
+// there is no single one: no line endings at all, or mixed kinds, are left to
+// the encoder's "\n". CR counts, so a classic-Mac document is written back as
+// it arrived.
 //
-// NEL, LS and PS are deliberately not endings here even though they are breaks
-// for numbering. Nobody writes a file separated by U+2028 on purpose — it
-// arrives from a generator that didn't mean to — and almost nothing downstream
-// handles one, so emitting it back would preserve a mistake. They don't
-// disqualify an otherwise consistent source either: the encoder renders every
-// break as "\n", so one stray LS in a CRLF file becomes CRLF like the rest.
+// NEL, LS and PS are breaks for numbering but not endings here: a file
+// separated by U+2028 is a generator's mistake few tools handle, so it isn't
+// written back. They don't disqualify a consistent source either; the encoder
+// writes every break as "\n", so a stray LS in a CRLF file becomes CRLF.
 func sourceLineEnding(source []byte) string {
 	crlf := bytes.Count(source, []byte("\r\n"))
 	cr := bytes.Count(source, []byte("\r")) - crlf

@@ -47,11 +47,9 @@ type Op struct {
 	Line  int
 	// Doc is the document this op applies to, when the line names one with
 	// "--doc N"; HasDoc distinguishes an explicit --doc 0 from no selector
-	// at all, which the caller resolves to its own --doc. Without this a
-	// script could only ever edit one document of a stream, so a listing
-	// from `get --paths --all-docs -o json` — which reports a document
-	// index per path precisely because paths repeat across documents —
-	// could not be turned into one script (#159).
+	// at all, which the caller resolves to its own scope (--doc, or every
+	// document under --all-docs). This is what lets one script span a stream,
+	// as a `get --paths --all-docs -o json` listing needs (#159).
 	//
 	// Any integer parses here, negative included: how many documents there
 	// are is the caller's knowledge, so the range check is the caller's too.
@@ -66,16 +64,14 @@ type Op struct {
 //	delete <path>
 //	rename <path> = <newkey>   newkey is literal, like rename's own argument
 //
-// Any verb may be followed by "--doc N" (or "--doc=N"), naming the document
-// in a multi-document stream the op applies to — spelled exactly like the
-// CLI flag it mirrors, since every script line already reads as its own
-// command line.
+// Any verb may be followed by "--doc N" (or "--doc=N"), the document of a
+// multi-document stream the op applies to, spelled like the CLI flag.
 //
 // Blank lines, and lines whose first non-space character is '#', are
 // ignored. path and value/newkey split on the first "=" the path isn't
-// quoting: a key may contain one, and splitting on the first "=" anywhere
-// cut such a path in half — the truncated half still parsed, so the op
-// silently edited the wrong key instead of failing.
+// quoting: a key may contain one, and splitting inside it leaves a shorter
+// path that still parses, so the op would edit the wrong key instead of
+// failing.
 func Parse(r io.Reader) ([]Op, error) {
 	var ops []Op
 	sc := bufio.NewScanner(r)
@@ -160,19 +156,15 @@ func splitPathValue(rest string) (path, value string, ok bool) {
 	return path, value, true
 }
 
-// indexUnquoted returns the index of the first c in s that is not inside a
-// quoted run, or -1.
+// indexUnquoted returns the index of the first c in s outside a quoted run,
+// or -1.
 //
-// Quoting follows internal/pathexpr's grammar — a " or ' opens a run that ends at
-// the next matching quote character, and inside a run a backslash escapes the
-// next character (#157) — but is re-implemented here rather than shared, the
-// same way Parse leaves path text to the caller rather than calling
-// internal/pathexpr itself. Escapes are only *skipped* here, never interpreted:
-// this needs to know where the path ends, and what it means is the caller's
-// business.
-//
-// A quote left open swallows the rest of the line, so no separator is found
-// and the line is reported as malformed, which is what it is.
+// Quoting follows internal/pathexpr's grammar: " or ' opens a run that ends
+// at the matching quote, and a backslash escapes the next character (#157).
+// It is reimplemented rather than imported, as Parse leaves path text to the
+// caller. Escapes are skipped, not interpreted: only where the path ends
+// matters here. An unclosed quote swallows the line, so it is reported as
+// malformed.
 func indexUnquoted(s string, c byte) int {
 	var quote byte
 	for i := 0; i < len(s); i++ {

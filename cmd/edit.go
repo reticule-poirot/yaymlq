@@ -47,16 +47,13 @@ type editSource struct {
 }
 
 // editFileArg resolves the optional trailing file argument. fileArg is its
-// position: 0 for apply, 1 for delete, 2 for set, append and rename, each of
-// which takes its path — and its value or new key — first. A "-" there means
-// stdin, the same as leaving it out.
+// position: 0 for apply, 1 for delete, 2 for set, append and rename, which
+// take their path and value or new key first. "-" means stdin, as does
+// leaving it out.
 //
-// It also enforces the one rule every editing verb shares and none may skip:
-// --in-place rewrites the file it was given, so there is nothing to rewrite
-// when the document came from stdin. The check lives with the extraction
-// because it is about what the extraction produced, and it runs before a verb
-// parses its own arguments — the order each verb had when it spelled this out
-// itself, four copies of it (#211).
+// It also enforces the rule every editing verb shares: --in-place needs a
+// file to rewrite, so stdin input is refused, before a verb parses its own
+// arguments (#211).
 func editFileArg(args []string, fileArg int, inPlace bool) (string, error) {
 	filename := ""
 	if len(args) > fileArg && args[fileArg] != "-" {
@@ -74,10 +71,7 @@ func editFileArg(args []string, fileArg int, inPlace bool) (string, error) {
 //
 // The gosec exemption is the cost of sharing this: filename is the file
 // argument the user typed, and opening the file you were asked to edit is
-// what the command is for. The four per-verb opens this replaced went
-// unflagged because the taint was resolvable within each function — as a
-// parameter it no longer is, which is the failure apply.go's own
-// script-opening comment warned that extraction would reintroduce.
+// what the command is for, but gosec can't trace that through a parameter.
 func openEditSource(c *cobra.Command, filename string) (editSource, error) {
 	src := editSource{reader: c.InOrStdin(), filename: filename}
 	if filename == "" {
@@ -115,12 +109,11 @@ func applyEdit(c *cobra.Command, src editSource, opts editOpts, mutate func(docs
 		return err
 	}
 
-	// Split once, here, and shared by every fixup that reads the raw text:
-	// each used to split the input its own way, which is how they came to
-	// disagree with the parser about where a line ends (#254). Computed per
-	// stream rather than per document, which would redo this full-input scan
-	// for every document — O(documents × input size) instead of O(input
-	// size) (#71).
+	// Split once, here, and shared by every fixup that reads the raw text: a
+	// fixup splitting the input its own way can disagree with the parser
+	// about where a line ends (#254). Computed per stream rather than per
+	// document, which would redo this full-input scan for every document —
+	// O(documents × input size) instead of O(input size) (#71).
 	data = toUTF8(data)
 	lines := sourceLines(data)
 
@@ -173,13 +166,10 @@ func validateEditFlags(c *cobra.Command, opts editOpts) error {
 // trySplice runs the edit on its own decode of data and splices the result
 // into the source (splice.go), re-rendering what it cannot splice
 // (rerender.go). A UTF-8 byte order mark is set aside for the splice, whose
-// offsets are counted in the text after it, and put back on the result.
-// lines is data's own sourceLines split, from applyEdit's indent detection;
-// reused for the splice as-is when there is no BOM to set aside — bytes.
-// CutPrefix returns data itself, unmodified, when it finds no prefix to cut,
-// so the split is already body's — and recomputed only in the rarer case
-// where there is one, so the whole input is split twice only then rather
-// than on every edit.
+// offsets count from after it, and put back on the result. lines is data's
+// sourceLines split from applyEdit; it is reused as is when there is no BOM
+// (bytes.CutPrefix then returns data itself) and recomputed only when there
+// is one.
 func trySplice(c *cobra.Command, data []byte, lines []string, opts editOpts, indent int, mutate func(docs []*yaml.Node, targets []int) error) ([]byte, error) {
 	docs, err := decodeNodes(data)
 	if err != nil {
@@ -239,19 +229,13 @@ func writeEdited(c *cobra.Command, src editSource, opts editOpts, data, out []by
 	return ioErr(err)
 }
 
-// editTargets runs edit against each target document under docMisses' rule,
-// which is the edit side of the leniency #170 and #175 settled: a document
-// the path doesn't resolve in is skipped, and the run fails only if no
-// document matched, so one flag spelled the same way on both sides means the
-// same thing.
+// editTargets runs edit against each target document under docMisses' rule
+// (#170, #175): a document the path doesn't resolve in is skipped, and the
+// run fails only if no document matched, so a flag means the same on reads
+// and edits. A miss is ymledit.ErrNotResolved: a missing key, a scalar in the
+// way, an index out of range, an empty document.
 //
-// The line is ymledit.ErrNotResolved — a missing key, a scalar in the way, an
-// index out of range, an empty document — which is this half's own sentinel;
-// see docMisses for why the rule takes it as a parameter rather than knowing
-// about either half.
-//
-// With one target this is just edit(target) plus its error, which is what
-// every single-document edit still is.
+// With one target this is just edit(target) and its error.
 func editTargets(targets []int, edit func(i int) error) error {
 	misses := docMisses{lenient: true, notResolved: ymledit.ErrNotResolved}
 	for _, i := range targets {
@@ -311,21 +295,17 @@ const (
 	allDocsPerOp   = "edit every document in the stream; set ops create the path where it's missing (--must-exist skips instead), other ops skip those documents"
 )
 
-// bindEditFlags registers the flags every editing subcommand shares, and is
-// called by set/append (via bindValueEditFlags), delete, rename and apply —
-// one registration point, so none of them can end up offering a different
-// subset.
+// bindEditFlags registers the flags every editing verb shares: set and append
+// (via bindValueEditFlags), delete, rename and apply. One registration point
+// keeps them offering the same set.
 //
-// allDocsUsage is the one value the callers don't share: set passes
-// allDocsCreates, apply allDocsPerOp, and the three that require an existing
-// path pass allDocsSkips. Which verbs create is observable from the tree — they are
-// the ones offering --must-exist — and TestAllDocsUsageSaysWhetherTheVerbCreates
-// holds the two in agreement.
+// allDocsUsage differs per caller: set passes allDocsCreates, apply
+// allDocsPerOp, the other three allDocsSkips. The creating verbs are the ones
+// offering --must-exist; TestAllDocsUsageSaysWhetherTheVerbCreates keeps the
+// two in agreement.
 //
-// --diff and --dry-run both write into the same opts.diff bool: --dry-run is
-// the more conventional CLI name, --diff says exactly what you get.
-// --max-suggestions is the same flag get/keys/len/type carry, since an edit
-// that misses a key reports it the same way a read does.
+// --diff and --dry-run both set opts.diff. --max-suggestions matches the read
+// verbs', since an edit reports a missed key the way a read does.
 func bindEditFlags(cmd *cobra.Command, opts *editOpts, allDocsUsage string) {
 	f := cmd.Flags()
 	f.BoolVarP(&opts.inPlace, "in-place", "i", false, "rewrite the file instead of printing to stdout")
@@ -417,17 +397,12 @@ func writeFileAtomic(name string, data []byte) error {
 		return err
 	}
 
-	// Best-effort: flush dir's own directory-entry metadata now that the
-	// rename into it has succeeded, so a completed edit is less likely to
-	// be lost to power loss even though its content was already fsync'd
-	// before the rename. Errors are deliberately ignored — this only
-	// strengthens a durability guarantee already met without it, it's a
-	// no-op wherever syncing a directory handle isn't meaningful (including
-	// Windows), and it must never turn an already-successful edit into a
-	// reported failure. dir is filepath.Dir(name), and name was already
-	// opened for reading by the caller before writeFileAtomic ever runs —
-	// this isn't fresh untrusted input, just gosec's G304 unable to trace
-	// taint through filepath.Dir.
+	// Best-effort: sync dir so the completed rename survives power loss; the
+	// content was fsync'd before it. Errors are ignored: this only strengthens a
+	// guarantee already met, is a no-op where syncing a directory means nothing
+	// (Windows), and must not fail a finished edit. dir is filepath.Dir of a path
+	// the caller already opened; gosec's G304 can't trace that through
+	// filepath.Dir.
 	if f, err := os.Open(dir); err == nil { //nolint:gosec // G304: dir derives from a path the caller already opened
 		_ = f.Sync()
 		_ = f.Close()
@@ -497,9 +472,10 @@ func decodeNodes(data []byte) ([]*yaml.Node, error) {
 		if err := rejectNonConforming(&n, data, &lines); err != nil {
 			return nil, err
 		}
-		// A node decode checks no keys at all, so an edit used to accept a
-		// document every read refuses as a duplicate. Decoding the tree once
-		// runs yaml.v4's own check; rejectEqualKeys is the read side's second.
+		// A node decode checks no keys at all, so on its own an edit would
+		// accept a document every read refuses as a duplicate. Decoding the
+		// tree once runs yaml.v4's own check; rejectEqualKeys is the read
+		// side's second.
 		// On a copy, because the tree is what the edit writes back.
 		read := cloneNode(&n, map[*yaml.Node]*yaml.Node{})
 		retagForRead(read)

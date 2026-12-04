@@ -27,8 +27,7 @@ var errInputTooLarge = errors.New("input too large")
 //
 // paths is the one member only get registers — --paths is a route from a
 // query to an edit, which keys/len/type have nothing to offer. It stays false
-// for them, which is the value runInspect used to pass resolveOutputFormat by
-// hand.
+// for them.
 type readOpts struct {
 	output   string
 	print0   bool
@@ -51,20 +50,15 @@ type readOpts struct {
 	asString bool
 }
 
-// bindReadFlags registers the flags every read-only verb shares (get, keys,
-// len, type) — the read-side counterpart to bindEditFlags: one registration
-// point, so none of them can end up offering a different subset or wording.
-// --doc and --all-docs carry the same promise for all four, since none of
-// them creates anything; that's what tells them apart from the edit verbs'
-// bindEditFlags, which takes allDocsUsage as a parameter instead.
+// bindReadFlags registers the flags every read verb (get, keys, len, type)
+// shares, the read side's bindEditFlags. --doc and --all-docs have one usage
+// text here, since no read verb creates anything.
 //
-// defaultUsage is the one value the callers don't share verbatim: get's
-// --default prints the value as given, while keys/len/type's skips the
-// transform (inspecting a default wouldn't mean anything for len/type, and
-// would just duplicate keys's own work for keys).
+// defaultUsage differs: get's --default prints the value as given, while
+// keys/len/type's skips the transform, since inspecting a default would mean
+// nothing for len/type and repeat keys's work for keys.
 //
-// --paths has no read-only counterpart to share and is registered by get on
-// its own.
+// --paths is get's alone and get registers it.
 func bindReadFlags(cmd *cobra.Command, opts *readOpts, defaultUsage string) {
 	f := cmd.Flags()
 	f.StringVarP(&opts.output, "output", "o", opts.output, "output format: yaml|json|raw")
@@ -132,21 +126,14 @@ func validateDocSelection(c *cobra.Command, docIdx int, allDocs bool) error {
 }
 
 // resolveOutputFormat settles the output format from -o, --print0 and
-// --paths, and rejects a contradiction between them, returning the format to
-// use.
+// --paths and rejects contradictions between them. It is one function
+// because the order matters: --print0 and --paths both mean raw, so their
+// conflict check has to run before raw is assigned, or it compares "raw"
+// with "raw" and never fires (#123).
 //
-// The order matters and is the whole reason this is one function: --print0
-// and --paths both mean raw output, so their conflict check has to run
-// *before* the assignment below it, or it compares "raw" against "raw" and
-// never fires. That is exactly what #123 was — a removed --raw alias
-// assigned first, silently switching the check off — and keeping the two
-// steps together is what stops a caller reintroducing it by doing them in
-// the wrong order.
-//
-// It takes the resolved value rather than a default because root starts at
-// "yaml" and the inspect verbs at "raw"; neither default is referenced here,
-// only Changed("output") and the current value, so both callers share it
-// unchanged.
+// It takes the current value rather than a default, because root starts at
+// "yaml" and the inspect verbs at "raw"; only Changed("output") and the value
+// are read, so both callers share it.
 func resolveOutputFormat(c *cobra.Command, output string, print0, paths bool) (string, error) {
 	// Both flags emit plain text rather than a rendered value, so both
 	// force raw and both reject an -o that contradicts it. The exception is
@@ -197,9 +184,10 @@ func decodeDocs(data []byte, want int, all bool) ([]any, []*yaml.Node, error) {
 		}
 		// Before n.Decode(&doc): decoding a mapping or sequence used as a
 		// mapping key into `any` fails with "cannot use '[]interface {}{...}'
-		// as a map key" — accurate, but Go syntax a caller never typed. rejectMappingKeys gives the same refusal
-		// decodeNodes already does on the edit side (#355), so both halves
-		// of the CLI describe the same input the same way.
+		// as a map key" — accurate, but Go syntax a caller never typed.
+		// rejectMappingKeys gives the same refusal decodeNodes already does
+		// on the edit side (#355), so both halves of the CLI describe the
+		// same input the same way.
 		if err := rejectMappingKeys(&n, data); err != nil {
 			return nil, nil, err
 		}
@@ -300,19 +288,14 @@ func rejectEqualKeys(n *yaml.Node) error {
 }
 
 // retagTimestamps rewrites every scalar yaml.v4 would decode to time.Time
-// (tag !!timestamp) to !!str, so decoding n gives back the source's own
-// text instead of an expanded, re-formatted instant. time.Time is the only
-// non-JSON-primitive concrete type yaml.v4 can hand back into an `any`
-// (resolve.go's allowedTimestampFormats), and several distinct source
-// spellings — `2024-06-01`, `2024-06-01 00:00:00`, `2024-6-1` — decode to
-// the identical time.Time, so there is no recovering the original spelling
-// after the fact; this has to happen before that decode, not after it.
+// (tag !!timestamp) to !!str, so decoding n gives back the source's own text.
+// time.Time is the only non-JSON type yaml.v4 hands back into an `any`, and
+// several spellings (`2024-06-01`, `2024-06-01 00:00:00`, `2024-6-1`) decode
+// to the same instant, so this has to run before the decode, not after.
 //
-// Applies to a mapping key as well as a value: an unretagged date-like key
-// decodes into a time.Time key, which forces the whole mapping into
-// map[any]any and makes keys/--paths print it as its Go-formatted instant —
-// a spelling set on that path can't resolve, landing a second, bogus key
-// beside the real one instead of editing it (found alongside #321).
+// Keys too: a date-like key would decode to a time.Time, forcing the mapping
+// into map[any]any and making keys/--paths print a spelling set can't
+// resolve, so set would add a second key beside the real one (#321).
 //
 // Reports whether it changed anything, so a caller already holding a
 // decoded value can skip redecoding a document with no timestamp in it.
@@ -339,20 +322,15 @@ func prevText(k *yaml.Node) string {
 	return k.Value
 }
 
-// openReadSource opens the optional trailing file argument, or takes the
-// document from the command's stdin when there is none, or when it is "-".
-// Both read verbs spell their arguments "<path> [file]", so the file is
-// always args[1] — unlike the editing verbs, whose own value or new key comes
-// first and which need editFileArg's position parameter.
+// openReadSource opens the optional trailing file argument, args[1], or
+// takes the document from stdin when there is none or it is "-". Read verbs
+// spell their arguments "<path> [file]", so unlike edits they need no
+// position (editFileArg).
 //
-// The returned close is never nil and can be deferred unconditionally; for
-// stdin it does nothing.
+// The returned close is never nil; for stdin it does nothing.
 //
-// It needs no gosec exemption where openEditSource, opening the same kind of
-// file, does: G304 fires on a filename that arrives as its own parameter, and
-// here the path is read out of args. That is a difference in gosec's taint
-// tracking, not in what the two functions do — in both the path is the file
-// argument the user typed.
+// No gosec exemption is needed where openEditSource has one: G304 only fires
+// on a filename passed as its own parameter, not one read out of args.
 func openReadSource(c *cobra.Command, args []string) (io.Reader, func(), error) {
 	if len(args) < 2 || args[1] == "-" {
 		if err := refuseInteractiveStdin(c); err != nil {
@@ -422,11 +400,9 @@ func readDocs(input io.Reader, stderr io.Writer, o readOpts) ([]any, []*yaml.Nod
 // report (#209), not a run over no documents.
 //
 // It is also the only bounds check on --doc, for the read and edit sides
-// alike. There used to be three: inside the loop in run() and runInspect(),
-// each with its own i < 0 guard, and before the loop in applyEdit() without
-// one, relying on validateDocSelection having rejected a negative --doc
-// earlier (#212). A list built in one place can be checked in one place, and
-// the guard is kept rather than inherited, so the check stands on its own.
+// alike (#212). It checks i < 0 itself rather than relying on
+// validateDocSelection having refused a negative --doc earlier, so the check
+// stands on its own.
 func docTargets(docIdx int, allDocs bool, n int) ([]int, error) {
 	if allDocs {
 		targets := make([]int, n)
@@ -444,17 +420,12 @@ func docTargets(docIdx int, allDocs bool, n int) ([]int, error) {
 // templateDirectiveLine returns the 1-based line of the first unquoted "{{"
 // in data, or 0 if there is none.
 //
-// A Go/Helm template directive is syntactically a YAML flow mapping nested
-// inside another, so it parses. What happens next depends on the decode
-// target, which is why it has to be detected here rather than left to
-// yaml.v4: decoding into map[string]any trips the "as a map key" check and
-// fails with a %#v dump that never mentions templating, while
-// decoding into a *yaml.Node accepts it outright (see rejectMappingKeys).
-//
-// Quoted directives are excluded because `name: "{{ .Values.x }}"` is
-// ordinary, valid YAML that round-trips correctly. The scan is per line and
-// does not track quotes spanning lines — it only picks the line to report,
-// never whether to fail, so a miss costs a line number, not correctness.
+// A Go/Helm template directive parses as a flow mapping nested in another,
+// so yaml.v4 doesn't refuse it: decoding into map[string]any fails with a
+// %#v dump that never mentions templating, and a *yaml.Node accepts it (see
+// rejectMappingKeys). Quoted directives (`name: "{{ .Values.x }}"`) are
+// valid YAML and excluded. The scan is per line and ignores quotes spanning
+// lines; it only picks the line to report, so a miss costs a line number.
 func templateDirectiveLine(data []byte) int {
 	for i, line := range bytes.Split(data, []byte("\n")) {
 		var quote byte
@@ -476,14 +447,11 @@ func templateDirectiveLine(data []byte) int {
 
 // rejectMappingKeys fails a document that uses a mapping or sequence as a
 // mapping key, directly or through an alias. yaml.v4 already rejects this when
-// decoding into map[string]any
-// — it is what makes `get` refuse a chart template — but decoding into a
-// *yaml.Node applies no such check, so the editing commands used to accept a
-// template, re-emit the directive in YAML's explicit-key form
-// (`{? {include "x" .: ”} : ”}`), and write that over the original.
-//
-// Bringing the node path in line with the map path is the point: the two
-// disagreeing is what made `set -i` destructive on input `get` refused.
+// decoding into map[string]any, which is what makes `get` refuse a chart
+// template, but decoding into a *yaml.Node applies no such check. Without this
+// an edit would accept a template and write its directive back in YAML's
+// explicit-key form, with empty strings for values, over the original (#151).
+// So the node path and the map path refuse the same input.
 func rejectMappingKeys(n *yaml.Node, data []byte) error {
 	if n.Kind == yaml.MappingNode {
 		for i := 0; i+1 < len(n.Content); i += 2 {

@@ -66,11 +66,9 @@ func inspectKeys(v any) ([]any, error) {
 		// visits them in, since the resolver sorts on the same text.
 		//
 		// query.KeyText, not fmt.Sprint: the latter spells nil "<nil>", a
-		// key no expression resolves, so keys advertised one spelling while
-		// the rest of the tool answered to another — the same trap #203 took
-		// out of the recovery path, left here until #242. It also sorted
-		// "<nil>" ahead of every letter, so the "same order wildcards use"
-		// the help promises was wrong whenever a null key was present.
+		// key no expression resolves, and sorts it ahead of every letter,
+		// breaking the "same order wildcards use" the help promises (#203,
+		// #242).
 		names := make([]string, 0, len(c))
 		for k := range c {
 			names = append(names, query.KeyText(k))

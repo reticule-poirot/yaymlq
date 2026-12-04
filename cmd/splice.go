@@ -13,19 +13,17 @@ import (
 
 // Source splicing: an edit rewrites only the bytes it changed.
 //
-// The editing verbs used to re-encode the whole stream and then
-// repair what the encoder lost, one fidelity pass per loss. The splice works
-// the other way round: it finds what the edit changed (changeset.go), locates
-// those nodes' bytes in the source, and replaces just them, so every byte the
-// edit did not touch is copied — blank lines, comments, quoting, line breaks
-// and block headers included, without a pass for any of them.
+// It finds what the edit changed (changeset.go), locates those nodes' bytes in
+// the source, and replaces just them. Every byte the edit did not touch is
+// copied — blank lines, comments, quoting, line breaks and block headers
+// included — so nothing has to repair what an encoder would lose (#305).
 //
 // It places these edits itself:
 //
 //   - a scalar value replaced by a scalar, outside flow collections;
 //   - a key renamed, when the key carries no anchor;
 //   - a block mapping entry or sequence item deleted, writing `{}` or `[]` on
-//     the key's line when it was the collection's only one.
+//     the key's line when it was the collection's only one;
 //   - entries added at the end of a block collection, or of a flow collection
 //     on one line;
 //   - a null turned into a collection, a value replaced by a collection, and a

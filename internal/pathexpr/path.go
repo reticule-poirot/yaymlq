@@ -1,4 +1,5 @@
-// Package pathexpr parses yaymlq path expressions into an ordered list of segments.
+// Package pathexpr parses yaymlq path expressions into an ordered list of
+// segments.
 //
 // It is shared by the query engine (internal/query) and the editor
 // (internal/ymledit) so both understand exactly the same syntax.
@@ -29,9 +30,8 @@ func syntaxErrorf(format string, args ...any) error {
 // KeyText is a decoded mapping key's string form: the spelling a path
 // expression uses to address it, which is what a key list offers, what a
 // segment is matched against, and what a renderer that needs string keys must
-// use. Only nil needs saying: fmt.Sprint renders it "<nil>", which named a key
-// no expression could resolve, so a document with a null key advertised one
-// spelling and answered to another (#203). YAML spells that key `null`.
+// use. Only nil needs saying: fmt.Sprint renders it "<nil>", a key no
+// expression can resolve (#203). YAML spells that key `null`.
 //
 // It lives here because both halves need the same answer and share no
 // resolution code: JSON object member names have to be strings, and a member
@@ -113,18 +113,15 @@ func Format(segs []Segment) string {
 // when its bare form would parse as something other than that key: a `.` or
 // `[` splits it across segments, a lone `*` becomes a wildcard, a lone `**`
 // becomes a recursive descent, an integer becomes an index, and an empty key
-// disappears entirely. Either quote
-// character inside the key also forces quoting, since Parse treats one as
-// the start of a quoted run.
+// disappears entirely. Either quote character inside the key also forces
+// quoting, since Parse treats one as the start of a quoted run.
 //
-// Whitespace and "=" are quoted too, and those rules are about the
-// consumers rather than about Parse, which cares about neither: a rendered
-// path is read a line and a word at a time, and an apply script splits an
-// op on its first unquoted "=", so an unquoted key holding either was
-// silently cut in half downstream and the edit landed on a key that didn't
-// exist (#158). cmd's FuzzPathThroughEditScript is what keeps this list
-// honest, since it checks a rendered path against the script grammar
-// directly rather than against a guess about it.
+// Whitespace and "=" are quoted too, for the consumers rather than for Parse,
+// which cares about neither: a rendered path is read a line and a word at a
+// time, and an apply script splits an op on its first unquoted "=", so an
+// unquoted key holding either would be cut in half and the edit would land on
+// a key that doesn't exist (#158). cmd's FuzzPathThroughEditScript keeps this
+// list honest by checking a rendered path against the script grammar itself.
 //
 // Every key round-trips: a newline, a backslash, or both quote characters at
 // once are escaped (see unescape), so there is no key Format cannot render
