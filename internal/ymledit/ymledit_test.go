@@ -1145,7 +1145,7 @@ func TestEmptyDocumentNodeIsReportedNotPanicked(t *testing.T) {
 	// a non-empty one.
 	t.Run("set --must-exist refuses without mutating", func(t *testing.T) {
 		doc := emptyDoc()
-		err := ymledit.SetMustExist(doc, segs, value, nil) //nolint:govet // deliberate shadow: the outer err is the setup's
+		err := ymledit.SetMustExist(doc, segs, value, nil) // deliberate shadow: the outer err is the setup's
 		if err == nil {
 			t.Fatal("SetMustExist on an empty document: want an error, got nil")
 		}

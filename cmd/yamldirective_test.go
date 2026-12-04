@@ -122,7 +122,7 @@ func TestEditKeepsTheDirectiveAsWritten(t *testing.T) {
 		if _, err := execute(t, "", "set", "-i", ".a", "2", f); err != nil {
 			t.Fatalf("execute: %v", err)
 		}
-		got, err := os.ReadFile(f) //nolint:gosec // G304: this test's own temp file
+		got, err := os.ReadFile(f)
 		if err != nil {
 			t.Fatal(err)
 		}
