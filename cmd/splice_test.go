@@ -3,6 +3,7 @@ package cmd
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -526,6 +527,9 @@ func TestSpliceCorpus(t *testing.T) {
 	}
 	total, spliced := 0, 0
 	levels := map[string]int{}
+	// record is one line per edit saying how it was written; see
+	// checkSpliceLevels.
+	var record strings.Builder
 	for _, e := range entries {
 		if !strings.HasSuffix(e.Name(), ".yaml") {
 			continue
@@ -548,11 +552,14 @@ func TestSpliceCorpus(t *testing.T) {
 						expr = "."
 					}
 					out, edits, err := spliceRun(t, string(src), di, op.verb, expr, op.arg)
+					fmt.Fprintf(&record, "%s doc %d: %s %s %q -> ", e.Name(), di, op.verb, expr, op.arg)
 					if errors.Is(err, errDecline) || errors.Is(err, errUnwritable) {
+						record.WriteString("failed\n")
 						t.Errorf("%s: %s %s: %v", e.Name(), op.verb, expr, err)
 						continue
 					}
 					if err != nil {
+						record.WriteString("refused\n")
 						continue // ymledit refused the edit itself
 					}
 					level := ""
@@ -562,6 +569,11 @@ func TestSpliceCorpus(t *testing.T) {
 						}
 					}
 					levels[level]++
+					if level == "" {
+						record.WriteString("spliced\n")
+					} else {
+						record.WriteString("re-rendered at " + level + "\n")
+					}
 					if level != "" {
 						checkOutsideSpans(t, e.Name(), op.verb+" "+expr, src, out, edits)
 						continue
@@ -575,6 +587,42 @@ func TestSpliceCorpus(t *testing.T) {
 	t.Logf("spliced %d of %d corpus edits; re-rendered: %v", spliced, total, levels)
 	if total == 0 || spliced*100 < total*80 {
 		t.Fatalf("spliced %d of %d corpus edits, below the 80%% floor", spliced, total)
+	}
+	checkSpliceLevels(t, record.String())
+}
+
+// checkSpliceLevels compares how each corpus edit was written with
+// testdata/golden/splice-corpus.golden. An edit the splice gets wrong is
+// re-rendered and still comes out right, so only this record shows a splice
+// that has started to decline; the 80% floor alone lets it through.
+// Regenerate with:  go test ./cmd -run TestSpliceCorpus -update
+func checkSpliceLevels(t *testing.T, got string) {
+	t.Helper()
+	golden := filepath.Join("..", "testdata", "golden", "splice-corpus.golden")
+	if *update {
+		if err := os.WriteFile(golden, []byte(got), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
+	want, err := os.ReadFile(golden)
+	if err != nil {
+		t.Fatalf("read golden (run with -update to create): %v", err)
+	}
+	gotLines, wantLines := strings.Split(got, "\n"), strings.Split(string(want), "\n")
+	shown := 0
+	for i := 0; i < max(len(gotLines), len(wantLines)) && shown < 10; i++ {
+		var g, w string
+		if i < len(gotLines) {
+			g = gotLines[i]
+		}
+		if i < len(wantLines) {
+			w = wantLines[i]
+		}
+		if g != w {
+			t.Errorf("line %d: got %q, want %q", i+1, g, w)
+			shown++
+		}
 	}
 }
 
