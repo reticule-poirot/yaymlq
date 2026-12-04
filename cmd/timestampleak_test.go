@@ -108,7 +108,7 @@ func TestTimestampDefaultReadsAsGiven(t *testing.T) {
 func TestTimestampDuplicateKeysStillRefused(t *testing.T) {
 	_, err := execute(t, "2024-06-01: a\n2024-6-1: b\n", ".")
 	if err == nil {
-		t.Fatal("want a duplicate-key parse error, got none")
+		t.Fatal("got nil, want a duplicate-key parse error")
 	}
 	if code := codeFor(err); code != 2 {
 		t.Errorf("codeFor = %d, want 2 (parse); err: %v", code, err)

@@ -253,7 +253,7 @@ func TestSchemaCommandFilterUnknownNameIsUsageError(t *testing.T) {
 func TestSchemaCommandFilterErrorNamesValidCommands(t *testing.T) {
 	_, err := execute(t, "", "schema", "--command", "nope")
 	if err == nil {
-		t.Fatal("want an error, got nil")
+		t.Fatal("got nil, want an error")
 	}
 	for _, want := range []string{"set", "get", "validate"} {
 		if !strings.Contains(err.Error(), want) {

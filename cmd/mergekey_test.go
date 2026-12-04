@@ -102,7 +102,7 @@ func TestAMergedKeyStillReadsFine(t *testing.T) {
 func TestAGenuinelyMissingKeyStillSaysSo(t *testing.T) {
 	_, err := execute(t, mergeDoc, "delete", ".one.yy")
 	if err == nil {
-		t.Fatal("want a refusal for an absent key")
+		t.Fatal("got nil, want a refusal for an absent key")
 	}
 	msg := err.Error()
 	if !strings.Contains(msg, "no such key") {
@@ -125,7 +125,7 @@ func TestMergedKeyRefusalIsNotAMissedPath(t *testing.T) {
 	const stream = "base: &base\n  x: 1\none:\n  <<: *base\n---\none:\n  x: 5\n"
 	_, err := execute(t, stream, "delete", "--all-docs", ".one.x")
 	if err == nil {
-		t.Fatal("want the merged-key refusal reported, not skipped")
+		t.Fatal("got nil, want the merged-key refusal reported, not skipped")
 	}
 	if !strings.Contains(err.Error(), "merge key") {
 		t.Errorf("got %v, want the merge-key refusal", err)

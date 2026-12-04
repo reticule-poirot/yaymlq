@@ -33,7 +33,7 @@ func TestDefaultCountsAsAMatch(t *testing.T) {
 	// verbs; this case is here because it is the line #208 drew that moved.
 	t.Run("-q with a default is refused", func(t *testing.T) {
 		if _, err := execute(t, doc, "-q", "--default", "N/A", "meta.missing"); err == nil {
-			t.Fatal("want a usage error for -q --default, got success")
+			t.Fatal("got success, want a usage error for -q --default")
 		}
 	})
 

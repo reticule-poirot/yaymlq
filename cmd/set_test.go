@@ -198,7 +198,7 @@ func TestSetMaxBytesOverflow(t *testing.T) {
 
 	_, err := execute(t, "", "set", "-i", "--max-bytes", "128", ".data", "9", f)
 	if err == nil {
-		t.Fatal("want an error when input exceeds --max-bytes")
+		t.Fatal("got nil, want an error when input exceeds --max-bytes")
 	}
 	if code := codeFor(err); code != 4 {
 		t.Errorf("codeFor = %d, want 4 (io)", code)

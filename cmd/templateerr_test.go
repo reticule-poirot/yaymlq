@@ -16,7 +16,7 @@ const helmChart = "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: {{ 
 func TestTemplateErrorNamesTheCause(t *testing.T) {
 	_, err := execute(t, helmChart, ".metadata.name")
 	if err == nil {
-		t.Fatal("want an error, got nil")
+		t.Fatal("got nil, want an error")
 	}
 	msg := err.Error()
 	if !strings.Contains(msg, "template") {
@@ -33,7 +33,7 @@ func TestTemplateErrorNamesTheCause(t *testing.T) {
 func TestTemplateErrorCarriesTheLine(t *testing.T) {
 	out, err := execute(t, helmChart, "-o", "json", ".metadata.name")
 	if err == nil {
-		t.Fatal("want an error, got nil")
+		t.Fatal("got nil, want an error")
 	}
 	var je struct {
 		Error string `json:"error"`
@@ -65,7 +65,7 @@ func TestTemplateErrorOnControlFlow(t *testing.T) {
 	in := "{{- if .Values.enabled }}\na: 1\n{{- end }}\n"
 	_, err := execute(t, in, ".a")
 	if err == nil {
-		t.Fatal("want an error, got nil")
+		t.Fatal("got nil, want an error")
 	}
 	if !strings.Contains(err.Error(), "template") {
 		t.Errorf("a control-flow directive should be named too, got %q", err.Error())
@@ -92,7 +92,7 @@ func TestUnrelatedParseErrorIsNotHijacked(t *testing.T) {
 	in := "name: \"{{ x }}\"\nb: [1, 2\n"
 	_, err := execute(t, in, ".name")
 	if err == nil {
-		t.Fatal("want an error, got nil")
+		t.Fatal("got nil, want an error")
 	}
 	msg := err.Error()
 	if strings.Contains(msg, "template") {
@@ -108,7 +108,7 @@ func TestUnrelatedParseErrorIsNotHijacked(t *testing.T) {
 func TestTemplateErrorOnEditPath(t *testing.T) {
 	_, err := execute(t, helmChart, "set", ".metadata.name", "x")
 	if err == nil {
-		t.Fatal("want an error, got nil")
+		t.Fatal("got nil, want an error")
 	}
 	if !strings.Contains(err.Error(), "template") {
 		t.Errorf("set should name the template too, got %q", err.Error())

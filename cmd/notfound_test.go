@@ -34,7 +34,7 @@ func wideDoc() string {
 func TestNotFoundSuggestsTheNearestKey(t *testing.T) {
 	_, err := execute(t, ciDoc, ".jobs.tset.steps")
 	if err == nil {
-		t.Fatal("want an error, got nil")
+		t.Fatal("got nil, want an error")
 	}
 	if !strings.Contains(err.Error(), `did you mean "test"?`) {
 		t.Errorf("error does not suggest the nearest key: %v", err)
@@ -47,7 +47,7 @@ func TestNotFoundSuggestsTheNearestKey(t *testing.T) {
 func TestNotFoundListsKeysWhenNothingIsClose(t *testing.T) {
 	_, err := execute(t, ciDoc, ".jobs.replicas")
 	if err == nil {
-		t.Fatal("want an error, got nil")
+		t.Fatal("got nil, want an error")
 	}
 	if !strings.Contains(err.Error(), "available keys: changes, govulncheck, hygiene, lint, test") {
 		t.Errorf("error does not list the available keys: %v", err)
@@ -62,7 +62,7 @@ func TestNotFoundListsKeysWhenNothingIsClose(t *testing.T) {
 func TestNotFoundCapsTheKeyList(t *testing.T) {
 	_, err := execute(t, wideDoc(), ".m.nope")
 	if err == nil {
-		t.Fatal("want an error, got nil")
+		t.Fatal("got nil, want an error")
 	}
 	msg := err.Error()
 	if !strings.Contains(msg, "k10") || strings.Contains(msg, "k11") {
@@ -78,7 +78,7 @@ func TestNotFoundCapsTheKeyList(t *testing.T) {
 func TestMaxSuggestionsControlsTheCap(t *testing.T) {
 	_, err := execute(t, wideDoc(), "--max-suggestions", "3", ".m.nope")
 	if err == nil {
-		t.Fatal("want an error, got nil")
+		t.Fatal("got nil, want an error")
 	}
 	if msg := err.Error(); !strings.Contains(msg, "k03") || strings.Contains(msg, "k04") {
 		t.Errorf("--max-suggestions 3 did not cap at 3: %v", err)
@@ -89,7 +89,7 @@ func TestMaxSuggestionsControlsTheCap(t *testing.T) {
 
 	_, err = execute(t, wideDoc(), "--max-suggestions", "0", ".m.nope")
 	if err == nil {
-		t.Fatal("want an error, got nil")
+		t.Fatal("got nil, want an error")
 	}
 	if !strings.Contains(err.Error(), "k30") {
 		t.Errorf("--max-suggestions 0 should list every key: %v", err)
@@ -104,7 +104,7 @@ func TestMaxSuggestionsControlsTheCap(t *testing.T) {
 func TestNotFoundJSONCarriesAvailableAsData(t *testing.T) {
 	got, err := execute(t, ciDoc, "-o", "json", ".jobs.tset")
 	if err == nil {
-		t.Fatal("want an error, got nil")
+		t.Fatal("got nil, want an error")
 	}
 	var je struct {
 		Error          string   `json:"error"`
@@ -141,7 +141,7 @@ func TestNotFoundJSONCarriesAvailableAsData(t *testing.T) {
 func TestNotFoundJSONReportsTheTotalWhenCapped(t *testing.T) {
 	got, err := execute(t, wideDoc(), "-o", "json", ".m.nope")
 	if err == nil {
-		t.Fatal("want an error, got nil")
+		t.Fatal("got nil, want an error")
 	}
 	var je struct {
 		Available      []string `json:"available"`
@@ -209,7 +209,7 @@ func TestNotFoundSuggestionsOnInspectCommands(t *testing.T) {
 func TestNotFoundOnAnEmptyMappingSaysSo(t *testing.T) {
 	_, err := execute(t, "m: {}\n", ".m.nope")
 	if err == nil {
-		t.Fatal("want an error, got nil")
+		t.Fatal("got nil, want an error")
 	}
 	if !strings.Contains(err.Error(), "the mapping has no keys") {
 		t.Errorf("unhelpful error for an empty mapping: %v", err)
@@ -222,7 +222,7 @@ func TestNotFoundOnAnEmptyMappingSaysSo(t *testing.T) {
 func TestSuggestionSearchesEveryKeyNotJustTheListedOnes(t *testing.T) {
 	_, err := execute(t, wideDoc(), ".m.k29x")
 	if err == nil {
-		t.Fatal("want an error, got nil")
+		t.Fatal("got nil, want an error")
 	}
 	if !strings.Contains(err.Error(), `did you mean "k29"?`) {
 		t.Errorf("suggestion missed a key past the display cap: %v", err)
@@ -230,7 +230,7 @@ func TestSuggestionSearchesEveryKeyNotJustTheListedOnes(t *testing.T) {
 
 	got, err := execute(t, wideDoc(), "-o", "json", ".m.k29x")
 	if err == nil {
-		t.Fatal("want an error, got nil")
+		t.Fatal("got nil, want an error")
 	}
 	var je struct {
 		Available  []string `json:"available"`
@@ -292,7 +292,7 @@ func TestApplySuggestsTheNearestKey(t *testing.T) {
 	f := writeScript(t, t.TempDir(), "delete .jobs.lint\ndelete .jobs.tset\n")
 	_, err := execute(t, ciDoc, "apply", "-f", f)
 	if err == nil {
-		t.Fatal("want an error, got nil")
+		t.Fatal("got nil, want an error")
 	}
 	if !strings.Contains(err.Error(), "line 2") {
 		t.Errorf("error no longer names the failing op's line: %v", err)
@@ -306,7 +306,7 @@ func TestApplySuggestsTheNearestKey(t *testing.T) {
 func TestEditingCommandsListKeysWhenNothingIsClose(t *testing.T) {
 	_, err := execute(t, ciDoc, "delete", ".jobs.replicas")
 	if err == nil {
-		t.Fatal("want an error, got nil")
+		t.Fatal("got nil, want an error")
 	}
 	if !strings.Contains(err.Error(), "available keys: changes, govulncheck, hygiene, lint, test") {
 		t.Errorf("keys not listed: %v", err)
@@ -318,7 +318,7 @@ func TestEditingCommandsListKeysWhenNothingIsClose(t *testing.T) {
 func TestEditingCommandsHonourMaxSuggestions(t *testing.T) {
 	_, err := execute(t, wideDoc(), "delete", "--max-suggestions", "3", ".m.nope")
 	if err == nil {
-		t.Fatal("want an error, got nil")
+		t.Fatal("got nil, want an error")
 	}
 	if msg := err.Error(); !strings.Contains(msg, "k03") || strings.Contains(msg, "k04") {
 		t.Errorf("--max-suggestions 3 did not cap at 3: %v", err)
@@ -334,7 +334,7 @@ func TestEditingCommandsHonourMaxSuggestions(t *testing.T) {
 func TestEditingCommandNonKeyErrorsAreUnchanged(t *testing.T) {
 	_, err := execute(t, "list: [1, 2]\n", "delete", ".list[9]")
 	if err == nil {
-		t.Fatal("want an error, got nil")
+		t.Fatal("got nil, want an error")
 	}
 	if msg := err.Error(); strings.Contains(msg, "available keys") || strings.Contains(msg, "did you mean") {
 		t.Errorf("unexpected suggestion: %v", err)
@@ -348,7 +348,7 @@ func TestFailedEditWithASuggestionStillWritesNothing(t *testing.T) {
 	f := writeTemp(t, original)
 	_, err := execute(t, "", "delete", "-i", ".jobs.tset", f)
 	if err == nil {
-		t.Fatal("want an error, got nil")
+		t.Fatal("got nil, want an error")
 	}
 	got, readErr := os.ReadFile(f)
 	if readErr != nil {
@@ -369,7 +369,7 @@ func TestNotFoundNamesYAMLKindsNotGoTypes(t *testing.T) {
 	t.Run("a bare numeric segment against an integer-keyed mapping", func(t *testing.T) {
 		_, err := execute(t, "1: one\n2: two\n", ".1")
 		if err == nil {
-			t.Fatal("want an error, got nil")
+			t.Fatal("got nil, want an error")
 		}
 		if got := err.Error(); !strings.Contains(got, "expected a list, got mapping") {
 			t.Errorf("message does not name the YAML kind: %v", got)
@@ -381,7 +381,7 @@ func TestNotFoundNamesYAMLKindsNotGoTypes(t *testing.T) {
 	t.Run("a null key in the available-keys list", func(t *testing.T) {
 		_, err := execute(t, "null: x\nother: y\n", ".nope")
 		if err == nil {
-			t.Fatal("want an error, got nil")
+			t.Fatal("got nil, want an error")
 		}
 		got := err.Error()
 		if !strings.Contains(got, "available keys: null, other") {

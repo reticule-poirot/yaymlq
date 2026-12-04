@@ -81,7 +81,7 @@ func TestJSONErrorSilentExitStaysSilent(t *testing.T) {
 func TestJSONErrorNotSentInTextMode(t *testing.T) {
 	out, err := execute(t, doc, "meta.missing")
 	if err == nil {
-		t.Fatal("want an error")
+		t.Fatal("got nil, want an error")
 	}
 	var je jsonError
 	if json.Unmarshal([]byte(out), &je) == nil {

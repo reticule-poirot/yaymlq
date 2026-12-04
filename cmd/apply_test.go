@@ -112,33 +112,33 @@ func TestApplyScriptFromStdin(t *testing.T) {
 func TestApplyStdinScriptNeedsFileArg(t *testing.T) {
 	_, err := execute(t, "set .a = 9\n", "apply", "-f", "-")
 	if err == nil {
-		t.Fatal("want an error: script from stdin with no document file argument")
+		t.Fatal("got nil, want an error: script from stdin with no document file argument")
 	}
 }
 
 func TestApplyMissingEditsFlag(t *testing.T) {
 	if _, err := execute(t, "a: 1\n", "apply"); err == nil {
-		t.Fatal("want an error: apply requires -f/--edits")
+		t.Fatal("got nil, want an error: apply requires -f/--edits")
 	}
 }
 
 func TestApplyEmptyScriptErrors(t *testing.T) {
 	f := writeScript(t, t.TempDir(), "# just a comment\n\n")
 	if _, err := execute(t, "a: 1\n", "apply", "-f", f); err == nil {
-		t.Fatal("want an error for an empty edit script")
+		t.Fatal("got nil, want an error for an empty edit script")
 	}
 }
 
 func TestApplyBadScriptSyntaxErrors(t *testing.T) {
 	f := writeScript(t, t.TempDir(), "frobnicate .a = 1\n")
 	if _, err := execute(t, "a: 1\n", "apply", "-f", f); err == nil {
-		t.Fatal("want an error for an unknown verb")
+		t.Fatal("got nil, want an error for an unknown verb")
 	}
 }
 
 func TestApplyMissingScriptFileErrors(t *testing.T) {
 	if _, err := execute(t, "a: 1\n", "apply", "-f", "/no/such/edits.txt"); err == nil {
-		t.Fatal("want an error for a missing edit script file")
+		t.Fatal("got nil, want an error for a missing edit script file")
 	}
 }
 
@@ -155,7 +155,7 @@ func TestApplyFailingOpAbortsWithoutWriting(t *testing.T) {
 
 	_, err := execute(t, "", "apply", "-f", f, "-i", doc)
 	if err == nil {
-		t.Fatal("want an error from the failing second op")
+		t.Fatal("got nil, want an error from the failing second op")
 	}
 	if !strings.Contains(err.Error(), "line 2") {
 		t.Fatalf("error should name line 2, got %v", err)
@@ -191,7 +191,7 @@ func TestApplyMaxBytesBoundsTheEditScriptToo(t *testing.T) {
 	f := writeScript(t, t.TempDir(), "set .a = 1\nset .b = 2\nset .c = 3\n")
 	_, err := execute(t, "a: 1\n", "apply", "-f", f, "--max-bytes", "5")
 	if err == nil {
-		t.Fatal("want an error: edit script exceeds --max-bytes")
+		t.Fatal("got nil, want an error: edit script exceeds --max-bytes")
 	}
 	if got := exitCode(err, os.Stderr); got != 4 {
 		t.Fatalf("got %d (%v), want exit 4 (io) for an oversized edit script", got, err)
@@ -205,7 +205,7 @@ func TestApplyValueStartingWithHashIsRejected(t *testing.T) {
 	f := writeScript(t, t.TempDir(), "set .color = #ffffff\n")
 	_, err := execute(t, "color: red\n", "apply", "-f", f)
 	if err == nil {
-		t.Fatal("want an error: unquoted value starting with '#' looks like a comment")
+		t.Fatal("got nil, want an error: unquoted value starting with '#' looks like a comment")
 	}
 	if got := exitCode(err, os.Stderr); got != 3 {
 		t.Fatalf("got %d (%v), want exit 3 (usage)", got, err)
@@ -280,7 +280,7 @@ func TestApplyDeleteAnchorBeforeAliasInSameBatchStillRefused(t *testing.T) {
 
 	_, err := execute(t, "", "apply", "-f", f, "-i", doc)
 	if err == nil {
-		t.Fatal("want an error: .a's anchor is still referenced by .b when its delete runs")
+		t.Fatal("got nil, want an error: .a's anchor is still referenced by .b when its delete runs")
 	}
 	out, rerr := os.ReadFile(doc)
 	if rerr != nil {
@@ -377,7 +377,7 @@ func TestApplyPerOpDocOutOfRange(t *testing.T) {
 
 	_, err := execute(t, "", "apply", "-i", "-f", f, doc)
 	if err == nil {
-		t.Fatal("want an error, got nil")
+		t.Fatal("got nil, want an error")
 	}
 	if got := exitCode(err, io.Discard); got != 3 {
 		t.Errorf("exit %d, want 3 (usage)", got)

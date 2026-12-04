@@ -122,7 +122,7 @@ func TestDescendMatchingNothingIsNotedNotErrored(t *testing.T) {
 func TestDescendCannotHangOnACyclicAlias(t *testing.T) {
 	_, err := execute(t, "a: &x\n  b: *x\n", "**.b")
 	if err == nil {
-		t.Fatal("want a parse error for a self-referential anchor")
+		t.Fatal("got nil, want a parse error for a self-referential anchor")
 	}
 	if code := codeFor(err); code != 2 {
 		t.Errorf("got %d, want exit 2 (parse)", code)

@@ -36,7 +36,7 @@ func availableKeys(t *testing.T, msg string) []string {
 func TestAvailableKeysAreSpelledAsPathSegments(t *testing.T) {
 	_, err := execute(t, awkwardKeyDoc, "-o", "raw", ".nope")
 	if err == nil {
-		t.Fatal("want a path-not-found error")
+		t.Fatal("got nil, want a path-not-found error")
 	}
 	got := availableKeys(t, err.Error())
 
@@ -52,7 +52,7 @@ func TestAvailableKeysAreSpelledAsPathSegments(t *testing.T) {
 func TestEveryOfferedKeyParsesAndResolves(t *testing.T) {
 	_, err := execute(t, awkwardKeyDoc, "-o", "raw", ".nope")
 	if err == nil {
-		t.Fatal("want a path-not-found error")
+		t.Fatal("got nil, want a path-not-found error")
 	}
 	keys := availableKeys(t, err.Error())
 	if len(keys) != 6 {
@@ -78,7 +78,7 @@ func TestDidYouMeanUsesTheSameSpelling(t *testing.T) {
 	// "a.b" is one edit from "a.c", so the typo branch fires.
 	_, err := execute(t, "\"a.b\": dotted\n", "-o", "raw", `."a.c"`)
 	if err == nil {
-		t.Fatal("want a path-not-found error")
+		t.Fatal("got nil, want a path-not-found error")
 	}
 	msg := err.Error()
 	if !strings.Contains(msg, "did you mean") {
@@ -107,7 +107,7 @@ func TestDidYouMeanForAControlCharacterKey(t *testing.T) {
 	const doc = "\"a\\x01b\": v\n"
 	_, err := execute(t, doc, "-o", "raw", ".a\x01c")
 	if err == nil {
-		t.Fatal("want a path-not-found error")
+		t.Fatal("got nil, want a path-not-found error")
 	}
 	_, rest, ok := strings.Cut(err.Error(), "did you mean ")
 	if !ok {

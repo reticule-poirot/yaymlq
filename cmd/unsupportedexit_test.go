@@ -28,7 +28,7 @@ func TestUnsupportedEditIsUsageError(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			_, err := execute(t, "services:\n  web:\n    image: a\n", tc.args...)
 			if err == nil {
-				t.Fatal("want an error, got none")
+				t.Fatal("got nil, want an error")
 			}
 			if code := codeFor(err); code != 3 {
 				t.Errorf("%v: codeFor = %d, want 3 (usage); err: %v", tc.args, code, err)

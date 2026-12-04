@@ -22,7 +22,7 @@ func TestAliasDescentNamesTheAnchor(t *testing.T) {
 
 	err = Set(doc, segs, &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!int", Value: "2"}, nil)
 	if err == nil {
-		t.Fatal("want a refusal for descending through an alias")
+		t.Fatal("got nil, want a refusal for descending through an alias")
 	}
 	if !errors.Is(err, ErrAliased) {
 		t.Errorf("got %v, want ErrAliased", err)
@@ -49,7 +49,7 @@ func TestAliasDescentOnDeleteNamesTheAnchor(t *testing.T) {
 
 	err = Delete(doc, segs, nil)
 	if err == nil {
-		t.Fatal("want a refusal for descending through an alias")
+		t.Fatal("got nil, want a refusal for descending through an alias")
 	}
 	if !errors.Is(err, ErrAliased) {
 		t.Errorf("got %v, want ErrAliased", err)
@@ -70,7 +70,7 @@ func TestAliasDescentThroughSequenceAlias(t *testing.T) {
 
 	err = Delete(doc, segs, nil)
 	if err == nil {
-		t.Fatal("want a refusal for descending through an alias")
+		t.Fatal("got nil, want a refusal for descending through an alias")
 	}
 	if !errors.Is(err, ErrAliased) {
 		t.Errorf("got %v, want ErrAliased", err)

@@ -84,7 +84,7 @@ func TestAllDocsSkipsADocumentThePathIsntIn(t *testing.T) {
 				t.Fatalf("got %v, want the two matching documents to carry the run", err)
 			}
 			if got == "" {
-				t.Fatal("want output from the documents that did match")
+				t.Fatal("got empty output, want output from the documents that did match")
 			}
 			// An editing verb writes the whole stream back, so the skipped
 			// document has to come through untouched rather than dropped.

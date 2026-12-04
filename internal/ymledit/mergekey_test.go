@@ -32,7 +32,7 @@ func TestMergedKeyErrorIsNotAMissedPath(t *testing.T) {
 
 	err = Delete(doc, segs, nil)
 	if err == nil {
-		t.Fatal("want a refusal for a merged key")
+		t.Fatal("got nil, want a refusal for a merged key")
 	}
 	if !errors.Is(err, ErrMergedKey) {
 		t.Errorf("got %v, want ErrMergedKey", err)

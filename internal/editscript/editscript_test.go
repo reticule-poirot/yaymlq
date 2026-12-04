@@ -181,7 +181,7 @@ func TestParseSeparatorOutsideQuotes(t *testing.T) {
 func TestParseUnterminatedQuoteStillReportsTheLine(t *testing.T) {
 	_, err := editscript.Parse(strings.NewReader(`set "a = b = new` + "\n"))
 	if err == nil {
-		t.Fatal("want an error, got nil")
+		t.Fatal("got nil, want an error")
 	}
 	if !strings.Contains(err.Error(), "line 1") {
 		t.Errorf("error %q does not name the line", err)
