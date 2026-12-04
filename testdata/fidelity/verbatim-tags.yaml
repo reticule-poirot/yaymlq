@@ -1,0 +1,9 @@
+# Verbatim tags (!<...>) before a value, alone and beside an anchor in either
+# order. skipProperties walks one to its closing '>' (#448).
+nop: ok
+a: !<tag:yaml.org,2002:str> x
+b: &b !<tag:yaml.org,2002:str> y
+c: !<tag:yaml.org,2002:str> &c z
+list:
+  - !<tag:yaml.org,2002:int> 1
+  - !<tag:yaml.org,2002:str> two
