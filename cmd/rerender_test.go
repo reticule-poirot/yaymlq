@@ -203,7 +203,7 @@ func TestRerenderFailureWritesNothing(t *testing.T) {
 	if code := codeFor(err); code != 1 {
 		t.Fatalf("exit %d, want 1", code)
 	}
-	got, _ := os.ReadFile(file) //nolint:gosec // G304: the test's own temp file
+	got, _ := os.ReadFile(file)
 	if string(got) != src {
 		t.Fatalf("file changed to %q", got)
 	}

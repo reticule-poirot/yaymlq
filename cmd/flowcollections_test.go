@@ -145,7 +145,7 @@ func TestEditInPlaceIsIdempotentWithAFlowCollection(t *testing.T) {
 			t.Fatalf("run %d: %v", i, err)
 		}
 	}
-	got, err := os.ReadFile(path) //nolint:gosec // G304: a path this test just created
+	got, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatalf("read: %v", err)
 	}
