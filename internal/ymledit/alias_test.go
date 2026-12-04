@@ -34,7 +34,7 @@ func TestAliasDescentNamesTheAnchor(t *testing.T) {
 		t.Errorf("got %q, want the anchor named", err)
 	}
 	if strings.Contains(err.Error(), "expected a mapping") {
-		t.Errorf("want the alias remedy, not the generic kind-mismatch message: %q", err)
+		t.Errorf("got %q, want the alias remedy, not the generic kind-mismatch message", err)
 	}
 }
 

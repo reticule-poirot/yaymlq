@@ -68,7 +68,7 @@ func TestUnknownTagWarningNamesEachDistinctTagOnce(t *testing.T) {
 		t.Errorf("got %d times: %q, want !Ref named once", n, errOut)
 	}
 	if !strings.Contains(errOut, "!GetAtt") {
-		t.Errorf("want !GetAtt named too: %q", errOut)
+		t.Errorf("got %q, want !GetAtt named too", errOut)
 	}
 }
 
@@ -97,6 +97,6 @@ func TestBinaryTagWarns(t *testing.T) {
 		t.Fatalf("execute: %v", err)
 	}
 	if !strings.Contains(errOut, "!!binary") {
-		t.Errorf("want !!binary named: %q", errOut)
+		t.Errorf("got %q, want !!binary named", errOut)
 	}
 }

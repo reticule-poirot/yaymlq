@@ -53,7 +53,7 @@ func TestEditAllDocsPerVerb(t *testing.T) {
 				t.Errorf("%q should be gone from every matching document:\n%s", tc.absent, got)
 			}
 			if !strings.Contains(got, tc.present) {
-				t.Errorf("want %q in the output:\n%s", tc.present, got)
+				t.Errorf("got:\n%s\nwant %q in it", got, tc.present)
 			}
 		})
 	}
