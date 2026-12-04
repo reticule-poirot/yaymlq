@@ -113,6 +113,7 @@ Path syntax:
 		inspectType,
 	))
 	cmd.AddCommand(newSchemaCommand())
+	tidyFlagHelp(cmd)
 	return cmd
 }
 
