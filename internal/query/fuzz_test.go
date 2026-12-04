@@ -2,6 +2,7 @@ package query_test
 
 import (
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/reticule-poirot/yaymlq/internal/pathexpr"
@@ -92,10 +93,8 @@ func hasNaN(v any) bool {
 	case float64:
 		return math.IsNaN(x)
 	case []any:
-		for _, e := range x {
-			if hasNaN(e) {
-				return true
-			}
+		if slices.ContainsFunc(x, hasNaN) {
+			return true
 		}
 	case map[string]any:
 		for _, e := range x {

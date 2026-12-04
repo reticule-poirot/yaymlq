@@ -424,7 +424,7 @@ func nonBlankPrefix(c []string, n int) []string {
 
 // commentIn reports whether every line of comment c appears in span.
 func commentIn(c string, span []byte) bool {
-	for _, l := range strings.Split(c, "\n") {
+	for l := range strings.SplitSeq(c, "\n") {
 		if l = strings.TrimSpace(l); l != "" && !bytes.Contains(span, []byte(l)) {
 			return false
 		}

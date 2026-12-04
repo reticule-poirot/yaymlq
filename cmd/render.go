@@ -109,10 +109,8 @@ func holdsUnstableKey(v any) bool {
 			}
 		}
 	case []any:
-		for _, e := range c {
-			if holdsUnstableKey(e) {
-				return true
-			}
+		if slices.ContainsFunc(c, holdsUnstableKey) {
+			return true
 		}
 	}
 	return false

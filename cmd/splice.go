@@ -1254,7 +1254,7 @@ func flowBracket(s string, col int) (int, bool) {
 	if i < 0 {
 		return 0, false
 	}
-	for _, f := range strings.Fields(rest[:i]) {
+	for f := range strings.FieldsSeq(rest[:i]) {
 		if f[0] != '&' && f[0] != '!' {
 			return 0, false
 		}

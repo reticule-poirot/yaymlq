@@ -154,7 +154,7 @@ func TestKeysVerbStaysBare(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, line := range strings.Split(strings.TrimSuffix(out, "\n"), "\n") {
+	for line := range strings.SplitSeq(strings.TrimSuffix(out, "\n"), "\n") {
 		if strings.HasPrefix(line, `"`) {
 			t.Errorf("keys quoted %s; its output is a key name, which the caller quotes", line)
 		}

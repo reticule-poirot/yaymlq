@@ -71,8 +71,8 @@ func splitArgs(t *testing.T, line string) []string {
 func skillCommands(t *testing.T) []string {
 	t.Helper()
 	var out []string
-	for _, line := range strings.Split(skillText(t), "\n") {
-		for _, chunk := range strings.Split(line, "`") {
+	for line := range strings.SplitSeq(skillText(t), "\n") {
+		for chunk := range strings.SplitSeq(line, "`") {
 			chunk = strings.TrimSpace(chunk)
 			if !strings.HasPrefix(chunk, "yaymlq ") {
 				continue

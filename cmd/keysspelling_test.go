@@ -53,7 +53,7 @@ func TestKeysOrderMatchesTheWildcardOrder(t *testing.T) {
 	}
 
 	var viaWildcard []string
-	for _, p := range strings.Split(strings.TrimSpace(pathsOut), "\n") {
+	for p := range strings.SplitSeq(strings.TrimSpace(pathsOut), "\n") {
 		if p == "" {
 			continue
 		}
@@ -88,7 +88,7 @@ func TestEveryKeyKeysEmitsIsAddressable(t *testing.T) {
 		t.Fatal(err)
 	}
 	seen := 0
-	for _, k := range strings.Fields(strings.TrimSpace(out)) {
+	for k := range strings.FieldsSeq(strings.TrimSpace(out)) {
 		seen++
 		expr := `."` + k + `"`
 		if _, err := execute(t, nonStringKeyDoc, "-o", "raw", expr); err != nil {

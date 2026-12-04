@@ -248,7 +248,7 @@ func TestRunFanOutKeepsANaNKeysValue(t *testing.T) {
 func TestRunWildcardManySiblingsStayCorrect(t *testing.T) {
 	m := make(map[string]any, 500)
 	want := make([]any, 500)
-	for i := 0; i < 500; i++ {
+	for i := range 500 {
 		key := fmt.Sprintf("k%04d", i) // zero-padded so string sort == numeric order
 		m[key] = i
 		want[i] = i
@@ -272,13 +272,13 @@ func TestRunWildcardManySiblingsStayCorrect(t *testing.T) {
 func TestRunDeepWildcardFanOutStaysLinear(t *testing.T) {
 	const depth, width = 500, 20
 	var b strings.Builder
-	for i := 0; i < depth; i++ {
+	for range depth {
 		b.WriteString("{c: ")
 	}
 	b.WriteString("leaf")
-	for i := 0; i < depth; i++ {
+	for range depth {
 		b.WriteString(", ")
-		for j := 0; j < width; j++ {
+		for j := range width {
 			fmt.Fprintf(&b, "s%d: 0, ", j)
 		}
 		b.WriteString("}")

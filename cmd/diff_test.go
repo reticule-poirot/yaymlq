@@ -5,6 +5,7 @@ import (
 	"reflect"
 	"regexp"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -175,7 +176,7 @@ func TestMyersDiffMemoryScalesQuadraticallyNotWorse(t *testing.T) {
 	alloc := func(n int) uint64 {
 		a := make([]string, n)
 		b := make([]string, n)
-		for i := 0; i < n; i++ {
+		for i := range n {
 			a[i] = fmt.Sprintf("old-%d", i)
 			b[i] = fmt.Sprintf("new-%d", i)
 		}
@@ -414,11 +415,8 @@ func TestUnifiedDiffAbsolutePathHasNoDoubledSlash(t *testing.T) {
 func TestUnifiedDiffFarApartChangesAreSeparateHunks(t *testing.T) {
 	// 20 unchanged lines between two single-line changes is well beyond
 	// 2*diffContext, so this must produce two hunks.
-	var oldLines, newLines []string
-	for i := 0; i < 30; i++ {
-		oldLines = append(oldLines, "line")
-		newLines = append(newLines, "line")
-	}
+	oldLines := slices.Repeat([]string{"line"}, 30)
+	newLines := slices.Repeat([]string{"line"}, 30)
 	oldLines[0] = "old-start"
 	newLines[0] = "newer-start"
 	oldLines[29] = "old-end"
