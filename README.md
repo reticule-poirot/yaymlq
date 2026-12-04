@@ -424,7 +424,7 @@ question.
 ## Validating: `yaymlq validate`
 
 ```
-yaymlq validate [--require PATH]... [file...]
+yaymlq validate [-v] [--require PATH]... [file...]
 ```
 
 Checks that each input is well-formed YAML — syntax only, no schema. With no
@@ -437,6 +437,15 @@ $ yaymlq validate docker-compose.yml
 $ yaymlq validate *.yaml && echo "all valid"
 $ echo 'a: [1, 2' | yaymlq validate
 stdin: parsing YAML: yaml: line 2: did not find expected ',' or ']'
+```
+
+A pass is silent. `-v`/`--verbose` names each one on stderr, beside the
+failures:
+
+```console
+$ yaymlq validate -v good.yaml bad.yaml
+good.yaml: ok
+bad.yaml: parsing YAML: yaml: line 2: did not find expected ',' or ']'
 ```
 
 Syntax only means syntax only: a source with no documents — empty, or holding

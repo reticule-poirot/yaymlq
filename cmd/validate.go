@@ -17,6 +17,7 @@ type validateOptions struct {
 	require  []string
 	docIdx   int
 	allDocs  bool
+	verbose  bool
 }
 
 // newValidateCommand builds the read-only `validate` verb: it doesn't walk a
@@ -44,9 +45,13 @@ a parse failure is.
 --all-docs makes --require strict: the path must resolve in every document
 of a source, not just one. --doc N narrows it to a single document instead.
 Both only scope --require; validate always parses the whole stream, so
-neither weakens the syntax check.`,
+neither weakens the syntax check.
+
+-v/--verbose prints "<file>: ok" on stderr for each input that passes, beside
+the "<file>: <error>" lines of the ones that fail.`,
 		Example: `  yaymlq validate config.yaml
   yaymlq validate *.yaml
+  yaymlq validate -v *.yaml
   yaymlq validate --require .image.tag --require .replicas deployment.yaml
   yaymlq validate --all-docs --require .metadata.name k8s.yaml
   cat config.yaml | yaymlq validate`,
@@ -61,6 +66,7 @@ neither weakens the syntax check.`,
 	cmd.Flags().StringArrayVar(&opts.require, "require", nil, "path that must resolve in at least one document of each input (repeatable)")
 	cmd.Flags().IntVar(&opts.docIdx, "doc", 0, "check --require against this document only")
 	cmd.Flags().BoolVar(&opts.allDocs, "all-docs", false, "require each --require path in every document, not just one")
+	cmd.Flags().BoolVarP(&opts.verbose, "verbose", "v", false, `print "<file>: ok" on stderr for each input that passes`)
 	return cmd
 }
 
@@ -123,9 +129,12 @@ func runValidate(c *cobra.Command, opts *validateOptions, args []string) error {
 		if file != nil {
 			_ = file.Close()
 		}
-		if err != nil {
+		switch {
+		case err != nil:
 			failed = true
 			_, _ = fmt.Fprintf(c.ErrOrStderr(), "%s: %v\n", label, err)
+		case opts.verbose:
+			_, _ = fmt.Fprintf(c.ErrOrStderr(), "%s: ok\n", label)
 		}
 	}
 
