@@ -337,7 +337,7 @@ func TestSetLongPathStaysLinear(t *testing.T) {
 	elapsed := time.Since(start)
 
 	if err == nil {
-		t.Fatal("want an error: the final segment is an index into an auto-vivified mapping")
+		t.Fatal("got nil, want an error: the final segment is an index into an auto-vivified mapping")
 	}
 	// Generous bound: the fixed cost is a few ms; a regression to O(N²)
 	// would blow well past this even at this modest N.
@@ -791,8 +791,9 @@ func TestKeyErrorDeduplicates(t *testing.T) {
 		t.Fatal(err)
 	}
 	var ke *ymledit.KeyError
-	if !errors.As(ymledit.Delete(&doc, segs, nil), &ke) {
-		t.Fatal("want a *ymledit.KeyError")
+	err = ymledit.Delete(&doc, segs, nil)
+	if !errors.As(err, &ke) {
+		t.Fatalf("got %v, want a *ymledit.KeyError", err)
 	}
 	if !slices.Equal(ke.Available, []string{"a", "b"}) {
 		t.Errorf("Available = %q, want [a b] with the duplicate collapsed", ke.Available)
@@ -904,7 +905,7 @@ func TestSetMustExistLeavesTheDocumentUnchangedOnAMiss(t *testing.T) {
 				t.Fatalf("parse: %v", err)
 			}
 			if err := setMustExist(&doc, segs); err == nil {
-				t.Fatal("want an error")
+				t.Fatal("got nil, want an error")
 			}
 			var buf bytes.Buffer
 			enc := yaml.NewEncoder(&buf)
@@ -999,7 +1000,7 @@ func TestNotResolvedTaggingLeavesMessagesAlone(t *testing.T) {
 	}
 	err = ymledit.Delete(&doc, segs, nil)
 	if err == nil {
-		t.Fatal("want an error")
+		t.Fatal("got nil, want an error")
 	}
 	const want = "scalar.nope: expected a mapping, got scalar"
 	if err.Error() != want {
@@ -1021,7 +1022,7 @@ func TestAnEmptyDocumentIsNotResolved(t *testing.T) {
 	}
 	err = ymledit.Delete(&doc, segs, nil)
 	if err == nil {
-		t.Fatal("want an error for an empty document")
+		t.Fatal("got nil, want an error for an empty document")
 	}
 	if !errors.Is(err, ymledit.ErrNotResolved) {
 		t.Errorf("%v is not tagged ErrNotResolved", err)
@@ -1161,7 +1162,7 @@ func TestEmptyDocumentNodeIsReportedNotPanicked(t *testing.T) {
 func assertEmptyDocError(t *testing.T, err error) {
 	t.Helper()
 	if err == nil {
-		t.Fatal("want an error, got nil")
+		t.Fatal("got nil, want an error")
 	}
 	if !strings.Contains(err.Error(), "the document is empty") {
 		t.Errorf("error %q does not say the document is empty", err)

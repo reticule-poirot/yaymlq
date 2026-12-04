@@ -91,7 +91,7 @@ func TestLiteralDoubleStarKeyIsQuoted(t *testing.T) {
 func TestBracketedDescendIsASyntaxError(t *testing.T) {
 	_, err := pathexpr.Parse("a[**]")
 	if err == nil {
-		t.Fatal("want a syntax error for a[**]")
+		t.Fatal("got nil, want a syntax error for a[**]")
 	}
 	var se *pathexpr.SyntaxError
 	if !errors.As(err, &se) {

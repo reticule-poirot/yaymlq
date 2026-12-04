@@ -81,7 +81,7 @@ func TestValidateRequireFailsOnAnEmptyStream(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			_, err := execute(t, "", tc.args...)
 			if err == nil {
-				t.Fatal("want a failure: an empty stream satisfies no requirement")
+				t.Fatal("got nil, want a failure: an empty stream satisfies no requirement")
 			}
 			if got := exitCode(err, io.Discard); got != 1 {
 				t.Errorf("exit %d (%v), want 1", got, err)
@@ -111,7 +111,7 @@ func TestValidateEmptyFileAmongOthers(t *testing.T) {
 
 	out, err := execute(t, "", "validate", empty, bad)
 	if err == nil {
-		t.Fatal("want a failure from the malformed file")
+		t.Fatal("got nil, want a failure from the malformed file")
 	}
 	if strings.Contains(out+err.Error(), "empty.yaml") {
 		t.Errorf("the empty file should not be reported as a failure:\n%s\n%v", out, err)

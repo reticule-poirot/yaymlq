@@ -89,7 +89,7 @@ func TestSetMustExistWritesNothingInPlace(t *testing.T) {
 	}
 	_, err := execute(t, "", "set", "-i", "--must-exist", ".jobs.tset", "1", f)
 	if err == nil {
-		t.Fatal("want an error")
+		t.Fatal("got nil, want an error")
 	}
 	if code := codeFor(err); code != 1 {
 		t.Fatalf("got %d (%v), want exit 1 from the guard", code, err)
@@ -116,7 +116,7 @@ func TestApplyMustExistRejectsATypo(t *testing.T) {
 
 	_, err := execute(t, "", "apply", "-i", "--must-exist", "-f", script, f)
 	if err == nil {
-		t.Fatal("want an error for the second op")
+		t.Fatal("got nil, want an error for the second op")
 	}
 	if code := codeFor(err); code != 1 {
 		t.Fatalf("got %d (%v), want exit 1 from the guard", code, err)
@@ -159,7 +159,7 @@ func TestMustExistIsNotOnTheVerbsThatAlreadyRequireIt(t *testing.T) {
 			}
 			_, err := execute(t, typoSrc, args...)
 			if err == nil {
-				t.Fatal("want --must-exist rejected as an unknown flag")
+				t.Fatal("got nil, want --must-exist rejected as an unknown flag")
 			}
 			if code := codeFor(err); code != 3 {
 				t.Errorf("got %d, want exit 3 for an unknown flag", code)

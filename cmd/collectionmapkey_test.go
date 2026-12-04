@@ -82,7 +82,7 @@ func TestCollectionMappingKeyErrorIsConsistent(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			_, err := execute(t, src, tc.args...)
 			if err == nil {
-				t.Fatal("want an error, got nil")
+				t.Fatal("got nil, want an error")
 			}
 			msg := err.Error()
 			if !strings.Contains(msg, want) {

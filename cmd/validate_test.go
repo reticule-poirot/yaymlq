@@ -96,7 +96,7 @@ func TestValidateMissingFile(t *testing.T) {
 func TestValidateMaxBytes(t *testing.T) {
 	big := "data: " + strings.Repeat("x", 4096) + "\n"
 	if _, err := execute(t, big, "validate", "--max-bytes", "128"); err == nil {
-		t.Fatal("want error when input exceeds --max-bytes")
+		t.Fatal("got nil, want error when input exceeds --max-bytes")
 	}
 }
 
@@ -132,7 +132,7 @@ func TestValidateRequireSatisfiedByEitherDoc(t *testing.T) {
 func TestValidateRequireDoesNotMaskParseError(t *testing.T) {
 	out, err := execute(t, "a: [1, 2\n", "validate", "--require", ".a")
 	if err == nil {
-		t.Fatal("want an error for malformed input")
+		t.Fatal("got nil, want an error for malformed input")
 	}
 	if !strings.Contains(out, "parsing YAML") {
 		t.Fatalf("got %q, want the parse error, not a require error", out)

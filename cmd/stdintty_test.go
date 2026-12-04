@@ -37,7 +37,7 @@ func TestRefuseInteractiveStdinOnACharDevice(t *testing.T) {
 	c.SetIn(f)
 	err = refuseInteractiveStdin(c)
 	if err == nil {
-		t.Fatal("want a refusal for a character-device stdin, got nil")
+		t.Fatal("got nil, want a refusal for a character-device stdin")
 	}
 	if codeFor(err) != 3 {
 		t.Errorf("codeFor = %d, want 3 (usage)", codeFor(err))
@@ -63,7 +63,7 @@ func TestGetOnCharDeviceStdinDoesNotHang(t *testing.T) {
 	c.SetArgs([]string{".a"})
 	err = c.Execute()
 	if err == nil {
-		t.Fatal("want a refusal, got nil")
+		t.Fatal("got nil, want a refusal")
 	}
 	if codeFor(err) != 3 {
 		t.Errorf("codeFor = %d, want 3 (usage): %v", codeFor(err), err)

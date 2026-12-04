@@ -62,12 +62,12 @@ func TestEditFlatDocDefaultsToTwoSpaceIndent(t *testing.T) {
 
 func TestEditIndentZeroRejected(t *testing.T) {
 	if _, err := execute(t, "a: 1\n", "set", "--indent", "0", ".a", "9"); err == nil {
-		t.Fatal("want error for --indent 0")
+		t.Fatal("got nil, want error for --indent 0")
 	}
 }
 
 func TestEditIndentNegativeRejected(t *testing.T) {
 	if _, err := execute(t, "a: 1\n", "set", "--indent", "-1", ".a", "9"); err == nil {
-		t.Fatal("want error for --indent -1")
+		t.Fatal("got nil, want error for --indent -1")
 	}
 }

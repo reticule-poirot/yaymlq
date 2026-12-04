@@ -74,7 +74,7 @@ func TestEditAllDocsWritesNothingWhenNoDocumentMatches(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, err := execute(t, "", "delete", "-i", "--all-docs", ".meta.nope", f); err == nil {
-		t.Fatal("want an error")
+		t.Fatal("got nil, want an error")
 	}
 	data, err := os.ReadFile(f)
 	if err != nil {
@@ -94,7 +94,7 @@ func TestEditAllDocsStillFailsOnARefusalAboutTheEdit(t *testing.T) {
 	t.Run("wildcard", func(t *testing.T) {
 		_, err := execute(t, editStream, "delete", "--all-docs", ".meta.*")
 		if err == nil {
-			t.Fatal("want an error for a wildcard path")
+			t.Fatal("got nil, want an error for a wildcard path")
 		}
 		if msg := err.Error(); !strings.Contains(msg, "wildcard") {
 			t.Errorf("got %q, want the wildcard named", msg)
@@ -104,7 +104,7 @@ func TestEditAllDocsStillFailsOnARefusalAboutTheEdit(t *testing.T) {
 		in := "base: &b\n  k: 1\nuse:\n  <<: *b\n---\nbase: &c\n  k: 2\n"
 		_, err := execute(t, in, "delete", "--all-docs", ".base")
 		if err == nil {
-			t.Fatal("want an error for an edit that would strand an alias")
+			t.Fatal("got nil, want an error for an edit that would strand an alias")
 		}
 		if msg := err.Error(); !strings.Contains(msg, "anchor") {
 			t.Errorf("got %q, want the anchor named", msg)
@@ -141,7 +141,7 @@ func TestEditAllDocsConflictsWithDoc(t *testing.T) {
 			}
 			_, err := execute(t, editStream, args...)
 			if err == nil {
-				t.Fatal("want --doc with --all-docs rejected")
+				t.Fatal("got nil, want --doc with --all-docs rejected")
 			}
 			// Asserted so an "unknown flag: --all-docs" — also exit 3 —
 			// can't satisfy this test while the flag doesn't exist.
@@ -182,6 +182,6 @@ func TestEditDocStillSelectsOneDocument(t *testing.T) {
 		t.Fatalf("got %d remaining:\n%s\nwant only document 0 edited", n, got)
 	}
 	if _, err := execute(t, editStream, "delete", "--doc", "1", ".meta.env"); err == nil {
-		t.Fatal("want a miss in the selected document to stay an error")
+		t.Fatal("got nil, want a miss in the selected document to stay an error")
 	}
 }

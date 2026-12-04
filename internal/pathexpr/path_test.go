@@ -55,7 +55,7 @@ func TestParseErrors(t *testing.T) {
 func TestParseTrailingBackslashInsideAQuotedKey(t *testing.T) {
 	_, err := pathexpr.Parse(`"a\`)
 	if err == nil {
-		t.Fatal("want an error, got nil")
+		t.Fatal("got nil, want an error")
 	}
 	if !strings.Contains(err.Error(), "trailing backslash") {
 		t.Errorf("got %q, want it to mention the trailing backslash", err)

@@ -35,7 +35,7 @@ func TestShowDiffNeverPrintsOnAFailedWrite(t *testing.T) {
 
 	out, errOut, err := executeSplit(t, "", "set", "-i", "--show-diff", ".a", "9", f)
 	if err == nil {
-		t.Fatal("want an error writing into a read-only directory, got nil")
+		t.Fatal("got nil, want an error writing into a read-only directory")
 	}
 	if code := codeFor(err); code != 4 {
 		t.Errorf("codeFor = %d, want 4 (io)", code)

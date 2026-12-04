@@ -57,7 +57,7 @@ func TestApplyEditValidatesFlagsBeforeReading(t *testing.T) {
 			}
 			err := applyEdit(c, src, *opts, mutate)
 			if err == nil {
-				t.Fatal("want a usage error, got none")
+				t.Fatal("got nil, want a usage error")
 			}
 			if code := codeFor(err); code != 3 {
 				t.Errorf("codeFor = %d, want 3 (usage); err: %v", code, err)

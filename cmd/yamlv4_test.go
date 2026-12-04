@@ -278,7 +278,7 @@ func TestParseRefusalsOfTheNewParser(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			_, err := execute(t, tc.src, "--all-docs", ".")
 			if err == nil {
-				t.Fatal("want a refusal, got nil")
+				t.Fatal("got nil, want a refusal")
 			}
 			if codeFor(err) != 2 {
 				t.Errorf("codeFor = %d, want 2 (parse); err = %v", codeFor(err), err)

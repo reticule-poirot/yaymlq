@@ -99,7 +99,7 @@ func TestAppendWholeDocumentExitCodes(t *testing.T) {
 
 	_, err = execute(t, "a: 1\n", "append", "", "x")
 	if err == nil {
-		t.Fatal("want an error appending to a mapping-root document")
+		t.Fatal("got nil, want an error appending to a mapping-root document")
 	}
 	if code := codeFor(err); code != 1 {
 		t.Errorf("codeFor = %d, want 1 (not a usage error); err: %v", code, err)

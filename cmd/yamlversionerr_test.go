@@ -19,7 +19,7 @@ func TestYAMLVersionDirectiveNamesTheCause(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			_, err := execute(t, tc.src, ".a")
 			if err == nil {
-				t.Fatal("want an error, got nil")
+				t.Fatal("got nil, want an error")
 			}
 			msg := err.Error()
 			if !strings.Contains(msg, "%YAML") {
@@ -45,7 +45,7 @@ func TestYAMLVersionDirectiveNamesTheCause(t *testing.T) {
 func TestYAML11DirectiveDoesNotMaskAnUnrelatedParseFailure(t *testing.T) {
 	_, err := execute(t, "%YAML 1.1\n---\n"+helmChart, ".metadata.name")
 	if err == nil {
-		t.Fatal("want an error, got nil")
+		t.Fatal("got nil, want an error")
 	}
 	msg := err.Error()
 	if !strings.Contains(msg, "template") {
