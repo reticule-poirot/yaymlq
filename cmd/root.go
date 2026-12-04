@@ -56,7 +56,7 @@ Path syntax:
   yaymlq -e '.optional.flag' cfg.yaml && echo present
   yaymlq --paths '.jobs.*.steps[*].with.go-version' ci.yml
 `, "\n"),
-		Args:          usageArgs(cobra.RangeArgs(0, 2)),
+		Args:          rootArgs,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Version:       version,
@@ -65,7 +65,7 @@ Path syntax:
 				_ = c.Help()
 				return silentExit{code: 1}
 			}
-			return handleErr(c, run(c, opts, args), opts.output, opts.maxSugg)
+			return commandHint(c, handleErr(c, run(c, opts, args), opts.output, opts.maxSugg), args[0])
 		},
 	}
 	// Inherited by every subcommand that doesn't set its own (none do), so
