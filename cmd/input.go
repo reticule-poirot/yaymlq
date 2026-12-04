@@ -364,20 +364,28 @@ func validateReadFlags(c *cobra.Command, o *readOpts) error {
 	return validateMaxSuggestions(o.maxSugg)
 }
 
+// decodedDocs is a read verb's decoded input: every document as a value and
+// as a node, and the indexes of the ones this run covers.
+type decodedDocs struct {
+	docs    []any
+	roots   []*yaml.Node
+	targets []int
+}
+
 // readDocs reads the whole input and decodes it into the documents a read
-// verb works on, with the indexes of the ones this run covers.
+// verb works on.
 //
 // It is called after the verb's own flag checks, not before: which errors a
 // mistaken invocation reports first is part of the surface, and reading
 // megabytes to then reject the flags would change it.
-func readDocs(input io.Reader, stderr io.Writer, o readOpts) ([]any, []*yaml.Node, []int, error) {
+func readDocs(input io.Reader, stderr io.Writer, o readOpts) (decodedDocs, error) {
 	data, err := readCapped(input, o.maxBytes)
 	if err != nil {
-		return nil, nil, nil, err
+		return decodedDocs{}, err
 	}
 	docs, roots, err := decodeDocs(data, o.docIdx, o.allDocs)
 	if err != nil {
-		return nil, nil, nil, err
+		return decodedDocs{}, err
 	}
 	if !o.quiet {
 		noteNewerYAML(stderr, "", data)
@@ -385,13 +393,13 @@ func readDocs(input io.Reader, stderr io.Writer, o readOpts) ([]any, []*yaml.Nod
 	if len(docs) == 0 {
 		// Unclassified on purpose, so it exits 1 rather than 2: the stream
 		// parsed fine, it just holds nothing to query or edit (#209).
-		return nil, nil, nil, fmt.Errorf("no YAML documents on input")
+		return decodedDocs{}, fmt.Errorf("no YAML documents on input")
 	}
 	targets, err := docTargets(o.docIdx, o.allDocs, len(docs))
 	if err != nil {
-		return nil, nil, nil, err
+		return decodedDocs{}, err
 	}
-	return docs, roots, targets, nil
+	return decodedDocs{docs: docs, roots: roots, targets: targets}, nil
 }
 
 // docTargets lists the documents a run covers: every one of them under
