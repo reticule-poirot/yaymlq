@@ -1234,6 +1234,35 @@ unindented-seq.yaml doc 0: delete nodes[1].role "" -> re-rendered at block
 unindented-seq.yaml doc 0: set nodes[1].role "replaced" -> spliced
 unindented-seq.yaml doc 0: rename nodes[1].role "renamed" -> spliced
 unindented-seq.yaml doc 0: set nodes[1].role "p: 1\nq: [2]" -> spliced
+verbatim-tags.yaml doc 0: set .spliceNew "x" -> spliced
+verbatim-tags.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
+verbatim-tags.yaml doc 0: delete nop "" -> spliced
+verbatim-tags.yaml doc 0: set nop "replaced" -> spliced
+verbatim-tags.yaml doc 0: rename nop "renamed" -> spliced
+verbatim-tags.yaml doc 0: set nop "p: 1\nq: [2]" -> spliced
+verbatim-tags.yaml doc 0: delete a "" -> spliced
+verbatim-tags.yaml doc 0: set a "replaced" -> spliced
+verbatim-tags.yaml doc 0: rename a "renamed" -> spliced
+verbatim-tags.yaml doc 0: set a "p: 1\nq: [2]" -> spliced
+verbatim-tags.yaml doc 0: delete b "" -> spliced
+verbatim-tags.yaml doc 0: set b "replaced" -> spliced
+verbatim-tags.yaml doc 0: rename b "renamed" -> spliced
+verbatim-tags.yaml doc 0: set b "p: 1\nq: [2]" -> spliced
+verbatim-tags.yaml doc 0: delete c "" -> spliced
+verbatim-tags.yaml doc 0: set c "replaced" -> spliced
+verbatim-tags.yaml doc 0: rename c "renamed" -> spliced
+verbatim-tags.yaml doc 0: set c "p: 1\nq: [2]" -> spliced
+verbatim-tags.yaml doc 0: delete list "" -> spliced
+verbatim-tags.yaml doc 0: set list "replaced" -> spliced
+verbatim-tags.yaml doc 0: rename list "renamed" -> spliced
+verbatim-tags.yaml doc 0: append list "x" -> spliced
+verbatim-tags.yaml doc 0: append list "k: v" -> spliced
+verbatim-tags.yaml doc 0: delete list[0] "" -> spliced
+verbatim-tags.yaml doc 0: set list[0] "replaced" -> spliced
+verbatim-tags.yaml doc 0: set list[0] "p: 1\nq: [2]" -> spliced
+verbatim-tags.yaml doc 0: delete list[1] "" -> spliced
+verbatim-tags.yaml doc 0: set list[1] "replaced" -> spliced
+verbatim-tags.yaml doc 0: set list[1] "p: 1\nq: [2]" -> spliced
 wrapped-scalar.yaml doc 0: set .spliceNew "x" -> spliced
 wrapped-scalar.yaml doc 0: set .spliceNew.deeper "- 1\n- 2" -> spliced
 wrapped-scalar.yaml doc 0: delete nop "" -> spliced
