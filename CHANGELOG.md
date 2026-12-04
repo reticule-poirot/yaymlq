@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-05
+
 ### Added
 
 - A mistyped command is named: `yaymlq sett .a 1` says `unknown command "sett";
@@ -651,7 +653,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `yaymlq set <path> <value> [file]` sets a value, keeping comments, key order and
   formatting. `-i/--in-place` writes atomically; `-s/--string` forces a string.
 
-[Unreleased]: https://github.com/reticule-poirot/yaymlq/compare/v0.27.2...HEAD
+[Unreleased]: https://github.com/reticule-poirot/yaymlq/compare/v0.28.0...HEAD
+[0.28.0]: https://github.com/reticule-poirot/yaymlq/compare/v0.27.2...v0.28.0
 [0.27.2]: https://github.com/reticule-poirot/yaymlq/compare/v0.27.1...v0.27.2
 [0.27.1]: https://github.com/reticule-poirot/yaymlq/compare/v0.27.0...v0.27.1
 [0.27.0]: https://github.com/reticule-poirot/yaymlq/compare/v0.26.0...v0.27.0
