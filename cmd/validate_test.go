@@ -275,3 +275,51 @@ func errText(err error) string {
 	}
 	return err.Error()
 }
+
+// TestValidateVerboseNamesEachPass is #447: with -v/--verbose each input that
+// passes gets "<name>: ok" on stderr, beside the "<name>: <error>" lines of
+// the ones that fail, so a run over many files shows what was checked.
+// Without the flag a pass stays silent (TestValidateOK).
+func TestValidateVerboseNamesEachPass(t *testing.T) {
+	dir := t.TempDir()
+	good := filepath.Join(dir, "good.yaml")
+	bad := filepath.Join(dir, "bad.yaml")
+	if err := os.WriteFile(good, []byte("a: 1\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(bad, []byte("a: [1, 2\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, flag := range []string{"-v", "--verbose"} {
+		c := NewRootCommand()
+		var stdout, stderr strings.Builder
+		c.SetIn(strings.NewReader(""))
+		c.SetOut(&stdout)
+		c.SetErr(&stderr)
+		c.SetArgs([]string{"validate", flag, good, bad})
+		err := c.Execute()
+		var se silentExit
+		if !errors.As(err, &se) || se.code != 1 {
+			t.Fatalf("%s: got %v, want silentExit{1}", flag, err)
+		}
+		if stdout.Len() != 0 {
+			t.Errorf("%s: got stdout %q, want nothing", flag, stdout.String())
+		}
+		lines := strings.Split(strings.TrimSuffix(stderr.String(), "\n"), "\n")
+		if len(lines) != 2 || lines[0] != good+": ok" || !strings.HasPrefix(lines[1], bad+": ") || strings.HasSuffix(lines[1], ": ok") {
+			t.Errorf("%s: got stderr %q, want %q then %q's error", flag, stderr.String(), good+": ok", bad)
+		}
+	}
+}
+
+// TestValidateVerboseLabelsStdin: stdin passes as "stdin: ok", the label its
+// errors use.
+func TestValidateVerboseLabelsStdin(t *testing.T) {
+	out, err := execute(t, "a: 1\n", "validate", "-v")
+	if err != nil {
+		t.Fatalf("execute: %v", err)
+	}
+	if out != "stdin: ok\n" {
+		t.Errorf("got %q, want %q", out, "stdin: ok\n")
+	}
+}

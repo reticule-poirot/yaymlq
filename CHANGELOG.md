@@ -12,6 +12,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   did you mean "set"?` instead of an argument count, and a path that misses and
   is close to a command, such as `vaildate`, ends with `did you mean the
   "validate" command?`. Closes #445.
+- `validate -v`/`--verbose` prints `<file>: ok` on stderr for each input that
+  passes. Closes #447.
 
 ### Changed
 
