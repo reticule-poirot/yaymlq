@@ -159,7 +159,7 @@ func TestNewerYAMLMinorVersionIsReadWithANote(t *testing.T) {
 				t.Errorf("got %q, want a note naming %%YAML %s", got, tc.version)
 			}
 			if !strings.Contains(got, tc.value) {
-				t.Errorf("want %q in %q", tc.value, got)
+				t.Errorf("got %q, want %q in it", got, tc.value)
 			}
 		})
 	}

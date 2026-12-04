@@ -113,7 +113,7 @@ func TestPathsAllDocsJSONOnAHeterogeneousStream(t *testing.T) {
 	}
 	want := `{"doc":1,"path":"spec.replicas"}` + "\n"
 	if got != want {
-		t.Fatalf("want only the matching document's path:\ngot:  %q\nwant: %q", got, want)
+		t.Fatalf("got %q, want only the matching document's path %q", got, want)
 	}
 }
 

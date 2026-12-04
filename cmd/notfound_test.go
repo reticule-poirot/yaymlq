@@ -66,7 +66,7 @@ func TestNotFoundCapsTheKeyList(t *testing.T) {
 	}
 	msg := err.Error()
 	if !strings.Contains(msg, "k10") || strings.Contains(msg, "k11") {
-		t.Errorf("want the first 10 keys and no more: %v", err)
+		t.Errorf("got %v, want the first 10 keys and no more", err)
 	}
 	if !strings.Contains(msg, "+20 more") {
 		t.Errorf("error does not say how many keys it left out: %v", err)

@@ -914,7 +914,7 @@ func TestSetMustExistLeavesTheDocumentUnchangedOnAMiss(t *testing.T) {
 			}
 			_ = enc.Close()
 			if buf.String() != src {
-				t.Errorf("document changed by a refused edit:\nwant:\n%q\ngot:\n%q", src, buf.String())
+				t.Errorf("document changed by a refused edit:\ngot:\n%q\nwant:\n%q", buf.String(), src)
 			}
 		})
 	}
@@ -1003,7 +1003,7 @@ func TestNotResolvedTaggingLeavesMessagesAlone(t *testing.T) {
 	}
 	const want = "scalar.nope: expected a mapping, got scalar"
 	if err.Error() != want {
-		t.Errorf("message changed by tagging:\nwant %q\ngot  %q", want, err.Error())
+		t.Errorf("message changed by tagging:\ngot  %q\nwant %q", err.Error(), want)
 	}
 }
 
