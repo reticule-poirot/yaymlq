@@ -20,7 +20,7 @@ meta:
   name: second
 `
 
-func execute(t *testing.T, stdin string, args ...string) (string, error) {
+func execute(t testing.TB, stdin string, args ...string) (string, error) {
 	t.Helper()
 	c := NewRootCommand()
 	var out bytes.Buffer

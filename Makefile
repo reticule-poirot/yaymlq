@@ -3,7 +3,7 @@ PKG      := github.com/reticule-poirot/yaymlq
 VERSION  ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 LDFLAGS  := -s -w -X $(PKG)/cmd.version=$(VERSION)
 
-.PHONY: all ci build install test cover lint fmt vet tidy clean run fuzz vulncheck
+.PHONY: all ci build install test cover lint fmt vet tidy clean run fuzz vulncheck bench benchstat
 
 all: fmt vet lint test build
 
@@ -110,6 +110,19 @@ GOLANGCI_VERSION ?= v2.15.0
 lint:
 	go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_VERSION) run ./...
 
+# bench writes the benchmarks to bench.out. To check a branch for a constant
+# slowdown, which the scaling tests don't catch, compare it with main:
+#   git checkout main && make bench && mv bench.out bench-main.out
+#   git checkout - && make bench && make benchstat
+BENCH_COUNT ?= 10
+bench:
+	go test -run '^$$' -bench . -benchmem -count $(BENCH_COUNT) ./... > bench.out
+	cat bench.out
+
+BENCHSTAT_VERSION ?= v0.0.0-20261117185222-4febdb082b2c
+benchstat:
+	go run golang.org/x/perf/cmd/benchstat@$(BENCHSTAT_VERSION) bench-main.out bench.out
+
 GOVULNCHECK_VERSION ?= v1.8.0
 vulncheck:
 	go run golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION) ./...
@@ -127,4 +140,4 @@ run:
 	go run . $(ARGS)
 
 clean:
-	rm -rf bin dist coverage.out
+	rm -rf bin dist coverage.out bench.out bench-main.out
