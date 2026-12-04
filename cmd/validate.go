@@ -87,6 +87,8 @@ func runValidate(c *cobra.Command, opts *validateOptions, args []string) error {
 		}
 	}
 
+	req := requirement{paths: opts.require, scoped: scoped, doc: opts.docIdx, allDocs: opts.allDocs}
+
 	sources := args
 	if len(sources) == 0 {
 		sources = []string{"-"}
@@ -117,7 +119,7 @@ func runValidate(c *cobra.Command, opts *validateOptions, args []string) error {
 		if label == "-" {
 			label = "stdin"
 		}
-		err := validateStream(input, c.ErrOrStderr(), label, opts.maxBytes, opts.require, scoped, opts.docIdx, opts.allDocs)
+		err := validateStream(input, c.ErrOrStderr(), label, opts.maxBytes, req)
 		if file != nil {
 			_ = file.Close()
 		}
@@ -133,10 +135,19 @@ func runValidate(c *cobra.Command, opts *validateOptions, args []string) error {
 	return nil
 }
 
+// requirement is the --require check: the paths, and which documents of a
+// source they must resolve in. scoped means --doc was given, so doc is
+// meaningful even when it is 0.
+type requirement struct {
+	paths   []string
+	scoped  bool
+	doc     int
+	allDocs bool
+}
+
 // validateStream reads and parses one input — the whole stream, not just one
-// document — then, if require is non-empty, confirms each of those paths
-// resolves in at least one of its documents.
-func validateStream(input io.Reader, stderr io.Writer, label string, maxBytes int64, require []string, scoped bool, docIdx int, allDocs bool) error {
+// document — then, if req has paths, confirms they resolve as req asks.
+func validateStream(input io.Reader, stderr io.Writer, label string, maxBytes int64, req requirement) error {
 	data, err := readCapped(input, maxBytes)
 	if err != nil {
 		return err
@@ -151,29 +162,29 @@ func validateStream(input io.Reader, stderr io.Writer, label string, maxBytes in
 	// there is no syntax here to fault, so it passes (#209). A --require
 	// path still can't be satisfied by a document that isn't there, which
 	// checkRequired handles.
-	return checkRequired(docs, require, scoped, docIdx, allDocs)
+	return checkRequired(docs, req)
 }
 
-// checkRequired reports an error naming every path in require that failed to
+// checkRequired reports an error naming every path in req that failed to
 // resolve, in the document --doc names, in every document under --all-docs,
 // or by default in any one. A query error (wrong type, index out of range)
 // counts as not found, as with -e and --default.
 //
 // An out-of-range --doc is this source failing, not a usage error: validate
 // reports per source, and a file with fewer documents is a fact about it.
-func checkRequired(docs []any, require []string, scoped bool, docIdx int, allDocs bool) error {
-	if scoped && (docIdx < 0 || docIdx >= len(docs)) {
-		return fmt.Errorf("document %d out of range (%d documents)", docIdx, len(docs))
+func checkRequired(docs []any, req requirement) error {
+	if req.scoped && (req.doc < 0 || req.doc >= len(docs)) {
+		return fmt.Errorf("document %d out of range (%d documents)", req.doc, len(docs))
 	}
 	// No documents satisfies no requirement. Reported here rather than left
 	// to the loops below, where --all-docs' "every document has it" is
 	// vacuously true over zero documents and would pass where the laxer
 	// default fails (#209).
 	if len(docs) == 0 {
-		if len(require) == 0 {
+		if len(req.paths) == 0 {
 			return nil
 		}
-		return fmt.Errorf("missing required path(s): %s", strings.Join(require, ", "))
+		return fmt.Errorf("missing required path(s): %s", strings.Join(req.paths, ", "))
 	}
 
 	resolves := func(doc any, expr string) bool {
@@ -183,12 +194,12 @@ func checkRequired(docs []any, require []string, scoped bool, docIdx int, allDoc
 	}
 
 	var missing []string
-	for _, expr := range require {
+	for _, expr := range req.paths {
 		var ok bool
 		switch {
-		case scoped:
-			ok = resolves(docs[docIdx], expr)
-		case allDocs:
+		case req.scoped:
+			ok = resolves(docs[req.doc], expr)
+		case req.allDocs:
 			ok = true
 			for _, doc := range docs {
 				if !resolves(doc, expr) {
@@ -213,9 +224,9 @@ func checkRequired(docs []any, require []string, scoped bool, docIdx int, allDoc
 	}
 	list := strings.Join(missing, ", ")
 	switch {
-	case scoped:
-		return fmt.Errorf("missing required path(s) in document %d: %s", docIdx, list)
-	case allDocs:
+	case req.scoped:
+		return fmt.Errorf("missing required path(s) in document %d: %s", req.doc, list)
+	case req.allDocs:
 		return fmt.Errorf("required path(s) missing from at least one document: %s", list)
 	default:
 		return fmt.Errorf("missing required path(s): %s", list)
