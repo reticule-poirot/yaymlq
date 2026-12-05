@@ -74,8 +74,10 @@ Branch name prefixes: `feat/`, `fix/`, `docs/`, `test/`, `ci/`, `refactor/`,
    anyone else. Signing needs an SSH key in git config (`gpg.format ssh`,
    `user.signingkey`) whose public key is in `.github/allowed_signers` and is
    added on GitHub as a signing key.
-3. The Release workflow refuses a tag that isn't signed by a key in
-   `.github/allowed_signers` or isn't on `main`. Otherwise it builds the
+3. The Release workflow first runs the full CI suite (`ci.yml`) on the
+   tagged commit; if any job fails, nothing is built or released. It refuses
+   a tag that isn't signed by a key in `.github/allowed_signers` or isn't on
+   `main`. Otherwise it builds the
    binaries, attests them, attaches them with `SHA256SUMS` to a draft release
    whose notes are the CHANGELOG section, and publishes it.
 

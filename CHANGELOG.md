@@ -6,6 +6,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- A release is only built and published once the full CI suite passes on the
+  tagged commit. Closes #464.
+
 ## [0.28.2] - 2026-12-05
 
 ### Added

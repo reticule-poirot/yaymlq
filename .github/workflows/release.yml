@@ -11,6 +11,9 @@ name: Release
 #     --signer-workflow reticule-poirot/yaymlq/.github/workflows/release.yml
 # It is published as a draft first and made public once every file is
 # attached, since an immutable release can't take files afterwards.
+#
+# Nothing is built or published unless ci.yml passes on the tagged commit
+# first: tests on all three OSes, coverage, lint, govulncheck and fuzz.
 on:
   push:
     tags: ['v*']
@@ -23,7 +26,13 @@ defaults:
     shell: bash
 
 jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
   release:
+    needs: ci
     runs-on: ubuntu-latest
     permissions:
       contents: write # gh release create/edit
