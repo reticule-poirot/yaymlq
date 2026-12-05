@@ -45,6 +45,11 @@ gh attestation verify yaymlq_v0.28.2_darwin_arm64 -R reticule-poirot/yaymlq \
 chmod +x yaymlq_v0.28.2_darwin_arm64
 ```
 
+From v0.28.4, the attestation is also attached as
+`yaymlq_<tag>.sigstore.json`; add `--bundle` with that file to verify without
+GitHub's attestation API. Releases are immutable from v0.28.4 too, so
+`gh release verify-asset <tag> <file>` checks a download against the release.
+
 `SHA256SUMS` beside them lists each file's checksum. The binaries aren't
 signed for macOS Gatekeeper or Windows SmartScreen, so the system may warn
 before running one.
