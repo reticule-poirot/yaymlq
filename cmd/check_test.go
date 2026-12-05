@@ -35,7 +35,7 @@ func TestCheckPassesAFileAlreadyInShape(t *testing.T) {
 func TestCheckWithDiffPrintsTheDiff(t *testing.T) {
 	f := writeInputs(t, "a: 1\n")
 	out, code := checkRun(t, "", "set", "--check", "--diff", ".a", "2", f[0])
-	if code != 5 || !strings.Contains(out, "+++ "+f[0]) || !strings.Contains(out, "+a: 2") {
+	if code != 5 || !strings.Contains(out, f[0]) || !strings.Contains(out, "+a: 2") {
 		t.Errorf("got %q, exit %d; want a diff, exit 5", out, code)
 	}
 	assertContents(t, f, "a: 1\n")

@@ -4,6 +4,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -104,10 +105,16 @@ func TestMultiFileEditDiffShowsEachFile(t *testing.T) {
 	if err != nil {
 		t.Fatalf("execute: %v", err)
 	}
-	for _, want := range []string{"--- " + f[0], "+++ " + f[0], "--- " + f[1], "+++ " + f[1], "+a: 9"} {
-		if !strings.Contains(out, want) {
-			t.Errorf("diff %q lacks %q", out, want)
+	// Each file's name heads its own diff, on its --- and +++ lines (with an
+	// a/ and b/ prefix where the name isn't absolute in the Unix sense, as a
+	// C:\ path isn't).
+	for _, name := range f {
+		if n := strings.Count(out, name); n != 2 {
+			t.Errorf("diff %q names %s %d times, want 2", out, name, n)
 		}
+	}
+	if n := strings.Count(out, "+a: 9"); n != 2 {
+		t.Errorf("diff %q has %d changed lines, want 2", out, n)
 	}
 	assertContents(t, f, "a: 1\n", "a: 2\n")
 }
@@ -118,7 +125,7 @@ func TestMultiFileEditShowDiffWritesAndReports(t *testing.T) {
 	if err != nil {
 		t.Fatalf("execute: %v", err)
 	}
-	if !strings.Contains(out, "+++ "+f[0]) || !strings.Contains(out, "+++ "+f[1]) {
+	if !strings.Contains(out, f[0]) || !strings.Contains(out, f[1]) {
 		t.Errorf("diff %q does not cover both files", out)
 	}
 	assertContents(t, f, "a: 9\n", "a: 9\n")
@@ -153,6 +160,9 @@ func TestMultiFileEditRefusals(t *testing.T) {
 // edited in memory, a write can still fail, and the files written before it
 // can't be taken back, so the error names them.
 func TestMultiFileEditWriteFailureNamesWhatWasWritten(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("a directory's mode bits don't stop a file being created in it on Windows")
+	}
 	f := writeInputs(t, "a: 1\n")
 	locked := t.TempDir()
 	second := filepath.Join(locked, "b.yml")
