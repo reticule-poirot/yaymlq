@@ -28,7 +28,7 @@ func newInspectCommand(use, short, long, example string, transform func(any) ([]
 		Short:        short,
 		Long:         long,
 		Example:      example,
-		Args:         usageArgs(cobra.RangeArgs(1, 2)),
+		Args:         usageArgs(cobra.MinimumNArgs(1)),
 		SilenceUsage: true,
 		RunE: func(c *cobra.Command, args []string) error {
 			return handleErr(c, runInspect(c, opts, transform, args), opts.output, opts.maxSugg)

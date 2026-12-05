@@ -6,6 +6,19 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `get`, `keys`, `len` and `type` read any number of files. With two or more,
+  each result is prefixed with its file's name (`file:value`, or
+  `{"file","value"}` lines under `-o json`); `-H/--with-filename` and
+  `--no-filename` override that. A file that fails is reported under its name
+  and the rest are still read. Closes #472.
+
+### Changed
+
+- `yaymlq a b c` reads files `b` and `c` instead of failing as too many
+  arguments (exit 3).
+
 ### Fixed
 
 - Reading or editing one very wide mapping takes linear time, not quadratic.

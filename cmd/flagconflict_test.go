@@ -48,6 +48,7 @@ var flagConflicts = []struct {
 	// Needs both flags, so it matches the read verbs and not set/append —
 	// where -s is about <value> and is valid on its own (#232).
 	{"string without --default", []string{"string", "default"}, []string{"-s"}},
+	{"with-filename with no-filename", []string{"with-filename", "no-filename"}, []string{"-H", "--no-filename"}},
 }
 
 // minimalArgs returns the smallest positional arguments that carry a command

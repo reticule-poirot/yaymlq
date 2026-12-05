@@ -3,6 +3,7 @@ package cmd
 import (
 	"errors"
 	"fmt"
+	"os"
 	"strings"
 
 	"github.com/reticule-poirot/yaymlq/internal/query"
@@ -15,17 +16,22 @@ import (
 // misses. rootArgs and commandHint name the command that was probably meant
 // in each case.
 
-// rootArgs is the root command's argument check: at most a path and a file.
-// Past that, a first argument close to a command is reported as that command
-// mistyped.
+// rootArgs is the root command's argument check. A path and any number of
+// files are fine (#472), but with more than one file, a first argument close
+// to a command is reported as that command mistyped unless the next argument
+// is a file that exists: `sett .a 2` is set with its arguments.
 func rootArgs(c *cobra.Command, args []string) error {
-	if err := cobra.RangeArgs(0, 2)(c, args); err != nil {
-		if verb, ok := nearestVerb(c, args[0]); ok {
-			return usageErr(fmt.Errorf("unknown command %q; did you mean %q?", args[0], verb))
-		}
-		return usageErr(err)
+	if len(args) <= 2 {
+		return nil
 	}
-	return nil
+	verb, ok := nearestVerb(c, args[0])
+	if !ok {
+		return nil
+	}
+	if _, err := os.Stat(args[1]); err == nil || args[1] == "-" {
+		return nil
+	}
+	return usageErr(fmt.Errorf("unknown command %q; did you mean %q?", args[0], verb))
 }
 
 // commandHint adds a command suggestion to a text-mode miss whose path is a

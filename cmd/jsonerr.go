@@ -19,6 +19,8 @@ import (
 // best-effort — populated only when the underlying error is known to carry
 // that information, omitted (never guessed) otherwise.
 type jsonError struct {
+	// File names the input that failed when a read has several (#472).
+	File  string `json:"file,omitempty"`
 	Error string `json:"error"`
 	Kind  string `json:"kind"`
 	Line  int    `json:"line,omitempty"`
@@ -88,8 +90,13 @@ func handleErr(c *cobra.Command, err error, format string, maxSuggestions int) e
 // writeJSONError writes err's JSON representation to w and returns the exit
 // code it maps to (the same one exitCode would have used for err).
 func writeJSONError(w io.Writer, err error, maxSuggestions int) int {
+	return writeFileJSONError(w, "", err, maxSuggestions)
+}
+
+// writeFileJSONError is writeJSONError for one of several inputs, file.
+func writeFileJSONError(w io.Writer, file string, err error, maxSuggestions int) int {
 	code := codeFor(err)
-	je := jsonError{Error: err.Error(), Kind: kindFor(code)}
+	je := jsonError{File: file, Error: err.Error(), Kind: kindFor(code)}
 	if code == 2 {
 		if n, ok := lineInMessageOf(err.Error()); ok {
 			je.Line = n

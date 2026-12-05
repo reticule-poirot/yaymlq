@@ -75,15 +75,15 @@ var jsonErrorCommands = map[string]bool{"get": true, "keys": true, "len": true, 
 // is kept in sync by hand. TestSchemaArgRangesCoversEveryCommand asserts
 // every command in the real tree has an entry.
 var argRanges = map[string]argsSpec{
-	"get":      {Min: 0, Max: intPtr(2)},
+	"get":      {Min: 0, Max: nil},
 	"set":      {Min: 2, Max: intPtr(3)},
 	"append":   {Min: 2, Max: intPtr(3)},
 	"delete":   {Min: 1, Max: intPtr(2)},
 	"rename":   {Min: 2, Max: intPtr(3)},
 	"apply":    {Min: 0, Max: intPtr(1)},
-	"keys":     {Min: 1, Max: intPtr(2)},
-	"len":      {Min: 1, Max: intPtr(2)},
-	"type":     {Min: 1, Max: intPtr(2)},
+	"keys":     {Min: 1, Max: nil},
+	"len":      {Min: 1, Max: nil},
+	"type":     {Min: 1, Max: nil},
 	"validate": {Min: 0, Max: nil},
 	"schema":   {Min: 0, Max: intPtr(0)},
 }

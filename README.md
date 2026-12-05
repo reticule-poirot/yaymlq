@@ -76,10 +76,29 @@ the script for it to load automatically in new sessions).
 ## Usage
 
 ```
-yaymlq [flags] <path> [file]
+yaymlq [flags] <path> [file...]
 ```
 
 Input comes from `file`, or from stdin when `file` is omitted or `-`.
+
+With more than one file, each is read in turn and every result is prefixed
+with the file's name, as `grep` does:
+
+```console
+$ yaymlq .spec.replicas k8s/api.yaml k8s/web.yaml
+k8s/api.yaml:3
+k8s/web.yaml:2
+```
+
+A multi-line value gets the prefix on every line. `-o json` writes one
+`{"file","value"}` object a line, `--paths -o json` adds `"file"` to its
+objects, and `-0` writes the name and the value as two NUL-separated parts.
+`-H` prefixes even a single file (stdin is `stdin`); `--no-filename` never
+does. A file without the path is skipped, and the run exits `1` only if no file
+matched. A file that can't be read or parsed is reported on stderr as
+`<file>: <error>` (an object with `"file"` under `-o json`) and the rest are
+still read; the exit code is then that first failure's. `-q` exits `0` on the
+first match. `keys`, `len` and `type` take files the same way.
 
 Input is read to EOF before any output is produced. yaymlq queries a document;
 it does not follow a stream. A pipe that stays open produces nothing — not even
@@ -272,6 +291,8 @@ $ yaymlq -0 'services.*.image' docker-compose.yml | xargs -0 -n1 docker pull
 | `-q, --quiet`       | no output either way; exit `0` on a match, `1` otherwise (`grep -q`) |
 | `--max-bytes N`     | max input bytes to buffer (default 64 MiB; `0` = off)       |
 | `--max-suggestions N` | max keys a "path not found" error lists (default 10; `0` = all) |
+| `-H, --with-filename` | prefix each result with its file name, even for one file      |
+| `--no-filename`     | never prefix results with a file name                        |
 | `-v, --version`     | print version                                               |
 
 ### Missing paths, defaults, exit codes

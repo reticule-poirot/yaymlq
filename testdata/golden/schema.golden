@@ -9,8 +9,7 @@
       "long": "yaymlq reads a YAML document from a file or stdin and prints the value at the\ngiven path expression.\n\nInput is read to EOF before any output is produced, so a pipe that stays open\nproduces nothing: yaymlq queries a document, it does not follow a stream.\n\nPath syntax:\n  .a.b.c       map keys (leading dot optional)\n  a[0].b       slice index\n  a.0.b        bare numeric segment is a slice index\n  \"1\", \"null\"  a non-string key (1:, null:) by its text; bare 1 is an index\n  a[-1]        negative index counts from the end\n  a.*.b        wildcard: every value of a mapping or list (may match many)\n  a[].b, a[*]  wildcard, jq-style\n  **.b         recursive descent: b at any depth, this level included\n  a.**.b       the same, anywhere under a\n  a.**         a and every node beneath it\n  \"a.b\".c      quoted segment with a literal dot\n  \"a\\nb\"       inside quotes, \\ escapes: \\\\ \\\" \\' \\n \\t \\r\n  (empty), .   the whole document",
       "example": "  yaymlq '.services.web.image' docker-compose.yml\n  cat config.yaml | yaymlq metadata.labels\n  yaymlq -o json '.items[0]' list.yaml\n  yaymlq -e '.optional.flag' cfg.yaml \u0026\u0026 echo present\n  yaymlq --paths '.jobs.*.steps[*].with.go-version' ci.yml",
       "args": {
-        "min": 0,
-        "max": 2
+        "min": 0
       },
       "flags": [
         {
@@ -51,6 +50,12 @@
           "description": "max keys a \"path not found\" error lists; 0 = all of them"
         },
         {
+          "name": "no-filename",
+          "type": "bool",
+          "default": "false",
+          "description": "never prefix results with a file name, even for several files"
+        },
+        {
           "name": "output",
           "shorthand": "o",
           "type": "string",
@@ -83,6 +88,13 @@
           "type": "bool",
           "default": "false",
           "description": "treat --default as a string, not parsed YAML"
+        },
+        {
+          "name": "with-filename",
+          "shorthand": "H",
+          "type": "bool",
+          "default": "false",
+          "description": "prefix each result with its file name, even for one file"
         }
       ],
       "jsonErrors": true
@@ -339,8 +351,7 @@
       "long": "keys prints one key per line, sorted (the same order wildcards use), or\n0..n-1 for a list. It errors on a scalar. A wildcard path emits the keys of\nevery match.",
       "example": "  yaymlq keys .services compose.yml\n  yaymlq keys -o json .metadata.labels k8s.yaml",
       "args": {
-        "min": 1,
-        "max": 2
+        "min": 1
       },
       "flags": [
         {
@@ -381,6 +392,12 @@
           "description": "max keys a \"path not found\" error lists; 0 = all of them"
         },
         {
+          "name": "no-filename",
+          "type": "bool",
+          "default": "false",
+          "description": "never prefix results with a file name, even for several files"
+        },
+        {
           "name": "output",
           "shorthand": "o",
           "type": "string",
@@ -407,6 +424,13 @@
           "type": "bool",
           "default": "false",
           "description": "treat --default as a string, not parsed YAML"
+        },
+        {
+          "name": "with-filename",
+          "shorthand": "H",
+          "type": "bool",
+          "default": "false",
+          "description": "prefix each result with its file name, even for one file"
         }
       ],
       "jsonErrors": true
@@ -417,8 +441,7 @@
       "long": "len prints the entry count of a mapping, the element count of a list, the\nrune count of a string, or 0 for null. It errors on a number or boolean.",
       "example": "  yaymlq len .services.web.ports compose.yml\n  cat cfg.yaml | yaymlq len .",
       "args": {
-        "min": 1,
-        "max": 2
+        "min": 1
       },
       "flags": [
         {
@@ -459,6 +482,12 @@
           "description": "max keys a \"path not found\" error lists; 0 = all of them"
         },
         {
+          "name": "no-filename",
+          "type": "bool",
+          "default": "false",
+          "description": "never prefix results with a file name, even for several files"
+        },
+        {
           "name": "output",
           "shorthand": "o",
           "type": "string",
@@ -485,6 +514,13 @@
           "type": "bool",
           "default": "false",
           "description": "treat --default as a string, not parsed YAML"
+        },
+        {
+          "name": "with-filename",
+          "shorthand": "H",
+          "type": "bool",
+          "default": "false",
+          "description": "prefix each result with its file name, even for one file"
         }
       ],
       "jsonErrors": true
@@ -676,8 +712,7 @@
       "long": "type names the value using JSON's vocabulary (object/array/string/...).",
       "example": "  yaymlq type .spec compose.yml\n  yaymlq type -o json .spec.replicas k8s.yaml",
       "args": {
-        "min": 1,
-        "max": 2
+        "min": 1
       },
       "flags": [
         {
@@ -718,6 +753,12 @@
           "description": "max keys a \"path not found\" error lists; 0 = all of them"
         },
         {
+          "name": "no-filename",
+          "type": "bool",
+          "default": "false",
+          "description": "never prefix results with a file name, even for several files"
+        },
+        {
           "name": "output",
           "shorthand": "o",
           "type": "string",
@@ -744,6 +785,13 @@
           "type": "bool",
           "default": "false",
           "description": "treat --default as a string, not parsed YAML"
+        },
+        {
+          "name": "with-filename",
+          "shorthand": "H",
+          "type": "bool",
+          "default": "false",
+          "description": "prefix each result with its file name, even for one file"
         }
       ],
       "jsonErrors": true

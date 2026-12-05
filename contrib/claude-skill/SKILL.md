@@ -22,6 +22,7 @@ computed key, say) — use a YAML library.
 | Read, JSON out | `yaymlq -o json '.spec.replicas' deploy.yaml` |
 | List paths a wildcard matched | `yaymlq --paths '.services.*.image' compose.yml` |
 | Find a key at any depth | `yaymlq '**.image' compose.yml` |
+| Read from many files, each result prefixed `file:` (`-H` even for one) | `yaymlq '.spec.replicas' k8s/*.yaml` |
 | List keys / count / type | `yaymlq keys .services compose.yml` |
 | Count, or 0 when the path is absent | `yaymlq len --default 0 '.spec.containers' deploy.yaml` |
 | Does a path exist (no output) | `yaymlq -q '.spec.replicas' deploy.yaml` |

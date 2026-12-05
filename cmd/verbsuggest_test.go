@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"io"
 	"strings"
 	"testing"
 )
@@ -19,7 +20,8 @@ func TestMistypedVerbSuggestsTheCommand(t *testing.T) {
 	}{
 		{"verb with its args", []string{"sett", ".a", "2"}, 3, `unknown command "sett"; did you mean "set"?`},
 		{"verb in another case", []string{"SET", ".a", "2"}, 3, `unknown command "SET"; did you mean "set"?`},
-		{"far from any verb, too many args", []string{"frobnicate", ".a", "2"}, 3, ""},
+		// Two files to read since #472: neither exists.
+		{"far from any verb, more than one file", []string{"frobnicate", ".a", "2"}, 4, ""},
 		{"verb alone, read as a path", []string{"vaildate"}, 1, `did you mean the "validate" command?`},
 		{"far from any verb, read as a path", []string{"frobnicate"}, 1, ""},
 		{"dotted path near a verb", []string{".sett"}, 1, ""},
@@ -31,7 +33,7 @@ func TestMistypedVerbSuggestsTheCommand(t *testing.T) {
 			if err == nil {
 				t.Fatalf("%v: got no error", tc.args)
 			}
-			if code := codeFor(err); code != tc.wantCode {
+			if code := exitCode(err, io.Discard); code != tc.wantCode {
 				t.Errorf("%v: got exit %d, want %d (%v)", tc.args, code, tc.wantCode, err)
 			}
 			msg := err.Error()
