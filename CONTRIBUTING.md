@@ -77,9 +77,11 @@ Branch name prefixes: `feat/`, `fix/`, `docs/`, `test/`, `ci/`, `refactor/`,
 3. The Release workflow first runs the full CI suite (`ci.yml`) on the
    tagged commit; if any job fails, nothing is built or released. It refuses
    a tag that isn't signed by a key in `.github/allowed_signers` or isn't on
-   `main`. Otherwise it builds the
-   binaries, attests them, attaches them with `SHA256SUMS` to a draft release
-   whose notes are the CHANGELOG section, and publishes it.
+   `main`. Otherwise it builds the binaries, attests them, attaches them with
+   `SHA256SUMS` and the attestation bundle to a draft release whose notes are
+   the CHANGELOG section, and publishes it. Releases are immutable once
+   published: their files and tag can't change, and a tag name can't be
+   reused, so a bad release is fixed by the next patch version.
 
 ## Dependencies
 

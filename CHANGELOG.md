@@ -6,6 +6,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Releases carry their attestation bundle, `yaymlq_<tag>.sigstore.json`, for
+  `gh attestation verify --bundle`, and are immutable once published.
+  Closes #468.
+
 ## [0.28.3] - 2026-12-05
 
 ### Changed
