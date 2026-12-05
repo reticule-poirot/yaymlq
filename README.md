@@ -34,6 +34,21 @@ $ cat docker-compose.yml | yaymlq -o json '.services.web.ports'
 go install github.com/reticule-poirot/yaymlq@latest
 ```
 
+Or download a binary for Linux, macOS or Windows (amd64, arm64) from the
+[releases page](https://github.com/reticule-poirot/yaymlq/releases). Each one
+has a build provenance attestation, so you can check it was built by this
+repository's release workflow from that tag before you run it:
+
+```sh
+gh attestation verify yaymlq_v0.28.2_darwin_arm64 -R reticule-poirot/yaymlq \
+  --signer-workflow reticule-poirot/yaymlq/.github/workflows/release.yml
+chmod +x yaymlq_v0.28.2_darwin_arm64
+```
+
+`SHA256SUMS` beside them lists each file's checksum. The binaries aren't
+signed for macOS Gatekeeper or Windows SmartScreen, so the system may warn
+before running one.
+
 Or build from source:
 
 ```sh

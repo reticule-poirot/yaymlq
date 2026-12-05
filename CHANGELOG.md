@@ -6,6 +6,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Releases carry static binaries for Linux, macOS and Windows (amd64, arm64)
+  and a `SHA256SUMS`, with a build provenance attestation that
+  `gh attestation verify` checks.
+
 ## [0.28.1] - 2026-12-05
 
 ### Changed
