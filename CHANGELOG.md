@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-05
+
 ### Added
 
 - `get`, `keys`, `len` and `type` read any number of files. With two or more,
@@ -14,7 +16,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `--no-filename` override that. A file that fails is reported under its name
   and the rest are still read. Closes #472.
 - `set`, `append`, `delete`, `rename` and `apply` edit any number of files,
-  with `-i` or `--diff`. Every file is edited and checked in memory first, and
+  with `-i`, `--diff` or `--check`. Every file is edited and checked in memory first, and
   if any fails, none is written. Closes #472.
 - `--check` on the edit verbs writes nothing, lists the files the edit would
   change, and exits 5 if there are any. Closes #472.
@@ -707,7 +709,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `yaymlq set <path> <value> [file]` sets a value, keeping comments, key order and
   formatting. `-i/--in-place` writes atomically; `-s/--string` forces a string.
 
-[Unreleased]: https://github.com/reticule-poirot/yaymlq/compare/v0.28.4...HEAD
+[Unreleased]: https://github.com/reticule-poirot/yaymlq/compare/v0.29.0...HEAD
+[0.29.0]: https://github.com/reticule-poirot/yaymlq/compare/v0.28.4...v0.29.0
 [0.28.4]: https://github.com/reticule-poirot/yaymlq/compare/v0.28.3...v0.28.4
 [0.28.3]: https://github.com/reticule-poirot/yaymlq/compare/v0.28.2...v0.28.3
 [0.28.2]: https://github.com/reticule-poirot/yaymlq/compare/v0.28.1...v0.28.2
