@@ -13,6 +13,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `{"file","value"}` lines under `-o json`); `-H/--with-filename` and
   `--no-filename` override that. A file that fails is reported under its name
   and the rest are still read. Closes #472.
+- `set`, `append`, `delete`, `rename` and `apply` edit any number of files,
+  with `-i` or `--diff`. Every file is edited and checked in memory first, and
+  if any fails, none is written. Closes #472.
 
 ### Changed
 

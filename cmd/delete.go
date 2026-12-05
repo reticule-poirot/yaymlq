@@ -11,7 +11,7 @@ func newDeleteCommand() *cobra.Command {
 	opts := &editOpts{maxBytes: defaultMaxBytes}
 
 	cmd := &cobra.Command{
-		Use:     "delete <path> [file]",
+		Use:     "delete <path> [file...]",
 		Aliases: []string{"del", "rm"},
 		Short:   "Delete the key or list element at a path, preserving formatting",
 		Long: "Delete removes the mapping key or list element at the given path and prints\n" +
@@ -20,7 +20,7 @@ func newDeleteCommand() *cobra.Command {
 		Example: "  yaymlq delete '.services.web.environment.APP_ENV' compose.yml\n" +
 			"  yaymlq delete -i '.spec.template.spec.containers[1]' k8s.yaml\n" +
 			"  cat cfg.yaml | yaymlq delete .debug",
-		Args:         usageArgs(cobra.RangeArgs(1, 2)),
+		Args:         usageArgs(cobra.MinimumNArgs(1)),
 		SilenceUsage: true,
 		RunE: func(c *cobra.Command, args []string) error {
 			return runDelete(c, opts, args)

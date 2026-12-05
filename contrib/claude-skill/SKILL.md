@@ -36,6 +36,7 @@ computed key, say) — use a YAML library.
 | Append to a root-level list document (e.g. an Ansible playbook) | `yaymlq append -i '' '{hosts: db, tasks: []}' playbook.yml` |
 | Delete a key/element | `yaymlq delete -i '.services.web.environment.DEBUG' compose.yml` |
 | Rename a key | `yaymlq rename -i '.services.web' webapp compose.yml` |
+| Same edit in many files (all or nothing) | `yaymlq set -i '.spec.replicas' 3 k8s/*.yaml` |
 | Same edit in every document | `yaymlq set -i --all-docs '.metadata.labels.team' platform manifests.yaml` |
 | Batch edits, one write | `yaymlq apply -f edits.txt -i compose.yml` |
 | A verb's own flags, as JSON | `yaymlq schema --command set` |

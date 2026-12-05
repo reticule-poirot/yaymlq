@@ -725,6 +725,23 @@ $ yaymlq rename -i '.metadata.labels."app"' name k8s.yaml
 $ cat cfg.yaml | yaymlq rename .oldName newName
 ```
 
+### Editing several files
+
+Every editing verb takes more than one file, with `-i` or `--diff`:
+
+```console
+$ yaymlq set -i .spec.replicas 3 k8s/*.yaml
+$ yaymlq apply -i -f bump.txt k8s/api.yaml k8s/web.yaml
+```
+
+Each file is read, edited and checked in memory before any is written. If one
+can't be read or parsed, or doesn't have the path, it is reported as
+`<file>: <error>`, nothing is written, and the exit code is that first
+failure's. The writes come last, each one atomic; if one still fails (a full
+disk, say), the error names the files already written. `--diff` prints one diff
+per file. Stdin and a file named twice, directly or through a link, are
+refused.
+
 ### Previewing a change: `--diff`/`--dry-run`
 
 `set`/`append`/`delete`/`rename`/`apply` all accept `--diff` (or its alias

@@ -105,8 +105,7 @@
       "long": "Append adds \u003cvalue\u003e as the last element of the list at \u003cpath\u003e and prints\nthe whole document. The path must already resolve to a list; wildcards are\nnot allowed. An empty path appends to the document itself, when the document\nis already a list (an Ansible playbook, say). \u003cvalue\u003e is parsed as YAML (a\nscalar or a collection); use --string to take it verbatim. With --in-place\nthe file is rewritten.",
       "example": "  yaymlq append '.services.web.ports' '\"9090:9090\"' compose.yml\n  yaymlq append -i '.spec.template.spec.containers' '{name: proxy, image: envoy}' k8s.yaml\n  cat cfg.yaml | yaymlq append .tags newtag\n  yaymlq append -i '' '{hosts: db, tasks: []}' playbook.yml",
       "args": {
-        "min": 2,
-        "max": 3
+        "min": 2
       },
       "flags": [
         {
@@ -186,8 +185,7 @@
       "long": "Apply reads a small edit script (-f/--edits) — one operation per line —\nand runs every op against the same in-memory stream before a single\nencode/write, instead of one parse/serialize cycle per edit. If any op\nfails, nothing is written. Script format:\n\n  set \u003cpath\u003e = \u003cvalue\u003e       value is YAML, like set's own \u003cvalue\u003e\n  append \u003cpath\u003e = \u003cvalue\u003e    same\n  delete \u003cpath\u003e\n  rename \u003cpath\u003e = \u003cnewkey\u003e   newkey is literal, like rename's own argument\n\nAny verb may take --doc N (or --doc=N) before the path, naming the document\nin a multi-document stream it applies to; without it an op follows the\ncommand's own --doc. One script can therefore edit several documents in a\nsingle pass, which is what `get --paths --all-docs -o json` output feeds.\n\nBlank lines and lines starting with # are ignored.",
       "example": "  yaymlq apply -f edits.txt compose.yml\n  yaymlq apply -f edits.txt -i compose.yml\n  printf 'set --doc 1 .image = nginx:1.28\\n' | yaymlq apply -f - manifests.yml\n  printf 'set .a = 1\\ndelete .b\\n' | yaymlq apply -f - compose.yml",
       "args": {
-        "min": 0,
-        "max": 1
+        "min": 0
       },
       "flags": [
         {
@@ -277,8 +275,7 @@
       "long": "Delete removes the mapping key or list element at the given path and prints\nthe whole document. Wildcards are not allowed, and deleting a path that does\nnot exist is an error. With --in-place the file is rewritten instead of printed.",
       "example": "  yaymlq delete '.services.web.environment.APP_ENV' compose.yml\n  yaymlq delete -i '.spec.template.spec.containers[1]' k8s.yaml\n  cat cfg.yaml | yaymlq delete .debug",
       "args": {
-        "min": 1,
-        "max": 2
+        "min": 1
       },
       "flags": [
         {
@@ -531,8 +528,7 @@
       "long": "Rename changes the key name at the given path and prints the whole document;\nthe key's position, value, and comments are untouched. The path must resolve\nto a mapping key, not a list index or a wildcard. Renaming to a name that\nalready exists as a sibling is an error. With --in-place the file is\nrewritten instead of printed.",
       "example": "  yaymlq rename '.services.web' webapp compose.yml\n  yaymlq rename -i '.metadata.labels.\"app\"' name k8s.yaml\n  cat cfg.yaml | yaymlq rename .oldName newName",
       "args": {
-        "min": 2,
-        "max": 3
+        "min": 2
       },
       "flags": [
         {
@@ -625,8 +621,7 @@
       "long": "Set writes a new value at the given path and prints the whole document.\nMissing intermediate mapping keys are created, unless --must-exist is\ngiven, which fails instead. Wildcards are not allowed.\nThe value is parsed as YAML — a scalar (8080, true) or a collection\n({a: 1}, [1, 2]); use --string to take it verbatim, which matters for ''\n(null, parsed; an actual empty string, with --string). With --in-place\nthe file is rewritten instead of printed.",
       "example": "  yaymlq set '.services.web.image' nginx:1.28 compose.yml\n  yaymlq set --string '.metadata.annotations.\"team\"' platform k8s.yaml\n  cat cfg.yaml | yaymlq set .debug true",
       "args": {
-        "min": 2,
-        "max": 3
+        "min": 2
       },
       "flags": [
         {

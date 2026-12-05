@@ -11,7 +11,7 @@ func newRenameCommand() *cobra.Command {
 	opts := &editOpts{maxBytes: defaultMaxBytes}
 
 	cmd := &cobra.Command{
-		Use:   "rename <path> <newkey> [file]",
+		Use:   "rename <path> <newkey> [file...]",
 		Short: "Rename the mapping key at a path, keeping its position and comments",
 		Long: "Rename changes the key name at the given path and prints the whole document;\n" +
 			"the key's position, value, and comments are untouched. The path must resolve\n" +
@@ -21,7 +21,7 @@ func newRenameCommand() *cobra.Command {
 		Example: "  yaymlq rename '.services.web' webapp compose.yml\n" +
 			"  yaymlq rename -i '.metadata.labels.\"app\"' name k8s.yaml\n" +
 			"  cat cfg.yaml | yaymlq rename .oldName newName",
-		Args:         usageArgs(cobra.RangeArgs(2, 3)),
+		Args:         usageArgs(cobra.MinimumNArgs(2)),
 		SilenceUsage: true,
 		RunE: func(c *cobra.Command, args []string) error {
 			return runRename(c, opts, args)

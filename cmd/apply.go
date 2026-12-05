@@ -26,7 +26,7 @@ func newApplyCommand() *cobra.Command {
 	opts := &applyOptions{editOpts: editOpts{maxBytes: defaultMaxBytes}}
 
 	cmd := &cobra.Command{
-		Use:   "apply -f <edits> [file]",
+		Use:   "apply -f <edits> [file...]",
 		Short: "Run a batch of set/append/delete/rename edits in one pass",
 		Long: "Apply reads a small edit script (-f/--edits) — one operation per line —\n" +
 			"and runs every op against the same in-memory stream before a single\n" +
@@ -45,7 +45,7 @@ func newApplyCommand() *cobra.Command {
 			"  yaymlq apply -f edits.txt -i compose.yml\n" +
 			"  printf 'set --doc 1 .image = nginx:1.28\\n' | yaymlq apply -f - manifests.yml\n" +
 			"  printf 'set .a = 1\\ndelete .b\\n' | yaymlq apply -f - compose.yml",
-		Args:         usageArgs(cobra.RangeArgs(0, 1)),
+		Args:         usageArgs(cobra.ArbitraryArgs),
 		SilenceUsage: true,
 		RunE: func(c *cobra.Command, args []string) error {
 			return runApply(c, opts, args)
@@ -66,11 +66,11 @@ func runApply(c *cobra.Command, opts *applyOptions, args []string) error {
 	if opts.editsFile == "" {
 		return usageErr(errors.New("apply requires -f/--edits <path> (- for stdin)"))
 	}
-	filename, err := editFileArg(args, 0, opts.inPlace)
+	files, err := editFileArgs(args, 0, opts.editOpts)
 	if err != nil {
 		return err
 	}
-	if opts.editsFile == "-" && filename == "" {
+	if opts.editsFile == "-" && files[0] == "" {
 		return usageErr(errors.New("-f/--edits - reads the script from stdin, so the document needs a file argument"))
 	}
 
@@ -110,12 +110,7 @@ func runApply(c *cobra.Command, opts *applyOptions, args []string) error {
 		return usageErr(errors.New("edit script is empty"))
 	}
 
-	src, err := openEditSource(c, filename)
-	if err != nil {
-		return err
-	}
-
-	return applyEdit(c, src, opts.editOpts, func(docs []*yaml.Node, targets []int) error {
+	return editFiles(c, files, opts.editOpts, func(docs []*yaml.Node, targets []int) error {
 		return runScriptOps(docs, targets, ops, opts.mustExist)
 	})
 }
