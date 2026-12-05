@@ -474,13 +474,13 @@ func decodeNodes(data []byte) ([]*yaml.Node, error) {
 		}
 		// A node decode checks no keys at all, so on its own an edit would
 		// accept a document every read refuses as a duplicate. Decoding the
-		// tree once runs yaml.v4's own check; rejectEqualKeys is the read
-		// side's second.
+		// tree once runs the same checks a read does, then rejectEqualKeys
+		// the duplicate-key ones.
 		// On a copy, because the tree is what the edit writes back.
 		read := cloneNode(&n, map[*yaml.Node]*yaml.Node{})
 		retagForRead(read)
 		var probe any
-		if err := read.Decode(&probe); err != nil {
+		if err := decodeNode(read, &probe); err != nil {
 			return nil, explainParseError(data, err)
 		}
 		if err := rejectEqualKeys(&n); err != nil {

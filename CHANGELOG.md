@@ -6,6 +6,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Reading or editing one very wide mapping takes linear time, not quadratic.
+  Closes #472.
+
 ## [0.28.4] - 2026-12-05
 
 ### Added

@@ -182,7 +182,7 @@ func decodeDocs(data []byte, want int, all bool) ([]any, []*yaml.Node, error) {
 		if err != nil {
 			return nil, nil, explainParseError(data, err)
 		}
-		// Before n.Decode(&doc): decoding a mapping or sequence used as a
+		// Before decodeNode: decoding a mapping or sequence used as a
 		// mapping key into `any` fails with "cannot use '[]interface {}{...}'
 		// as a map key" — accurate, but Go syntax a caller never typed.
 		// rejectMappingKeys gives the same refusal decodeNodes already does
@@ -198,12 +198,12 @@ func decodeDocs(data []byte, want int, all bool) ([]any, []*yaml.Node, error) {
 			return nil, nil, err
 		}
 		retagForRead(&n)
-		// Through the node so the keys can be checked; Node.Decode runs
-		// yaml.v4's own checks, so its errors still come first.
-		// yaml.v4 itself rejects alias-expansion bombs with
-		// "excessive aliasing"; surface that and any other parse error.
+		// Through the node so the keys can be checked; the decode's own
+		// errors still come first. yaml.v4 itself rejects alias-expansion
+		// bombs with "excessive aliasing"; surface that and any other parse
+		// error.
 		var doc any
-		if err := n.Decode(&doc); err != nil {
+		if err := decodeNode(&n, &doc); err != nil {
 			return nil, nil, explainParseError(data, err)
 		}
 		if err := rejectEqualKeys(&n); err != nil {
@@ -217,7 +217,7 @@ func decodeDocs(data []byte, want int, all bool) ([]any, []*yaml.Node, error) {
 		// refuses.
 		if retagTimestamps(&n) {
 			doc = nil
-			if err := n.Decode(&doc); err != nil {
+			if err := decodeNode(&n, &doc); err != nil {
 				return nil, nil, explainParseError(data, err)
 			}
 		}
@@ -247,15 +247,31 @@ func decodeDocs(data []byte, want int, all bool) ([]any, []*yaml.Node, error) {
 // decoded value, with Go's ==, so NaN matches nothing and int 1 never matches
 // float 1.0. An alias key counts as the key it names. A merge key is skipped:
 // a key written beside `<<` overrides the merged one by design.
+//
+// It also enforces yaml.v4's own rule, which decodeNode turns off: two keys
+// of the same kind with the same text, as written, so `"1"` beside `1` and a
+// second `<<` are refused too. yaml.v4 compares every pair of keys, which made
+// one wide mapping cost O(keys²) to read (#472); both rules here are map
+// lookups.
 func rejectEqualKeys(n *yaml.Node) error {
 	type identity struct {
 		tag   string
 		value any
 	}
+	type text struct {
+		kind  yaml.Kind
+		value string
+	}
 	if n.Kind == yaml.MappingNode {
 		seen := make(map[identity]*yaml.Node, len(n.Content)/2)
+		spelled := make(map[text]*yaml.Node, len(n.Content)/2)
 		for i := 0; i+1 < len(n.Content); i += 2 {
 			written, k := n.Content[i], n.Content[i]
+			t := text{kind: written.Kind, value: written.Value}
+			if prev, dup := spelled[t]; dup {
+				return duplicateKeyErr(written, prev)
+			}
+			spelled[t] = written
 			if k.Kind == yaml.AliasNode && k.Alias != nil {
 				k = k.Alias
 			}
@@ -268,13 +284,13 @@ func rejectEqualKeys(n *yaml.Node) error {
 				id = identity{tag: "!!int", value: 0}
 			case id.tag != "!!str":
 				var v any
-				if k.Decode(&v) != nil {
+				if decodeNode(k, &v) != nil {
 					continue
 				}
 				id.value = v
 			}
 			if prev, dup := seen[id]; dup {
-				return parseErr(fmt.Errorf("parsing YAML: line %d: mapping key %q already defined at line %d as %q", written.Line, k.Value, prev.Line, prevText(prev)))
+				return duplicateKeyErr(written, prev)
 			}
 			seen[id] = written
 		}
@@ -315,6 +331,10 @@ func retagTimestamps(n *yaml.Node) bool {
 
 // prevText is the spelling of a key node as rejectEqualKeys reports it: an
 // alias key by the key it names.
+func duplicateKeyErr(written, prev *yaml.Node) error {
+	return parseErr(fmt.Errorf("parsing YAML: line %d: mapping key %q already defined at line %d as %q", written.Line, prevText(written), prev.Line, prevText(prev)))
+}
+
 func prevText(k *yaml.Node) string {
 	if k.Kind == yaml.AliasNode && k.Alias != nil {
 		return k.Alias.Value

@@ -893,12 +893,10 @@ just the document being edited.
   `--doc N`; documents after the one you asked for are never decoded. An edit
   rewrites the whole stream, so it parses all of it, and a broken later document
   fails the edit with exit 2.
-- `--max-bytes` doesn't bound CPU either. Decoding is quadratic in the width of
-  a single mapping, because of `yaml.v4`'s duplicate-key check: `keys` took
-  about 0.9 s at 20,000 keys, 18 s at 80,000 and 100 s at 160,000, and a 64 MiB
-  file of one flat mapping would by extrapolation take hours. Many small
-  mappings stay linear. There's no limit on mapping width, so keep input of this
-  shape away from anything that has to respond promptly.
+- `--max-bytes` doesn't bound CPU. Decoding one wide mapping takes time in
+  proportion to its width: before v0.29.0 it grew with the square of the width,
+  because of `yaml.v4`'s duplicate-key check, and a test now guards the linear
+  growth.
 - YAML alias-expansion bombs ("billion laughs") are rejected by the parser
   (`go.yaml.in/yaml/v4`) with an "excessive aliasing" error.
 
