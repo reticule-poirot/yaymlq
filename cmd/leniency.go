@@ -140,12 +140,15 @@ func decodeDefaultValue(s string) (any, error) {
 	}
 	retagForRead(&n)
 	var v any
-	if err := n.Decode(&v); err != nil {
+	if err := decodeNode(&n, &v); err != nil {
+		return nil, err
+	}
+	if err := rejectEqualKeys(&n); err != nil {
 		return nil, err
 	}
 	if retagTimestamps(&n) {
 		v = nil
-		if err := n.Decode(&v); err != nil {
+		if err := decodeNode(&n, &v); err != nil {
 			return nil, err
 		}
 	}

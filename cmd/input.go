@@ -48,6 +48,11 @@ type readOpts struct {
 	// answers about set/append's <value>. A placeholder is the usual thing to
 	// hand --default, and the likeliest one, `-`, is a YAML sequence (#232).
 	asString bool
+
+	// Whether each result is prefixed with its file's name, which by default
+	// it is when there are two or more files (#472), as with grep.
+	withFilename bool
+	noFilename   bool
 }
 
 // bindReadFlags registers the flags every read verb (get, keys, len, type)
@@ -71,6 +76,8 @@ func bindReadFlags(cmd *cobra.Command, opts *readOpts, defaultUsage string) {
 	f.BoolVarP(&opts.exitStatus, "exit-status", "e", false, "exit 1 (no output) when the path has no match")
 	f.BoolVarP(&opts.quiet, "quiet", "q", false, "no output; exit 0 on a match, 1 otherwise (mirrors grep -q)")
 	f.BoolVarP(&opts.asString, "string", "s", false, "treat --default as a string, not parsed YAML")
+	f.BoolVarP(&opts.withFilename, "with-filename", "H", false, "prefix each result with its file name, even for one file")
+	f.BoolVar(&opts.noFilename, "no-filename", false, "never prefix results with a file name, even for several files")
 }
 
 // readCapped reads all of r into memory, refusing to buffer more than limit
@@ -182,7 +189,7 @@ func decodeDocs(data []byte, want int, all bool) ([]any, []*yaml.Node, error) {
 		if err != nil {
 			return nil, nil, explainParseError(data, err)
 		}
-		// Before n.Decode(&doc): decoding a mapping or sequence used as a
+		// Before decodeNode: decoding a mapping or sequence used as a
 		// mapping key into `any` fails with "cannot use '[]interface {}{...}'
 		// as a map key" — accurate, but Go syntax a caller never typed.
 		// rejectMappingKeys gives the same refusal decodeNodes already does
@@ -198,12 +205,12 @@ func decodeDocs(data []byte, want int, all bool) ([]any, []*yaml.Node, error) {
 			return nil, nil, err
 		}
 		retagForRead(&n)
-		// Through the node so the keys can be checked; Node.Decode runs
-		// yaml.v4's own checks, so its errors still come first.
-		// yaml.v4 itself rejects alias-expansion bombs with
-		// "excessive aliasing"; surface that and any other parse error.
+		// Through the node so the keys can be checked; the decode's own
+		// errors still come first. yaml.v4 itself rejects alias-expansion
+		// bombs with "excessive aliasing"; surface that and any other parse
+		// error.
 		var doc any
-		if err := n.Decode(&doc); err != nil {
+		if err := decodeNode(&n, &doc); err != nil {
 			return nil, nil, explainParseError(data, err)
 		}
 		if err := rejectEqualKeys(&n); err != nil {
@@ -217,7 +224,7 @@ func decodeDocs(data []byte, want int, all bool) ([]any, []*yaml.Node, error) {
 		// refuses.
 		if retagTimestamps(&n) {
 			doc = nil
-			if err := n.Decode(&doc); err != nil {
+			if err := decodeNode(&n, &doc); err != nil {
 				return nil, nil, explainParseError(data, err)
 			}
 		}
@@ -247,15 +254,31 @@ func decodeDocs(data []byte, want int, all bool) ([]any, []*yaml.Node, error) {
 // decoded value, with Go's ==, so NaN matches nothing and int 1 never matches
 // float 1.0. An alias key counts as the key it names. A merge key is skipped:
 // a key written beside `<<` overrides the merged one by design.
+//
+// It also enforces yaml.v4's own rule, which decodeNode turns off: two keys
+// of the same kind with the same text, as written, so `"1"` beside `1` and a
+// second `<<` are refused too. yaml.v4 compares every pair of keys, which made
+// one wide mapping cost O(keys²) to read (#472); both rules here are map
+// lookups.
 func rejectEqualKeys(n *yaml.Node) error {
 	type identity struct {
 		tag   string
 		value any
 	}
+	type text struct {
+		kind  yaml.Kind
+		value string
+	}
 	if n.Kind == yaml.MappingNode {
 		seen := make(map[identity]*yaml.Node, len(n.Content)/2)
+		spelled := make(map[text]*yaml.Node, len(n.Content)/2)
 		for i := 0; i+1 < len(n.Content); i += 2 {
 			written, k := n.Content[i], n.Content[i]
+			t := text{kind: written.Kind, value: written.Value}
+			if prev, dup := spelled[t]; dup {
+				return duplicateKeyErr(written, prev)
+			}
+			spelled[t] = written
 			if k.Kind == yaml.AliasNode && k.Alias != nil {
 				k = k.Alias
 			}
@@ -268,13 +291,13 @@ func rejectEqualKeys(n *yaml.Node) error {
 				id = identity{tag: "!!int", value: 0}
 			case id.tag != "!!str":
 				var v any
-				if k.Decode(&v) != nil {
+				if decodeNode(k, &v) != nil {
 					continue
 				}
 				id.value = v
 			}
 			if prev, dup := seen[id]; dup {
-				return parseErr(fmt.Errorf("parsing YAML: line %d: mapping key %q already defined at line %d as %q", written.Line, k.Value, prev.Line, prevText(prev)))
+				return duplicateKeyErr(written, prev)
 			}
 			seen[id] = written
 		}
@@ -315,6 +338,10 @@ func retagTimestamps(n *yaml.Node) bool {
 
 // prevText is the spelling of a key node as rejectEqualKeys reports it: an
 // alias key by the key it names.
+func duplicateKeyErr(written, prev *yaml.Node) error {
+	return parseErr(fmt.Errorf("parsing YAML: line %d: mapping key %q already defined at line %d as %q", written.Line, prevText(written), prev.Line, prevText(prev)))
+}
+
 func prevText(k *yaml.Node) string {
 	if k.Kind == yaml.AliasNode && k.Alias != nil {
 		return k.Alias.Value
@@ -353,6 +380,9 @@ func openReadSource(c *cobra.Command, args []string) (io.Reader, func(), error) 
 // value is a usage error (exit 3) even under --quiet, which never calls
 // render() at all.
 func validateReadFlags(c *cobra.Command, o *readOpts) error {
+	if o.withFilename && o.noFilename {
+		return usageErr(errors.New("-H/--with-filename and --no-filename contradict each other; pass one"))
+	}
 	format, err := resolveOutputFormat(c, o.output, o.print0, o.paths)
 	if err != nil {
 		return err
@@ -378,7 +408,10 @@ type decodedDocs struct {
 // It is called after the verb's own flag checks, not before: which errors a
 // mistaken invocation reports first is part of the surface, and reading
 // megabytes to then reject the flags would change it.
-func readDocs(input io.Reader, stderr io.Writer, o readOpts) (decodedDocs, error) {
+//
+// label prefixes its notes on stderr: "" for a lone input, the file's name
+// and ": " when there are several.
+func readDocs(input io.Reader, stderr io.Writer, label string, o readOpts) (decodedDocs, error) {
 	data, err := readCapped(input, o.maxBytes)
 	if err != nil {
 		return decodedDocs{}, err
@@ -388,7 +421,7 @@ func readDocs(input io.Reader, stderr io.Writer, o readOpts) (decodedDocs, error
 		return decodedDocs{}, err
 	}
 	if !o.quiet {
-		noteNewerYAML(stderr, "", data)
+		noteNewerYAML(stderr, label, data)
 	}
 	if len(docs) == 0 {
 		// Unclassified on purpose, so it exits 1 rather than 2: the stream

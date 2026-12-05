@@ -22,6 +22,7 @@ computed key, say) — use a YAML library.
 | Read, JSON out | `yaymlq -o json '.spec.replicas' deploy.yaml` |
 | List paths a wildcard matched | `yaymlq --paths '.services.*.image' compose.yml` |
 | Find a key at any depth | `yaymlq '**.image' compose.yml` |
+| Read from many files, each result prefixed `file:` (`-H` even for one) | `yaymlq '.spec.replicas' k8s/*.yaml` |
 | List keys / count / type | `yaymlq keys .services compose.yml` |
 | Count, or 0 when the path is absent | `yaymlq len --default 0 '.spec.containers' deploy.yaml` |
 | Does a path exist (no output) | `yaymlq -q '.spec.replicas' deploy.yaml` |
@@ -30,11 +31,13 @@ computed key, say) — use a YAML library.
 | Set in place | `yaymlq set -i '.spec.replicas' 5 deploy.yaml` |
 | Set only if the path exists | `yaymlq set -i --must-exist '.spec.replicas' 5 deploy.yaml` |
 | Preview without writing (`--dry-run` is an alias) | `yaymlq set --diff '.spec.replicas' 5 deploy.yaml` |
+| Would the edit change anything? (CI; exit 5 if so) | `yaymlq set --check '.spec.replicas' 5 deploy.yaml` |
 | Write and report the diff | `yaymlq set -i --show-diff '.spec.replicas' 5 deploy.yaml` |
 | Append to a list | `yaymlq append -i '.services.web.ports' '"8080:8080"' compose.yml` |
 | Append to a root-level list document (e.g. an Ansible playbook) | `yaymlq append -i '' '{hosts: db, tasks: []}' playbook.yml` |
 | Delete a key/element | `yaymlq delete -i '.services.web.environment.DEBUG' compose.yml` |
 | Rename a key | `yaymlq rename -i '.services.web' webapp compose.yml` |
+| Same edit in many files (all or nothing) | `yaymlq set -i '.spec.replicas' 3 k8s/*.yaml` |
 | Same edit in every document | `yaymlq set -i --all-docs '.metadata.labels.team' platform manifests.yaml` |
 | Batch edits, one write | `yaymlq apply -f edits.txt -i compose.yml` |
 | A verb's own flags, as JSON | `yaymlq schema --command set` |
@@ -89,6 +92,11 @@ question. Don't parse `--help`.
   written. Build a script from `--paths` by prefixing the verb:
   `yaymlq --paths -o raw '**.image' k8s.yml | sed 's/^/set /; s/$/ = pinned:1.0/'`.
 - Without `-i`/`--in-place` the result goes to stdout; the file is untouched.
+  Several files need `-i`, `--diff` or `--check` (exit 3 otherwise).
+- Many files: a read skips a file without the path and fails (exit 1) only
+  if no file matched. An edit is all or nothing: a file without the path, or
+  one that doesn't parse, means no file is written. Either way a failing file
+  is reported as `<file>: <error>` and sets the exit code.
 - A `<value>` starting with `#` parses as a comment, so quote it or pass
   `-s`/`--string`.
 - `--diff-format json` is the machine-readable form of `--diff`/`--show-diff`.
@@ -111,7 +119,10 @@ question. Don't parse `--help`.
 - Input is read to EOF before any output appears, `--all-docs` included, so a
   pipe that stays open (`kubectl get -w`, `tail -f`) hangs with no output and
   no error. Query a file or a bounded command, not a live stream.
-- Dropping the trailing `[file]` argument reads stdin instead — intentional
+- Every argument after the path (and value) is a file, so an unquoted value
+  with spaces (`set -i .a two words f.yml`) becomes extra file names: exit 4
+  on the missing ones, and nothing written. Quote the value.
+- Dropping the trailing file argument reads stdin instead — intentional
   for a pipe, but a misspelled invocation (`set 'path=val' file`, where
   `file` lands as the value and there's no third argument left) falls into
   it by accident. On a real terminal that's now a fast "no input" error
@@ -131,7 +142,7 @@ question. Don't parse `--help`.
 - A non-string key is addressed by its decoded text: `1.0:` is `."1"`, `~:` is
   `.null`. An edit also accepts the written spelling (`."1.0"`); a read doesn't.
   A path two keys answer to (`."1"` with `1:` and `1.0:`) is refused with exit 1.
-- Exit codes: 0 ok, 1 no match, 2 parse, 3 usage, 4 I/O.
+- Exit codes: 0 ok, 1 no match, 2 parse, 3 usage, 4 I/O, 5 `--check` found a change.
 
 ## Shapes to parse
 
@@ -141,6 +152,8 @@ A miss carries what you need to recover — don't follow it with a `keys` call:
 $ yaymlq -o json '.services.web.imagee' compose.yml
 {"error":"path not found: services.web.imagee","kind":"no-match","path":"services.web.imagee","available":["environment","image","ports"],"suggestion":"image"}
 ```
+
+Reading several files, each error object also carries `"file"`.
 
 `available` lists up to `--max-suggestions` keys (10 by default, `0` for all),
 and `availableTotal` appears when that cut the list. Text mode puts the same

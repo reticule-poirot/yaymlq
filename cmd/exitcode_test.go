@@ -33,7 +33,7 @@ func TestExitCodesGet(t *testing.T) {
 	wantExit(t, doc, 0, "meta.name")
 	wantExit(t, doc, 1, "meta.missing")
 	wantExit(t, doc, 3, "--nope", "meta.name")            // unknown flag
-	wantExit(t, doc, 3, "a", "b", "c")                    // too many args
+	wantExit(t, doc, 4, "a", "b", "c")                    // two files, neither exists (#472)
 	wantExit(t, doc, 3, "a[")                             // bad path syntax
 	wantExit(t, doc, 3, "--doc", "5", "meta.name")        // doc index out of range
 	wantExit(t, doc, 3, "--default", "[", "meta.missing") // bad --default value

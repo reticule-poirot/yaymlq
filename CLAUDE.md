@@ -13,7 +13,7 @@ thing works is in the doc comment next to it.
 
 ## Cross-file contracts
 
-- Exit codes: 0 ok, 1 no-match, 2 parse, 3 usage, 4 I/O. A new `cmd` error wraps
+- Exit codes: 0 ok, 1 no-match, 2 parse, 3 usage, 4 I/O, 5 `--check` change. A new `cmd` error wraps
   `parseErr`/`usageErr`/`ioErr` if clearly one of those, else stays unclassified.
 - Other cross-file rules live in doc comments at the code that owns them, such
   as `docMisses`, `Segment.Fans`, `annotateNotFound`, `encode.go` and `lines.go`.

@@ -340,18 +340,62 @@ type resultWriter struct {
 	format string
 	print0 bool
 	parts  []string
+
+	// file, when set, names the input each result came from (#472): a
+	// "file:" before every line of text, a {"file","value"} object a line
+	// under -o json, and a part of its own before each value under -0.
+	file string
 }
 
 func (rw *resultWriter) emit(v any) error {
-	if !rw.print0 {
+	if rw.print0 {
+		s, err := rawText(v)
+		if err != nil {
+			return err
+		}
+		if rw.file != "" {
+			rw.parts = append(rw.parts, rw.file)
+		}
+		rw.parts = append(rw.parts, s)
+		return nil
+	}
+	if rw.file == "" {
 		return render(rw.out, v, rw.format)
 	}
-	s, err := rawText(v)
+	if rw.format == "json" {
+		return rw.emitFileJSON(v)
+	}
+	var b strings.Builder
+	if err := render(&b, v, rw.format); err != nil {
+		return err
+	}
+	text := strings.TrimSuffix(b.String(), "\n")
+	for line := range strings.SplitSeq(text, "\n") {
+		if _, err := fmt.Fprintf(rw.out, "%s:%s\n", rw.file, line); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// fileValueJSON is one line of -o json output when results carry their
+// file: compact, like pathJSON, so a consumer reads a line at a time.
+type fileValueJSON struct {
+	File  string `json:"file"`
+	Value any    `json:"value"`
+}
+
+func (rw *resultWriter) emitFileJSON(v any) error {
+	out, name, collided := jsonKeyed(v)
+	if collided {
+		return usageErr(fmt.Errorf("-o json: two keys in one mapping are both spelled %q, which a JSON object cannot hold; rename one of them", name))
+	}
+	data, err := json.Marshal(fileValueJSON{File: rw.file, Value: out})
 	if err != nil {
 		return err
 	}
-	rw.parts = append(rw.parts, s)
-	return nil
+	_, err = fmt.Fprintln(rw.out, string(data))
+	return err
 }
 
 // flush writes the buffered NUL-joined output; a no-op unless print0 is set.

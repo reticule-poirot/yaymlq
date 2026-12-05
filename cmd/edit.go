@@ -9,6 +9,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"unicode/utf16"
 
@@ -30,6 +31,8 @@ type editOpts struct {
 	indent     int
 	maxSugg    int
 	allDocs    bool
+	// check writes nothing and reports which files the edit would change.
+	check bool
 	// Only set and apply register --must-exist: delete, rename and append
 	// already fail on a key the document doesn't have, so offering it there
 	// would be a flag that promises something the command already does.
@@ -63,6 +66,117 @@ func editFileArg(args []string, fileArg int, inPlace bool) (string, error) {
 		return "", usageErr(errors.New("--in-place needs a file argument"))
 	}
 	return filename, nil
+}
+
+// editFileArgs is editFileArg for a verb that takes one or more files from
+// position fileArg on. One file, or none, is editFileArg's: "" means stdin.
+// Several (#472) have to be written somewhere, so they need --in-place or
+// --diff; their edited documents can't share stdout. Each has to be a
+// distinct file, since two edits of one file would each start from the
+// original and the second write would undo the first.
+func editFileArgs(args []string, fileArg int, opts editOpts) ([]string, error) {
+	if len(args) <= fileArg+1 {
+		name, err := editFileArg(args, fileArg, opts.inPlace)
+		return []string{name}, err
+	}
+	files := args[fileArg:]
+	if !opts.inPlace && !opts.diff && !opts.check {
+		return nil, usageErr(errors.New("editing several files needs --in-place/-i, --diff or --check; their edited documents can't share stdout"))
+	}
+	if slices.Contains(files, "-") {
+		return nil, usageErr(errors.New("stdin (-) can't be one of several files to edit"))
+	}
+	return files, distinctFiles(files)
+}
+
+// distinctFiles refuses two names for one file: the same name twice, or a
+// link and its target. A name that can't be stat'ed is left for the open to
+// report.
+func distinctFiles(files []string) error {
+	seen := make([]os.FileInfo, 0, len(files))
+	names := make([]string, 0, len(files))
+	for _, name := range files {
+		info, err := os.Stat(name)
+		if err != nil {
+			continue
+		}
+		for i, prev := range seen {
+			if os.SameFile(prev, info) {
+				return usageErr(fmt.Errorf("%s and %s are the same file; name it once", names[i], name))
+			}
+		}
+		seen = append(seen, info)
+		names = append(names, name)
+	}
+	return nil
+}
+
+// editFiles runs mutate over files, as editFileArgs resolved them. One file is
+// applyEdit's. Several are each read, edited and verified in memory first,
+// and written only if every one of them succeeded: a file that fails is
+// reported on stderr under its name, nothing is written, and the exit code is
+// the first failure's. A write that fails after that names the files already
+// written, since those can't be taken back.
+func editFiles(c *cobra.Command, files []string, opts editOpts, mutate func(docs []*yaml.Node, targets []int) error) error {
+	if len(files) == 1 {
+		src, err := openEditSource(c, files[0])
+		if err != nil {
+			return err
+		}
+		return applyEdit(c, src, opts, mutate)
+	}
+	if err := validateEditFlags(c, opts); err != nil {
+		return err
+	}
+	type edited struct {
+		name      string
+		data, out []byte
+	}
+	done := make([]edited, 0, len(files))
+	failed := 0
+	for _, name := range files {
+		src, err := openEditSource(c, name)
+		var data, out []byte
+		if err == nil {
+			data, out, err = readAndEdit(c, src, opts, name+": ", mutate)
+		}
+		if err != nil {
+			_, _ = fmt.Fprintf(c.ErrOrStderr(), "%s: %v\n", name, err)
+			if failed == 0 {
+				failed = codeFor(err)
+			}
+			continue
+		}
+		done = append(done, edited{name: name, data: data, out: out})
+	}
+	if failed != 0 {
+		if opts.inPlace {
+			_, _ = fmt.Fprintln(c.ErrOrStderr(), "no file was written")
+		}
+		return silentExit{code: failed}
+	}
+	changed := false
+	for i, e := range done {
+		err := writeEdited(c, editSource{filename: e.name}, opts, e.data, e.out)
+		if errors.Is(err, errWouldChange) {
+			changed = true
+			continue
+		}
+		if err != nil {
+			if i == 0 {
+				return fmt.Errorf("%s: %w", e.name, err)
+			}
+			written := make([]string, i)
+			for j := range i {
+				written[j] = done[j].name
+			}
+			return fmt.Errorf("%s: %w (already written: %s)", e.name, err, strings.Join(written, ", "))
+		}
+	}
+	if changed {
+		return errWouldChange
+	}
+	return nil
 }
 
 // openEditSource opens filename, or takes the document from stdin when it is
@@ -101,12 +215,23 @@ func applyEdit(c *cobra.Command, src editSource, opts editOpts, mutate func(docs
 		return err
 	}
 
-	data, err := readCapped(src.reader, opts.maxBytes)
+	data, out, err := readAndEdit(c, src, opts, "", mutate)
+	if err != nil {
+		return err
+	}
+	return writeEdited(c, src, opts, data, out)
+}
+
+// readAndEdit reads src, closing it, and returns its text and the edited
+// text: everything applyEdit does but the write. prefix goes before its
+// notes on stderr.
+func readAndEdit(c *cobra.Command, src editSource, opts editOpts, prefix string, mutate func(docs []*yaml.Node, targets []int) error) (data, out []byte, err error) {
+	data, err = readCapped(src.reader, opts.maxBytes)
 	if src.close != nil {
 		_ = src.close()
 	}
 	if err != nil {
-		return err
+		return nil, nil, err
 	}
 
 	// Split once, here, and shared by every fixup that reads the raw text: a
@@ -124,11 +249,8 @@ func applyEdit(c *cobra.Command, src editSource, opts editOpts, mutate func(docs
 			indent = n
 		}
 	}
-	out, err := trySplice(c, data, lines, opts, indent, mutate)
-	if err != nil {
-		return err
-	}
-	return writeEdited(c, src, opts, data, out)
+	out, err = trySplice(c, data, lines, opts, indent, prefix, mutate)
+	return data, out, err
 }
 
 // validateEditFlags checks every editOpts combination that doesn't need
@@ -139,6 +261,9 @@ func applyEdit(c *cobra.Command, src editSource, opts editOpts, mutate func(docs
 // json` into a silent write; #323 was all four paying for a read (and the
 // decode after it) they were always going to refuse.
 func validateEditFlags(c *cobra.Command, opts editOpts) error {
+	if opts.check && opts.inPlace {
+		return usageErr(errors.New("--check and --in-place are contradictory: --check never writes"))
+	}
 	if opts.showDiff && !opts.inPlace {
 		return usageErr(fmt.Errorf("--show-diff requires --in-place/-i; without it the edited document already goes to stdout"))
 	}
@@ -170,7 +295,7 @@ func validateEditFlags(c *cobra.Command, opts editOpts) error {
 // sourceLines split from applyEdit; it is reused as is when there is no BOM
 // (bytes.CutPrefix then returns data itself) and recomputed only when there
 // is one.
-func trySplice(c *cobra.Command, data []byte, lines []string, opts editOpts, indent int, mutate func(docs []*yaml.Node, targets []int) error) ([]byte, error) {
+func trySplice(c *cobra.Command, data []byte, lines []string, opts editOpts, indent int, prefix string, mutate func(docs []*yaml.Node, targets []int) error) ([]byte, error) {
 	docs, err := decodeNodes(data)
 	if err != nil {
 		return nil, err
@@ -178,7 +303,7 @@ func trySplice(c *cobra.Command, data []byte, lines []string, opts editOpts, ind
 	if len(docs) == 0 {
 		return nil, fmt.Errorf("no YAML documents on input")
 	}
-	noteNewerYAML(c.ErrOrStderr(), "", data)
+	noteNewerYAML(c.ErrOrStderr(), prefix, data)
 	if err := validateDocSelection(c, opts.docIdx, opts.allDocs); err != nil {
 		return nil, err
 	}
@@ -207,6 +332,9 @@ func trySplice(c *cobra.Command, data []byte, lines []string, opts editOpts, ind
 // writeEdited delivers an edited stream: as a diff, over the file, or to
 // stdout.
 func writeEdited(c *cobra.Command, src editSource, opts editOpts, data, out []byte) error {
+	if opts.check {
+		return checkEdited(c, src.filename, opts, data, out)
+	}
 	if opts.diff {
 		return ioErr(emitDiff(c, src.filename, data, out, opts.diffFormat))
 	}
@@ -227,6 +355,29 @@ func writeEdited(c *cobra.Command, src editSource, opts editOpts, data, out []by
 
 	_, err := c.OutOrStdout().Write(out)
 	return ioErr(err)
+}
+
+// checkEdited is --check: nothing is written, and a file the edit would
+// change is named on stdout, or shown as a diff under --diff, and makes the
+// run exit 5 (errWouldChange). A file already in shape prints nothing.
+func checkEdited(c *cobra.Command, filename string, opts editOpts, data, out []byte) error {
+	if bytes.Equal(data, out) {
+		return nil
+	}
+	if opts.diff {
+		if err := emitDiff(c, filename, data, out, opts.diffFormat); err != nil {
+			return ioErr(err)
+		}
+		return errWouldChange
+	}
+	name := filename
+	if name == "" {
+		name = "stdin"
+	}
+	if _, err := fmt.Fprintln(c.OutOrStdout(), name); err != nil {
+		return ioErr(err)
+	}
+	return errWouldChange
 }
 
 // editTargets runs edit against each target document under docMisses' rule
@@ -257,7 +408,7 @@ func editTargets(targets []int, edit func(i int) error) error {
 // (see editFileArg) — 1 for delete, 2 for rename, since rename also takes
 // the new key before it.
 func runPathEdit(c *cobra.Command, opts *editOpts, args []string, fileArg int, edit func(doc *yaml.Node, segs []pathexpr.Segment) error) error {
-	filename, err := editFileArg(args, fileArg, opts.inPlace)
+	files, err := editFileArgs(args, fileArg, *opts)
 	if err != nil {
 		return err
 	}
@@ -265,12 +416,8 @@ func runPathEdit(c *cobra.Command, opts *editOpts, args []string, fileArg int, e
 	if err != nil {
 		return pathErr(err)
 	}
-	src, err := openEditSource(c, filename)
-	if err != nil {
-		return err
-	}
 
-	return applyEdit(c, src, *opts, func(docs []*yaml.Node, targets []int) error {
+	return editFiles(c, files, *opts, func(docs []*yaml.Node, targets []int) error {
 		return editTargets(targets, func(i int) error {
 			return edit(docs[i], segs)
 		})
@@ -319,6 +466,7 @@ func bindEditFlags(cmd *cobra.Command, opts *editOpts, allDocsUsage string) {
 	f.BoolVar(&opts.allDocs, "all-docs", false, allDocsUsage)
 	f.BoolVar(&opts.showDiff, "show-diff", false, "with --in-place/-i: write the file and print a unified diff of what changed")
 	f.StringVar(&opts.diffFormat, "diff-format", "text", "--diff/--dry-run/--show-diff output format: text|json")
+	f.BoolVar(&opts.check, "check", false, "write nothing; list each file the edit would change and exit 5 if any would (with --diff, print their diffs instead)")
 }
 
 // emitDiff renders the change between old and updated in the requested
@@ -474,13 +622,13 @@ func decodeNodes(data []byte) ([]*yaml.Node, error) {
 		}
 		// A node decode checks no keys at all, so on its own an edit would
 		// accept a document every read refuses as a duplicate. Decoding the
-		// tree once runs yaml.v4's own check; rejectEqualKeys is the read
-		// side's second.
+		// tree once runs the same checks a read does, then rejectEqualKeys
+		// the duplicate-key ones.
 		// On a copy, because the tree is what the edit writes back.
 		read := cloneNode(&n, map[*yaml.Node]*yaml.Node{})
 		retagForRead(read)
 		var probe any
-		if err := read.Decode(&probe); err != nil {
+		if err := decodeNode(read, &probe); err != nil {
 			return nil, explainParseError(data, err)
 		}
 		if err := rejectEqualKeys(&n); err != nil {

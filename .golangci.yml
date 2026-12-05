@@ -31,11 +31,16 @@ linters:
     staticcheck:
       checks: ["all"]
     forbidigo:
+      # Match on what an expression refers to, so a method can be named by
+      # its type: yaml.Node is an alias of libyaml.Node.
+      analyze-types: true
       forbid:
         - pattern: ^yaml\.NewDecoder$
           msg: a stream reaches the parser only through newDecoder (yamldirective.go)
         - pattern: ^yaml\.(NewEncoder|NewDumper)$
           msg: encode only through encodeYAML (encode.go)
+        - pattern: ^libyaml\.Node\.Decode$
+          msg: decode a node only through decodeNode (yamldirective.go), then rejectEqualKeys
   exclusions:
     rules:
       # Test helpers may ignore errors and use weak randomness.

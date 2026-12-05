@@ -87,7 +87,7 @@ func decodeValues(data []byte) ([]any, bool) {
 		}
 		retagForRead(&n)
 		var v any
-		if n.Decode(&v) != nil {
+		if decodeNode(&n, &v) != nil || rejectEqualKeys(&n) != nil {
 			return nil, false
 		}
 		out = append(out, v)

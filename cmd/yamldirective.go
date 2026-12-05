@@ -116,6 +116,15 @@ func newDecoder(data []byte) *yaml.Decoder {
 	return yaml.NewDecoder(bytes.NewReader(parserInput(data)))
 }
 
+// decodeNode is the one way a node becomes Go values. It is Node.Decode with
+// yaml.v4's duplicate-key check off: that check compares every pair of keys
+// in a mapping, so one wide mapping cost O(keys²) (#472). rejectEqualKeys
+// enforces the same rule with a map, so a caller that decodes input runs it
+// too.
+func decodeNode(n *yaml.Node, v any) error {
+	return n.Load(v, yaml.WithUniqueKeys(false))
+}
+
 // unreadableVersionDirective finds the first directive naming a version this
 // program can't read.
 func unreadableVersionDirective(data []byte) (versionDirective, bool) {

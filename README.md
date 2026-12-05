@@ -76,10 +76,29 @@ the script for it to load automatically in new sessions).
 ## Usage
 
 ```
-yaymlq [flags] <path> [file]
+yaymlq [flags] <path> [file...]
 ```
 
 Input comes from `file`, or from stdin when `file` is omitted or `-`.
+
+With more than one file, each is read in turn and every result is prefixed
+with the file's name, as `grep` does:
+
+```console
+$ yaymlq .spec.replicas k8s/api.yaml k8s/web.yaml
+k8s/api.yaml:3
+k8s/web.yaml:2
+```
+
+A multi-line value gets the prefix on every line. `-o json` writes one
+`{"file","value"}` object a line, `--paths -o json` adds `"file"` to its
+objects, and `-0` writes the name and the value as two NUL-separated parts.
+`-H` prefixes even a single file (stdin is `stdin`); `--no-filename` never
+does. A file without the path is skipped, and the run exits `1` only if no file
+matched. A file that can't be read or parsed is reported on stderr as
+`<file>: <error>` (an object with `"file"` under `-o json`) and the rest are
+still read; the exit code is then that first failure's. `-q` exits `0` on the
+first match. `keys`, `len` and `type` take files the same way.
 
 Input is read to EOF before any output is produced. yaymlq queries a document;
 it does not follow a stream. A pipe that stays open produces nothing — not even
@@ -272,6 +291,8 @@ $ yaymlq -0 'services.*.image' docker-compose.yml | xargs -0 -n1 docker pull
 | `-q, --quiet`       | no output either way; exit `0` on a match, `1` otherwise (`grep -q`) |
 | `--max-bytes N`     | max input bytes to buffer (default 64 MiB; `0` = off)       |
 | `--max-suggestions N` | max keys a "path not found" error lists (default 10; `0` = all) |
+| `-H, --with-filename` | prefix each result with its file name, even for one file      |
+| `--no-filename`     | never prefix results with a file name                        |
 | `-v, --version`     | print version                                               |
 
 ### Missing paths, defaults, exit codes
@@ -377,6 +398,7 @@ matched" apart from "something's actually broken":
 | `2`  | the input YAML didn't parse                                     |
 | `3`  | a bad flag, argument count, path expression, or value            |
 | `4`  | a file or stream couldn't be read or written                    |
+| `5`  | `--check` found a file the edit would change                     |
 
 With `-o json`, a failure writes one JSON object to stderr instead of a
 prose line, so a script can branch on it without parsing English:
@@ -704,6 +726,40 @@ $ yaymlq rename -i '.metadata.labels."app"' name k8s.yaml
 $ cat cfg.yaml | yaymlq rename .oldName newName
 ```
 
+### Editing several files
+
+Every editing verb takes more than one file, with `-i` or `--diff`:
+
+```console
+$ yaymlq set -i .spec.replicas 3 k8s/*.yaml
+$ yaymlq apply -i -f bump.txt k8s/api.yaml k8s/web.yaml
+```
+
+Each file is read, edited and checked in memory before any is written. If one
+can't be read or parsed, or doesn't have the path, it is reported as
+`<file>: <error>`, nothing is written, and the exit code is that first
+failure's. The writes come last, each one atomic; if one still fails (a full
+disk, say), the error names the files already written. `--diff` prints one diff
+per file. Stdin and a file named twice, directly or through a link, are
+refused.
+
+### Checking without writing: `--check`
+
+`--check` writes nothing. It lists each file the edit would change and exits
+`5` if there is one, or `0` when every file already has the value, which is
+what a CI step wants:
+
+```console
+$ yaymlq set --check .spec.replicas 3 k8s/*.yaml
+k8s/web.yaml
+$ echo $?
+5
+```
+
+With `--diff`, it prints each change instead of the names. A real failure (a
+missing path, a parse error) still exits with its own code, not `5`, and
+`--check` with `-i` is refused.
+
 ### Previewing a change: `--diff`/`--dry-run`
 
 `set`/`append`/`delete`/`rename`/`apply` all accept `--diff` (or its alias
@@ -893,12 +949,10 @@ just the document being edited.
   `--doc N`; documents after the one you asked for are never decoded. An edit
   rewrites the whole stream, so it parses all of it, and a broken later document
   fails the edit with exit 2.
-- `--max-bytes` doesn't bound CPU either. Decoding is quadratic in the width of
-  a single mapping, because of `yaml.v4`'s duplicate-key check: `keys` took
-  about 0.9 s at 20,000 keys, 18 s at 80,000 and 100 s at 160,000, and a 64 MiB
-  file of one flat mapping would by extrapolation take hours. Many small
-  mappings stay linear. There's no limit on mapping width, so keep input of this
-  shape away from anything that has to respond promptly.
+- `--max-bytes` doesn't bound CPU. Decoding one wide mapping takes time in
+  proportion to its width: before v0.29.0 it grew with the square of the width,
+  because of `yaml.v4`'s duplicate-key check, and a test now guards the linear
+  growth.
 - YAML alias-expansion bombs ("billion laughs") are rejected by the parser
   (`go.yaml.in/yaml/v4`) with an "excessive aliasing" error.
 

@@ -75,15 +75,15 @@ var jsonErrorCommands = map[string]bool{"get": true, "keys": true, "len": true, 
 // is kept in sync by hand. TestSchemaArgRangesCoversEveryCommand asserts
 // every command in the real tree has an entry.
 var argRanges = map[string]argsSpec{
-	"get":      {Min: 0, Max: intPtr(2)},
-	"set":      {Min: 2, Max: intPtr(3)},
-	"append":   {Min: 2, Max: intPtr(3)},
-	"delete":   {Min: 1, Max: intPtr(2)},
-	"rename":   {Min: 2, Max: intPtr(3)},
-	"apply":    {Min: 0, Max: intPtr(1)},
-	"keys":     {Min: 1, Max: intPtr(2)},
-	"len":      {Min: 1, Max: intPtr(2)},
-	"type":     {Min: 1, Max: intPtr(2)},
+	"get":      {Min: 0, Max: nil},
+	"set":      {Min: 2, Max: nil},
+	"append":   {Min: 2, Max: nil},
+	"delete":   {Min: 1, Max: nil},
+	"rename":   {Min: 2, Max: nil},
+	"apply":    {Min: 0, Max: nil},
+	"keys":     {Min: 1, Max: nil},
+	"len":      {Min: 1, Max: nil},
+	"type":     {Min: 1, Max: nil},
 	"validate": {Min: 0, Max: nil},
 	"schema":   {Min: 0, Max: intPtr(0)},
 }
@@ -100,6 +100,7 @@ var exitCodeTable = []exitCodeInfo{
 	{Code: 2, Name: "parse", Description: "the input YAML did not parse"},
 	{Code: 3, Name: "usage", Description: "a bad flag, argument count, path expression, or value"},
 	{Code: 4, Name: "io", Description: "a file or stream read or write failed"},
+	{Code: 5, Name: "would-change", Description: "--check found a file the edit would change"},
 }
 
 // newSchemaCommand builds the read-only `schema` verb: a JSON manifest of

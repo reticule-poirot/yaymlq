@@ -206,7 +206,7 @@ func keyNames(k *yaml.Node) (written, decoded string) {
 		return k.Value, k.Value
 	}
 	var v any
-	if err := k.Decode(&v); err != nil {
+	if err := k.Decode(&v); err != nil { //nolint:forbidigo // a scalar key holds no mapping, so no duplicate-key check to skip
 		return k.Value, k.Value
 	}
 	return k.Value, pathexpr.KeyText(v)

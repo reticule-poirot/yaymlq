@@ -20,7 +20,7 @@ func newSetCommand() *cobra.Command {
 	opts := &valueEditOptions{editOpts: editOpts{maxBytes: defaultMaxBytes}}
 
 	cmd := &cobra.Command{
-		Use:   "set <path> <value> [file]",
+		Use:   "set <path> <value> [file...]",
 		Short: "Set the value at a path, preserving comments and formatting",
 		Long: "Set writes a new value at the given path and prints the whole document.\n" +
 			"Missing intermediate mapping keys are created, unless --must-exist is\n" +
@@ -32,7 +32,7 @@ func newSetCommand() *cobra.Command {
 		Example: "  yaymlq set '.services.web.image' nginx:1.28 compose.yml\n" +
 			"  yaymlq set --string '.metadata.annotations.\"team\"' platform k8s.yaml\n" +
 			"  cat cfg.yaml | yaymlq set .debug true",
-		Args:         usageArgs(cobra.RangeArgs(2, 3)),
+		Args:         usageArgs(cobra.MinimumNArgs(2)),
 		SilenceUsage: true,
 		RunE: func(c *cobra.Command, args []string) error {
 			// Chosen here rather than threaded as an option, because
@@ -61,7 +61,7 @@ func bindValueEditFlags(cmd *cobra.Command, opts *valueEditOptions, allDocsUsage
 // runValueEdit is the common flow for set and append: parse the path and value,
 // open the input, then hand the selected document to apply.
 func runValueEdit(c *cobra.Command, opts *valueEditOptions, args []string, apply func(*yaml.Node, []pathexpr.Segment, *yaml.Node, *ymledit.EditIndex) error) error {
-	filename, err := editFileArg(args, 2, opts.inPlace)
+	files, err := editFileArgs(args, 2, opts.editOpts)
 	if err != nil {
 		return err
 	}
@@ -73,12 +73,7 @@ func runValueEdit(c *cobra.Command, opts *valueEditOptions, args []string, apply
 	if err != nil {
 		return usageErr(fmt.Errorf("parsing value: %w", err))
 	}
-	src, err := openEditSource(c, filename)
-	if err != nil {
-		return err
-	}
-
-	return applyEdit(c, src, opts.editOpts, func(docs []*yaml.Node, targets []int) error {
+	return editFiles(c, files, opts.editOpts, func(docs []*yaml.Node, targets []int) error {
 		return editTargets(targets, func(i int) error {
 			return apply(docs[i], segs, value, nil)
 		})

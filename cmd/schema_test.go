@@ -92,16 +92,17 @@ func TestSchemaOutputFlagDefaultsDiffer(t *testing.T) {
 	}
 }
 
-func TestSchemaExitCodesExactlyFive(t *testing.T) {
+// TestSchemaExitCodesExactlySix: 0–4, and 5 for --check (#472).
+func TestSchemaExitCodesExactlySix(t *testing.T) {
 	m := schemaManifest(t)
-	if len(m.ExitCodes) != 5 {
-		t.Fatalf("len(exitCodes) = %d, want 5", len(m.ExitCodes))
+	if len(m.ExitCodes) != 6 {
+		t.Fatalf("len(exitCodes) = %d, want 6", len(m.ExitCodes))
 	}
 	seen := map[int]bool{}
 	for _, ec := range m.ExitCodes {
 		seen[ec.Code] = true
 	}
-	for code := 0; code <= 4; code++ {
+	for code := 0; code <= 5; code++ {
 		if !seen[code] {
 			t.Fatalf("exitCodes missing code %d", code)
 		}
