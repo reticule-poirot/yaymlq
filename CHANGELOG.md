@@ -6,11 +6,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.28.2] - 2026-12-05
+
 ### Added
 
 - Releases carry static binaries for Linux, macOS and Windows (amd64, arm64)
   and a `SHA256SUMS`, with a build provenance attestation that
-  `gh attestation verify` checks.
+  `gh attestation verify` checks. Closes #460.
 
 ## [0.28.1] - 2026-12-05
 
@@ -667,7 +669,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `yaymlq set <path> <value> [file]` sets a value, keeping comments, key order and
   formatting. `-i/--in-place` writes atomically; `-s/--string` forces a string.
 
-[Unreleased]: https://github.com/reticule-poirot/yaymlq/compare/v0.28.1...HEAD
+[Unreleased]: https://github.com/reticule-poirot/yaymlq/compare/v0.28.2...HEAD
+[0.28.2]: https://github.com/reticule-poirot/yaymlq/compare/v0.28.1...v0.28.2
 [0.28.1]: https://github.com/reticule-poirot/yaymlq/compare/v0.28.0...v0.28.1
 [0.28.0]: https://github.com/reticule-poirot/yaymlq/compare/v0.27.2...v0.28.0
 [0.27.2]: https://github.com/reticule-poirot/yaymlq/compare/v0.27.1...v0.27.2
