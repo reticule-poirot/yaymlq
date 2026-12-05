@@ -100,6 +100,7 @@ var exitCodeTable = []exitCodeInfo{
 	{Code: 2, Name: "parse", Description: "the input YAML did not parse"},
 	{Code: 3, Name: "usage", Description: "a bad flag, argument count, path expression, or value"},
 	{Code: 4, Name: "io", Description: "a file or stream read or write failed"},
+	{Code: 5, Name: "would-change", Description: "--check found a file the edit would change"},
 }
 
 // newSchemaCommand builds the read-only `schema` verb: a JSON manifest of

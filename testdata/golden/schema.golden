@@ -115,6 +115,12 @@
           "description": "edit every document in the stream, skipping those the path isn't in"
         },
         {
+          "name": "check",
+          "type": "bool",
+          "default": "false",
+          "description": "write nothing; list each file the edit would change and exit 5 if any would (with --diff, print their diffs instead)"
+        },
+        {
           "name": "diff",
           "type": "bool",
           "default": "false",
@@ -193,6 +199,12 @@
           "type": "bool",
           "default": "false",
           "description": "edit every document in the stream; set ops create the path where it's missing (--must-exist skips instead), other ops skip those documents"
+        },
+        {
+          "name": "check",
+          "type": "bool",
+          "default": "false",
+          "description": "write nothing; list each file the edit would change and exit 5 if any would (with --diff, print their diffs instead)"
         },
         {
           "name": "diff",
@@ -283,6 +295,12 @@
           "type": "bool",
           "default": "false",
           "description": "edit every document in the stream, skipping those the path isn't in"
+        },
+        {
+          "name": "check",
+          "type": "bool",
+          "default": "false",
+          "description": "write nothing; list each file the edit would change and exit 5 if any would (with --diff, print their diffs instead)"
         },
         {
           "name": "diff",
@@ -538,6 +556,12 @@
           "description": "edit every document in the stream, skipping those the path isn't in"
         },
         {
+          "name": "check",
+          "type": "bool",
+          "default": "false",
+          "description": "write nothing; list each file the edit would change and exit 5 if any would (with --diff, print their diffs instead)"
+        },
+        {
           "name": "diff",
           "type": "bool",
           "default": "false",
@@ -629,6 +653,12 @@
           "type": "bool",
           "default": "false",
           "description": "edit every document in the stream; a document without the path has it created, not skipped — --must-exist skips instead"
+        },
+        {
+          "name": "check",
+          "type": "bool",
+          "default": "false",
+          "description": "write nothing; list each file the edit would change and exit 5 if any would (with --diff, print their diffs instead)"
         },
         {
           "name": "diff",
@@ -860,6 +890,11 @@
       "code": 4,
       "name": "io",
       "description": "a file or stream read or write failed"
+    },
+    {
+      "code": 5,
+      "name": "would-change",
+      "description": "--check found a file the edit would change"
     }
   ]
 }

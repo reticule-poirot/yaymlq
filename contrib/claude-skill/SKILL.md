@@ -31,6 +31,7 @@ computed key, say) — use a YAML library.
 | Set in place | `yaymlq set -i '.spec.replicas' 5 deploy.yaml` |
 | Set only if the path exists | `yaymlq set -i --must-exist '.spec.replicas' 5 deploy.yaml` |
 | Preview without writing (`--dry-run` is an alias) | `yaymlq set --diff '.spec.replicas' 5 deploy.yaml` |
+| Would the edit change anything? (CI; exit 5 if so) | `yaymlq set --check '.spec.replicas' 5 deploy.yaml` |
 | Write and report the diff | `yaymlq set -i --show-diff '.spec.replicas' 5 deploy.yaml` |
 | Append to a list | `yaymlq append -i '.services.web.ports' '"8080:8080"' compose.yml` |
 | Append to a root-level list document (e.g. an Ansible playbook) | `yaymlq append -i '' '{hosts: db, tasks: []}' playbook.yml` |
@@ -133,7 +134,7 @@ question. Don't parse `--help`.
 - A non-string key is addressed by its decoded text: `1.0:` is `."1"`, `~:` is
   `.null`. An edit also accepts the written spelling (`."1.0"`); a read doesn't.
   A path two keys answer to (`."1"` with `1:` and `1.0:`) is refused with exit 1.
-- Exit codes: 0 ok, 1 no match, 2 parse, 3 usage, 4 I/O.
+- Exit codes: 0 ok, 1 no match, 2 parse, 3 usage, 4 I/O, 5 `--check` found a change.
 
 ## Shapes to parse
 

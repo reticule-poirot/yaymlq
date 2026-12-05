@@ -31,6 +31,8 @@ type editOpts struct {
 	indent     int
 	maxSugg    int
 	allDocs    bool
+	// check writes nothing and reports which files the edit would change.
+	check bool
 	// Only set and apply register --must-exist: delete, rename and append
 	// already fail on a key the document doesn't have, so offering it there
 	// would be a flag that promises something the command already does.
@@ -78,8 +80,8 @@ func editFileArgs(args []string, fileArg int, opts editOpts) ([]string, error) {
 		return []string{name}, err
 	}
 	files := args[fileArg:]
-	if !opts.inPlace && !opts.diff {
-		return nil, usageErr(errors.New("editing several files needs --in-place/-i or --diff; their edited documents can't share stdout"))
+	if !opts.inPlace && !opts.diff && !opts.check {
+		return nil, usageErr(errors.New("editing several files needs --in-place/-i, --diff or --check; their edited documents can't share stdout"))
 	}
 	if slices.Contains(files, "-") {
 		return nil, usageErr(errors.New("stdin (-) can't be one of several files to edit"))
@@ -153,8 +155,14 @@ func editFiles(c *cobra.Command, files []string, opts editOpts, mutate func(docs
 		}
 		return silentExit{code: failed}
 	}
+	changed := false
 	for i, e := range done {
-		if err := writeEdited(c, editSource{filename: e.name}, opts, e.data, e.out); err != nil {
+		err := writeEdited(c, editSource{filename: e.name}, opts, e.data, e.out)
+		if errors.Is(err, errWouldChange) {
+			changed = true
+			continue
+		}
+		if err != nil {
 			if i == 0 {
 				return fmt.Errorf("%s: %w", e.name, err)
 			}
@@ -164,6 +172,9 @@ func editFiles(c *cobra.Command, files []string, opts editOpts, mutate func(docs
 			}
 			return fmt.Errorf("%s: %w (already written: %s)", e.name, err, strings.Join(written, ", "))
 		}
+	}
+	if changed {
+		return errWouldChange
 	}
 	return nil
 }
@@ -250,6 +261,9 @@ func readAndEdit(c *cobra.Command, src editSource, opts editOpts, prefix string,
 // json` into a silent write; #323 was all four paying for a read (and the
 // decode after it) they were always going to refuse.
 func validateEditFlags(c *cobra.Command, opts editOpts) error {
+	if opts.check && opts.inPlace {
+		return usageErr(errors.New("--check and --in-place are contradictory: --check never writes"))
+	}
 	if opts.showDiff && !opts.inPlace {
 		return usageErr(fmt.Errorf("--show-diff requires --in-place/-i; without it the edited document already goes to stdout"))
 	}
@@ -318,6 +332,9 @@ func trySplice(c *cobra.Command, data []byte, lines []string, opts editOpts, ind
 // writeEdited delivers an edited stream: as a diff, over the file, or to
 // stdout.
 func writeEdited(c *cobra.Command, src editSource, opts editOpts, data, out []byte) error {
+	if opts.check {
+		return checkEdited(c, src.filename, opts, data, out)
+	}
 	if opts.diff {
 		return ioErr(emitDiff(c, src.filename, data, out, opts.diffFormat))
 	}
@@ -338,6 +355,29 @@ func writeEdited(c *cobra.Command, src editSource, opts editOpts, data, out []by
 
 	_, err := c.OutOrStdout().Write(out)
 	return ioErr(err)
+}
+
+// checkEdited is --check: nothing is written, and a file the edit would
+// change is named on stdout, or shown as a diff under --diff, and makes the
+// run exit 5 (errWouldChange). A file already in shape prints nothing.
+func checkEdited(c *cobra.Command, filename string, opts editOpts, data, out []byte) error {
+	if bytes.Equal(data, out) {
+		return nil
+	}
+	if opts.diff {
+		if err := emitDiff(c, filename, data, out, opts.diffFormat); err != nil {
+			return ioErr(err)
+		}
+		return errWouldChange
+	}
+	name := filename
+	if name == "" {
+		name = "stdin"
+	}
+	if _, err := fmt.Fprintln(c.OutOrStdout(), name); err != nil {
+		return ioErr(err)
+	}
+	return errWouldChange
 }
 
 // editTargets runs edit against each target document under docMisses' rule
@@ -426,6 +466,7 @@ func bindEditFlags(cmd *cobra.Command, opts *editOpts, allDocsUsage string) {
 	f.BoolVar(&opts.allDocs, "all-docs", false, allDocsUsage)
 	f.BoolVar(&opts.showDiff, "show-diff", false, "with --in-place/-i: write the file and print a unified diff of what changed")
 	f.StringVar(&opts.diffFormat, "diff-format", "text", "--diff/--dry-run/--show-diff output format: text|json")
+	f.BoolVar(&opts.check, "check", false, "write nothing; list each file the edit would change and exit 5 if any would (with --diff, print their diffs instead)")
 }
 
 // emitDiff renders the change between old and updated in the requested

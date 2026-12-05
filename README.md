@@ -398,6 +398,7 @@ matched" apart from "something's actually broken":
 | `2`  | the input YAML didn't parse                                     |
 | `3`  | a bad flag, argument count, path expression, or value            |
 | `4`  | a file or stream couldn't be read or written                    |
+| `5`  | `--check` found a file the edit would change                     |
 
 With `-o json`, a failure writes one JSON object to stderr instead of a
 prose line, so a script can branch on it without parsing English:
@@ -741,6 +742,23 @@ failure's. The writes come last, each one atomic; if one still fails (a full
 disk, say), the error names the files already written. `--diff` prints one diff
 per file. Stdin and a file named twice, directly or through a link, are
 refused.
+
+### Checking without writing: `--check`
+
+`--check` writes nothing. It lists each file the edit would change and exits
+`5` if there is one, or `0` when every file already has the value, which is
+what a CI step wants:
+
+```console
+$ yaymlq set --check .spec.replicas 3 k8s/*.yaml
+k8s/web.yaml
+$ echo $?
+5
+```
+
+With `--diff`, it prints each change instead of the names. A real failure (a
+missing path, a parse error) still exits with its own code, not `5`, and
+`--check` with `-i` is refused.
 
 ### Previewing a change: `--diff`/`--dry-run`
 
