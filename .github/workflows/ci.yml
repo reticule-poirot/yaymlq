@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   pull_request:
+  # release.yml calls this workflow, so a tag is only released once the whole
+  # suite passes on the tagged commit. There github.event_name is the caller's
+  # push, so changes reports go=true and every job does its real work.
+  workflow_call:
 
 permissions:
   contents: read
